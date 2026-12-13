@@ -4,7 +4,7 @@
     uid = 501; # must match `id -u`
     name = "Léo Turpin";
     email = "perso@leoturpin.fr";
-    # Public key of the SSH key in 1Password (`ssh-add -L`); signs commits once set.
-    sshPublicKey = null;
+    # The SSH key in 1Password (`ssh-add -L`): signs commits; `null` disables signing.
+    sshPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE7u53lRWXrgwVAWvHmWppOK5HCXl4tHAiKUwsoXlgm0";
   };
 }
