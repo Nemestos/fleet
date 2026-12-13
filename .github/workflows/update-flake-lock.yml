@@ -1,0 +1,27 @@
+# Every Monday, a pull request updating flake.lock, checked by CI before it is merged.
+name: Update flake.lock
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # starts CI on the pull request
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - id: update
+        uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          branch: update-flake-lock
+          pr-title: "flake.lock: update"
+      - if: steps.update.outputs.pull-request-number != ''
+        run: gh workflow run ci.yml --ref update-flake-lock
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run by update-flake-lock: a pull request opened with GITHUB_TOKEN triggers no workflow.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,6 +13,6 @@ jobs:
   check:
     runs-on: macos-latest # Apple Silicon (aarch64-darwin)
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
       - run: nix flake check -L
