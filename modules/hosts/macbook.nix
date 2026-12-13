@@ -32,7 +32,7 @@ in
     networking.hostName = "macbook";
     nixpkgs.hostPlatform = "aarch64-darwin";
     homebrew.casks = [
-      "claude"
+      "claude" # desktop app (Claude Code comes from nixpkgs)
       "stremio"
     ];
 

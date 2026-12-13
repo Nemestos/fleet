@@ -55,6 +55,7 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 1. **nixpkgs first** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
    pinned by `flake.lock`. Example: 1Password via `programs._1password-gui` and `programs._1password`.
 2. **Homebrew casks** only for apps nixpkgs does not package well on macOS (`homebrew.casks`).
+   Homebrew itself comes from nix-homebrew.
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
 3. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
 
@@ -71,7 +72,8 @@ CI runs `nix flake check` on an Apple Silicon runner.
 
 ## Usage
 
-1. Install Nix with the Determinate installer (it manages Nix: `nix.enable = false` in `features/nix.nix`), then Homebrew.
+1. Install Nix with the Determinate installer (it manages Nix: `nix.enable = false` in `features/nix.nix`).
+   Homebrew is installed by the configuration (nix-homebrew, pinned by `flake.lock`).
 2. Put the repo in `~/dev/fleet` (the `rebuild` abbreviation points there).
 3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`, its uid of `id -u`).
 4. Lock, format, commit and activate (the first run uses nix-darwin from the registry, not the locked input):
