@@ -1,4 +1,5 @@
-# Git with the owner's identity, and short fish abbreviations (ignored without fish).
+# Git with the owner's identity, a global ignore for Finder's .DS_Store files, and short fish
+# abbreviations (ignored without fish).
 { config, ... }:
 let
   inherit (config.flake.meta) owner;
@@ -14,6 +15,7 @@ in
         init.defaultBranch = "main";
         pull.rebase = true;
       };
+      ignores = [ ".DS_Store" ];
     };
 
     fish.shellAbbrs = {

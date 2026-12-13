@@ -9,7 +9,7 @@ organized with the **dendritic pattern**.
 flake.nix                 inputs + `import-tree ./modules`, nothing else
 modules/
   meta/meta.nix           declares `flake.meta`, the values shared by all modules
-  meta/owner.nix          who owns the fleet (username, name, email), defined once
+  meta/owner.nix          who owns the fleet (username, uid, name, email), defined once
   features/               one feature per file, publishing modules per class
   hosts/macbook.nix       the MacBook: imports the features it wants
   flake/                  flake-parts setup, formatting, git hooks, devShell
@@ -79,7 +79,7 @@ CI runs `nix flake check` on an Apple Silicon runner.
 
 1. Install Nix with the Determinate installer (it manages Nix: `nix.enable = false` in `features/nix.nix`), then Homebrew.
 2. Put the repo in `~/dev/fleet` (the `rebuild` abbreviation points there).
-3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`).
+3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`, its uid of `id -u`).
 4. Lock, format, commit and activate (the first run uses nix-darwin from the registry, not the locked input):
 
 ```sh

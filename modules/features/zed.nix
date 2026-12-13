@@ -5,12 +5,7 @@
   flake.modules.darwin.zed.home-manager.sharedModules = [ config.flake.modules.homeManager.zed ];
 
   flake.modules.homeManager.zed =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { lib, pkgs, ... }:
     {
       programs.zed-editor = {
         enable = true;
@@ -24,9 +19,6 @@
           ui_font_size = 15;
           buffer_font_size = 14;
           format_on_save = "on";
-          terminal = lib.mkIf config.programs.fish.enable {
-            shell.program = lib.getExe config.programs.fish.package;
-          };
           # Store paths, not PATH lookups: Zed.app opened from the Dock is not wrapped.
           lsp.nixd.binary.path = lib.getExe pkgs.nixd;
           languages.Nix = {

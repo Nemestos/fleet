@@ -7,19 +7,12 @@
   ];
 
   flake.modules.homeManager.ghostty =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { pkgs, ... }:
     {
       programs.ghostty = {
         enable = true;
         package = pkgs.ghostty-bin;
         settings = {
-          # Start fish only when the fish feature is there.
-          command = lib.mkIf config.programs.fish.enable (lib.getExe config.programs.fish.package);
           font-size = 14;
           macos-option-as-alt = true;
           window-padding-x = 8;

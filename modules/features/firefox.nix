@@ -16,6 +16,7 @@ in
     policies.ExtensionSettings = lib.mapAttrs (_: slug: {
       installation_mode = "force_installed";
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+      default_area = "navbar"; # pinned to the toolbar, not hidden in the extensions menu
     }) extensions;
   };
 
