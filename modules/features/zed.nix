@@ -5,8 +5,15 @@
   flake.modules.darwin.zed.home-manager.sharedModules = [ config.flake.modules.homeManager.zed ];
 
   flake.modules.homeManager.zed =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     {
+      # Nix language server and formatter, on the PATH: Zed reads it from the login shell (fish),
+      # even when opened from the Dock. nixd formats with nixfmt by default.
+      home.packages = with pkgs; [
+        nixd
+        nixfmt
+      ];
+
       programs.zed-editor = {
         enable = true;
         extensions = [ "nix" ];
@@ -28,15 +35,11 @@
           buffer_font_size = 14;
           format_on_save = "on";
           inlay_hints.enabled = true; # types and parameter names inline, from the language server
-          # Store paths, not PATH lookups: Zed.app opened from the Dock is not wrapped.
-          lsp.nixd.binary.path = lib.getExe pkgs.nixd;
-          languages.Nix = {
-            language_servers = [
-              "nixd"
-              "!nil"
-            ];
-            formatter.external.command = lib.getExe pkgs.nixfmt;
-          };
+          # nixd only (the Nix extension also starts nil by default).
+          languages.Nix.language_servers = [
+            "nixd"
+            "!nil"
+          ];
         };
       };
     };
