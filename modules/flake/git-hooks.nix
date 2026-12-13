@@ -1,4 +1,3 @@
-# Pre-commit hook running the same treefmt configuration, installed by the devShell.
 { inputs, ... }:
 {
   imports = [ inputs.git-hooks.flakeModule ];
@@ -7,8 +6,7 @@
     { config, ... }:
     {
       pre-commit = {
-        # `checks.treefmt` already covers this in `nix flake check`.
-        check.enable = false;
+        check.enable = false; # `checks.treefmt` already runs it
         settings.hooks.treefmt = {
           enable = true;
           package = config.treefmt.build.wrapper;

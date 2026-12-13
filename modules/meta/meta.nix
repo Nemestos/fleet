@@ -1,5 +1,3 @@
-# Declares `flake.meta`, the shared values every module can read (see owner.nix). Declaring
-# it lets several files each define part of it.
 { lib, ... }:
 {
   options.flake.meta = lib.mkOption {

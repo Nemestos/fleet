@@ -20,28 +20,22 @@ Paths containing `/_` are ignored.
 
 ## How it works
 
-A **feature** publishes modules for each class it touches, with flake-parts' `flake.modules`:
+A **feature** publishes a module for each class it touches, with flake-parts' `flake.modules`:
 
 ```nix
 # modules/features/firefox.nix
 {
-  flake.modules.darwin.firefox = {                # system side: the app
-    homebrew = { enable = true; casks = [ "firefox" ]; };
-    home-manager.sharedModules = [ <homeManager.firefox> ];
-  };
-  flake.modules.homeManager.firefox = {           # user side: the policies
-    programs.firefox.policies = …;
-  };
+  flake.modules.darwin.firefox.homebrew.casks = [ "firefox" ];        # system side: the app
+  flake.modules.homeManager.firefox.programs.firefox.policies = …;    # user side: the policies
 }
 ```
 
-A **host** imports the features it wants and builds the system:
+A **host** lists the features it wants by name; each one brings its `darwin` module and its
+`homeManager` module (wired into home-manager), whichever it has. An unknown name fails the build.
 
 ```nix
 # modules/hosts/macbook.nix
-flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
-  modules = with config.flake.modules.darwin; [ base nix owner security home-manager … macbook ];
-};
+features = [ "base" "nix" "owner" "security" "home-manager" … "firefox" ];
 ```
 
 Shared values (the owner) live in the flake-parts config and are read by closure
@@ -50,7 +44,7 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 ### SOLID, the Nix way
 
 - **S**: one feature per file; a feature holds everything about its concern, across classes.
-- **O**: adding a feature never modifies another one; a host opts in with one line.
+- **O**: adding a feature never modifies another one; a host opts in with one name.
 - **L**: a feature works on any host of its class.
 - **I**: modules are published per class (`darwin`, `homeManager`), so each evaluation only gets what it uses.
 - **D**: features depend on upstream options (nix-darwin, home-manager): stable interfaces, never another feature's code.
@@ -68,7 +62,7 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 
 | Command | What it does |
 |---|---|
-| `nix develop` / direnv | installs the pre-commit hook, provides `nixd` (language server) |
+| `nix develop` / direnv | installs the pre-commit hook, provides `treefmt` |
 | `nix fmt` | treefmt: **nixfmt**, **deadnix**, **statix** |
 | `git commit` | the hook runs the same treefmt configuration |
 | `nix flake check` | builds the host and checks formatting and lints |
@@ -99,6 +93,6 @@ After the first activation:
 
 ## Extending
 
-- **A feature**: a file in `modules/features/` publishing `flake.modules.<class>.<name>`, then one line in the host.
-- **A host**: a file in `modules/hosts/` with its own module and `darwinConfigurations` entry.
+- **A feature**: a file in `modules/features/` publishing `flake.modules.<class>.<name>`, then its name in the host.
+- **A host**: a file in `modules/hosts/` with its feature list, its own module and its `darwinConfigurations` entry.
 - **Linux (NixOS)**: add `x86_64-linux` to `systems`, publish `flake.modules.nixos.*`, build with `nixpkgs.lib.nixosSystem`.

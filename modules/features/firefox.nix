@@ -1,16 +1,13 @@
-# Firefox (Homebrew cask: Mozilla's signed build, which updates itself, required by 1Password)
-# configured through enterprise policies, written by home-manager to macOS defaults. The profile
-# is untouched: Firefox Sync keeps working. Check `about:policies` (no errors) after a switch.
-# Reference: https://firefox-admin-docs.mozilla.org/reference/policies/
-{ config, lib, ... }:
+# Homebrew cask: 1Password only trusts Mozilla's signed build. Policies are written to macOS
+# defaults; the profile is left to Firefox Sync.
+# https://firefox-admin-docs.mozilla.org/reference/policies/
+{ lib, ... }:
 let
   # Extension ID → addons.mozilla.org slug.
   extensions = {
     "uBlock0@raymondhill.net" = "ublock-origin";
     "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
   };
-
-  # Theme (also colors the new tab page); installed themes become the active one.
   theme = {
     id = "{eb8c4a94-e603-49ef-8e81-73d3c4cc04ff}";
     slug = "gruvbox-dark-theme";
@@ -20,11 +17,17 @@ let
     installation_mode = "force_installed";
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
   };
+  userDefault = value: {
+    Value = value;
+    Status = "default";
+  };
 in
 {
+  flake.modules.darwin.firefox.homebrew.casks = [ "firefox" ];
+
   flake.modules.homeManager.firefox.programs.firefox = {
     enable = true;
-    package = null; # installed by the cask
+    package = null;
 
     policies = {
       ExtensionSettings =
@@ -32,7 +35,7 @@ in
           _: slug:
           fromAmo slug
           // {
-            default_area = "navbar"; # pinned to the toolbar, not hidden in the extensions menu
+            default_area = "navbar";
             private_browsing = true;
           }
         ) extensions
@@ -40,13 +43,11 @@ in
           ${theme.id} = fromAmo theme.slug;
         };
 
-      # No data sent to Mozilla, no experiments run remotely.
       DisableTelemetry = true;
       DisableFirefoxStudies = true;
 
-      # No ads, promotions or onboarding: new tab, address bar, feature tours.
       FirefoxHome = {
-        TopSites = false; # no shortcuts row (default sites Wikipedia, YouTube…)
+        TopSites = false;
         SponsoredTopSites = false;
         Stories = false;
         SponsoredStories = false;
@@ -63,41 +64,24 @@ in
         SkipOnboarding = true;
       };
 
-      # AI features off, except translations (they run locally).
       AIControls = {
         Default.Value = "blocked";
-        Translations.Value = "available";
+        Translations.Value = "available"; # runs locally
       };
 
-      # 1Password handles passwords, addresses and cards.
+      # 1Password handles these.
       PasswordManagerEnabled = false;
       AutofillAddressEnabled = false;
       AutofillCreditCardEnabled = false;
 
-      # HTTPS everywhere, with a per-site exception button.
       HttpsOnlyMode = "enabled";
 
-      # Defaults the user can still change in the settings.
-      Preferences =
-        lib.mapAttrs
-          (_: value: {
-            Value = value;
-            Status = "default";
-          })
-          {
-            "browser.contentblocking.category" = "strict"; # Enhanced Tracking Protection: strict
-            "privacy.globalprivacycontrol.enabled" = true; # ask sites not to sell or share data
-            "browser.aboutConfig.showWarning" = false;
-            "browser.newtabpage.activity-stream.showWeather" = false; # no weather on the new tab page
-          };
+      Preferences = lib.mapAttrs (_: userDefault) {
+        "browser.contentblocking.category" = "strict";
+        "privacy.globalprivacycontrol.enabled" = true;
+        "browser.aboutConfig.showWarning" = false;
+        "browser.newtabpage.activity-stream.showWeather" = false;
+      };
     };
-  };
-
-  flake.modules.darwin.firefox = {
-    homebrew = {
-      enable = true;
-      casks = [ "firefox" ];
-    };
-    home-manager.sharedModules = [ config.flake.modules.homeManager.firefox ];
   };
 }

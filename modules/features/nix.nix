@@ -1,5 +1,4 @@
-# Nix itself is managed by Determinate Nix (installer + determinate-nixd): flakes enabled,
-# automatic garbage collection, its own /etc/nix/nix.conf. nix-darwin must not manage it.
 {
+  # Determinate Nix manages Nix and /etc/nix/nix.conf.
   flake.modules.darwin.nix.nix.enable = false;
 }

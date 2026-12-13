@@ -1,22 +1,40 @@
-# The MacBook: imports the features it wants. Adding a feature to this host = one line here.
 {
   config,
   inputs,
   lib,
   ...
 }:
+let
+  inherit (config.flake.modules) darwin homeManager;
+
+  # Each feature contributes its nix-darwin and/or home-manager module.
+  features = [
+    "base"
+    "nix"
+    "owner"
+    "security"
+    "home-manager"
+    "homebrew"
+    "macos-defaults"
+    "fish"
+    "ghostty"
+    "zed"
+    "git"
+    "firefox"
+    "one-password"
+    "claude-code"
+  ];
+  modulesOf = class: map (name: class.${name} or { }) features;
+  unknown = lib.filter (name: !(darwin ? ${name} || homeManager ? ${name})) features;
+in
 {
   flake.modules.darwin.macbook = {
     networking.hostName = "macbook";
     nixpkgs.hostPlatform = "aarch64-darwin";
-
-    homebrew = {
-      enable = true;
-      casks = [
-        "claude"
-        "stremio"
-      ];
-    };
+    homebrew.casks = [
+      "claude"
+      "stremio"
+    ];
 
     # Do not change after the first activation.
     system.stateVersion = 6;
@@ -24,31 +42,13 @@
   };
 
   flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
-    modules = with config.flake.modules.darwin; [
-      base
-      nix
-      owner
-      security
-      home-manager
-      homebrew
-      macos-defaults
-      fish
-      ghostty
-      zed
-      git
-      firefox
-      one-password
-      claude-code
-      macbook
-    ];
+    modules =
+      lib.throwIf (unknown != [ ]) "macbook: unknown features ${toString unknown}" modulesOf darwin
+      ++ [
+        darwin.macbook
+        { home-manager.sharedModules = modulesOf homeManager; }
+      ];
   };
 
-  # `nix flake check` builds the host.
-  perSystem =
-    { system, ... }:
-    {
-      checks = lib.optionalAttrs (system == "aarch64-darwin") {
-        macbook = config.flake.darwinConfigurations.macbook.system;
-      };
-    };
+  flake.checks.aarch64-darwin.macbook = config.flake.darwinConfigurations.macbook.system;
 }

@@ -1,5 +1,3 @@
-# home-manager as a nix-darwin module, for the owner. Features add their home-manager modules
-# with `home-manager.sharedModules`; the host sets `home.stateVersion`.
 { config, inputs, ... }:
 let
   inherit (config.flake.meta) owner;
