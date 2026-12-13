@@ -11,6 +11,13 @@
       NSAutomaticQuoteSubstitutionEnabled = false;
       NSAutomaticSpellingCorrectionEnabled = false;
       NSDocumentSaveNewDocumentsToCloud = false;
+      AppleKeyboardUIMode = 3; # Tab moves through every control, buttons included
+      "com.apple.mouse.tapBehavior" = 1; # tap to click, login window included
+    };
+
+    trackpad = {
+      Clicking = true; # tap to click
+      TrackpadRightClick = true; # two-finger secondary click
     };
 
     finder = {
@@ -21,6 +28,9 @@
       FXDefaultSearchScope = "SCcf"; # current folder
       FXEnableExtensionChangeWarning = false;
       _FXShowPosixPathInTitle = true;
+      _FXSortFoldersFirst = true;
+      NewWindowTarget = "Home";
+      FXRemoveOldTrashItems = true; # after 30 days
     };
 
     dock = {
@@ -29,7 +39,18 @@
       mru-spaces = false;
       persistent-apps = [ ];
       persistent-others = [ ];
+      tilesize = 48;
+      minimize-to-application = true;
+      mineffect = "scale";
+      # Hot corners: top left Mission Control, bottom right the desktop.
+      wvous-tl-corner = 2;
+      wvous-br-corner = 4;
     };
+
+    controlcenter.BatteryShowPercentage = true;
+    screencapture.show-thumbnail = false; # saved at once, no floating preview
+    # Clicking the wallpaper does not hide every window.
+    WindowManager.EnableStandardClickToShowDesktop = false;
 
     CustomUserPreferences."com.apple.desktopservices" = {
       DSDontWriteNetworkStores = true;
