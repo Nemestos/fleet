@@ -59,6 +59,12 @@ Shared values (the owner) live in the flake-parts config and are read by closure
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
 3. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
 
+## Secrets
+
+None in the repo: SSH keys stay in 1Password, whose agent serves them and signs commits. Public data
+(host keys, the owner's public key) is declared in Nix. sops-nix comes with the first host that cannot
+unlock 1Password (a NixOS server).
+
 ## Tooling
 
 | Command | What it does |
@@ -90,6 +96,8 @@ the hostname).
 After the first activation:
 
 - 1Password: sign in, then Settings → Developer → **Use the SSH agent**.
+  Put the output of `ssh-add -L` in `sshPublicKey` (`modules/meta/owner.nix`) and rebuild: commits are
+  then signed by 1Password (`op-ssh-sign`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
 

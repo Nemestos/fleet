@@ -19,6 +19,7 @@ let
     "fish"
     "ghostty"
     "zed"
+    "ssh"
     "git"
     "firefox"
     "one-password"

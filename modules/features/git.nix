@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   inherit (config.flake.meta) owner;
 in
@@ -14,6 +14,14 @@ in
         pull.rebase = true;
       };
       ignores = [ ".DS_Store" ];
+
+      # SSH signing with the owner's key; the agent holding it does the signing.
+      signing = lib.mkIf (owner.sshPublicKey != null) {
+        format = "ssh";
+        key = owner.sshPublicKey;
+        signByDefault = true;
+        allowedSigners = ''${owner.email} namespaces="git" ${owner.sshPublicKey}'';
+      };
     };
 
     fish.shellAbbrs = {
