@@ -9,6 +9,17 @@ let
     "uBlock0@raymondhill.net" = "ublock-origin";
     "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
   };
+
+  # Theme (also colors the new tab page); installed themes become the active one.
+  theme = {
+    id = "{eb8c4a94-e603-49ef-8e81-73d3c4cc04ff}";
+    slug = "gruvbox-dark-theme";
+  };
+
+  fromAmo = slug: {
+    installation_mode = "force_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+  };
 in
 {
   flake.modules.homeManager.firefox.programs.firefox = {
@@ -16,12 +27,18 @@ in
     package = null; # installed by the cask
 
     policies = {
-      ExtensionSettings = lib.mapAttrs (_: slug: {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-        default_area = "navbar"; # pinned to the toolbar, not hidden in the extensions menu
-        private_browsing = true;
-      }) extensions;
+      ExtensionSettings =
+        lib.mapAttrs (
+          _: slug:
+          fromAmo slug
+          // {
+            default_area = "navbar"; # pinned to the toolbar, not hidden in the extensions menu
+            private_browsing = true;
+          }
+        ) extensions
+        // {
+          ${theme.id} = fromAmo theme.slug;
+        };
 
       # No data sent to Mozilla, no experiments run remotely.
       DisableTelemetry = true;
@@ -70,6 +87,10 @@ in
             "browser.contentblocking.category" = "strict"; # Enhanced Tracking Protection: strict
             "privacy.globalprivacycontrol.enabled" = true; # ask sites not to sell or share data
             "browser.aboutConfig.showWarning" = false;
+            # Clean new tab page: no default shortcuts (Wikipedia, YouTube…), no weather.
+            "browser.topsites.useRemoteSetting" = false;
+            "browser.newtabpage.activity-stream.default.sites" = "";
+            "browser.newtabpage.activity-stream.showWeather" = false;
           };
     };
   };
