@@ -46,6 +46,7 @@ in
 
       # No ads, promotions or onboarding: new tab, address bar, feature tours.
       FirefoxHome = {
+        TopSites = false; # no shortcuts row (default sites Wikipedia, YouTube…)
         SponsoredTopSites = false;
         Stories = false;
         SponsoredStories = false;
@@ -87,10 +88,7 @@ in
             "browser.contentblocking.category" = "strict"; # Enhanced Tracking Protection: strict
             "privacy.globalprivacycontrol.enabled" = true; # ask sites not to sell or share data
             "browser.aboutConfig.showWarning" = false;
-            # Clean new tab page: no default shortcuts (Wikipedia, YouTube…), no weather.
-            "browser.topsites.useRemoteSetting" = false;
-            "browser.newtabpage.activity-stream.default.sites" = "";
-            "browser.newtabpage.activity-stream.showWeather" = false;
+            "browser.newtabpage.activity-stream.showWeather" = false; # no weather on the new tab page
           };
     };
   };
