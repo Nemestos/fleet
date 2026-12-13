@@ -21,6 +21,7 @@ let
     "zed"
     "ssh"
     "git"
+    "gh"
     "firefox"
     "one-password"
     "claude-code"
