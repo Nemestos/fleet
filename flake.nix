@@ -25,6 +25,14 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-unit = {
+      url = "github:nix-community/nix-unit";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+        nix-github-actions.follows = "";
+      };
+    };
   };
 
   # Every file under ./modules is a flake-parts module, loaded automatically.

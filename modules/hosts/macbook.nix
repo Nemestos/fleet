@@ -34,7 +34,8 @@ let
     "worktrees"
   ];
   modulesOf = class: map (name: class.${name} or { }) features;
-  unknown = lib.filter (name: !(darwin ? ${name} || homeManager ? ${name})) features;
+  unknownIn = names: lib.filter (name: !(darwin ? ${name} || homeManager ? ${name})) names;
+  unknown = unknownIn features;
 in
 {
   flake.modules.darwin.macbook = {
@@ -61,4 +62,18 @@ in
   };
 
   flake.checks.aarch64-darwin.macbook = config.flake.darwinConfigurations.macbook.system;
+
+  flake.tests.macbook = {
+    "test a feature that does not exist is reported" = {
+      expr = unknownIn [
+        "base"
+        "bogus"
+      ];
+      expected = [ "bogus" ];
+    };
+    "test every listed feature exists" = {
+      expr = unknownIn features;
+      expected = [ ];
+    };
+  };
 }
