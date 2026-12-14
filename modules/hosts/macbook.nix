@@ -23,6 +23,7 @@ let
     "git"
     "gh"
     "firefox"
+    "macshot"
     "one-password"
     "claude-code"
   ];
