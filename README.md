@@ -12,7 +12,8 @@ modules/
   meta/owner.nix          who owns the fleet (username, uid, name, email), defined once
   features/               one feature per file, publishing modules per class
   hosts/macbook.nix       the MacBook: imports the features it wants
-  flake/                  flake-parts setup, formatting, git hooks, devShell
+  flake/                  flake-parts setup, formatting, git hooks, devShell, packages
+pkgs/                     packages nixpkgs lacks (callPackage files, exposed as flake packages)
 ```
 
 Every file under `modules/` is a flake-parts module loaded by import-tree.
@@ -60,6 +61,9 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 2. **Homebrew casks** only for apps nixpkgs does not package well on macOS (`homebrew.casks`).
    Homebrew itself comes from nix-homebrew.
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
+3. **`pkgs/`** for a CLI in neither: a `callPackage` file, exposed as `packages.<name>`
+   (`modules/flake/packages.nix`) and read by features through `withSystem`. Not updated by the
+   weekly pull request: bump its version by hand.
 3. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
 
 ## Secrets
@@ -141,8 +145,9 @@ One task per git worktree, each with its own Claude Code (`features/worktrees.ni
 
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`).
 Ghostty asks once to allow automation. Claude Code's status line is
-[claude-powerline](https://github.com/Owloops/claude-powerline) (`features/claude-code.nix`):
-directory, git, model, effort (✦), context used, then the 5-hour (◱) and weekly (◑) limits with their reset.
+[ccstatusline](https://github.com/sirmalloc/ccstatusline) (`features/claude-code.nix`), with
+Nerd Font icons (Hack Nerd Font, `features/fonts.nix`): folder, branch, model, effort, context
+used, then the 5-hour and weekly limits with the time to their reset.
 
 Changes are made in worktrees, and the machine is applied from main only. An activation replaces
 the whole configuration: one made from a branch would revert what the others applied (and uninstall
