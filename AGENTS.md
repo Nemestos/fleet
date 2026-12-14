@@ -35,6 +35,9 @@ versions in flake.lock:
   not apply. Nix itself is upgraded with `sudo determinate-nixd upgrade`.
 - Homebrew `cleanup = "uninstall"`: a cask removed from the config is uninstalled at activation.
 - Never change `system.stateVersion` or `home.stateVersion`.
+- `defaults write … -dict-add k '{ a = 0; }'` stores every value as a string; pass an XML plist
+  fragment (`<dict><key>a</key><false/></dict>`) to keep booleans and integers. Check with
+  `plutil -extract <key path> xml1 -o - <plist>`.
 - A shell started from an existing session inherits `__HM_SESS_VARS_SOURCED`, so new
   `home.sessionVariables` look missing. Check in a clean login shell:
   `env -i HOME=$HOME USER=$USER TERM=xterm PATH=/usr/bin:/bin /etc/profiles/per-user/$USER/bin/fish -l -i -c '…'`.

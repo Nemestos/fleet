@@ -117,6 +117,9 @@ After the first activation:
   then signed by 1Password (`op-ssh-sign`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
+- macshot: allow **Screen Recording** at the first capture, then in Preferences → Shortcuts set
+  ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 record, ⌘⇧2 OCR, ⌘⇧1 quick capture, ⌘⇧6 history
+  (macOS's own screenshot shortcuts are turned off by the configuration).
 
 ## Worktrees
 
