@@ -2,6 +2,10 @@
 # https://github.com/steipete/CodexBar
 # Homebrew cask: nixpkgs lags several releases behind and its store copy cannot update itself. The cask
 # also links the `codexbar` CLI. Other providers are set in the app.
+let
+  # The cask's app; its CLI is inside, wherever Homebrew lives.
+  app = "/Applications/CodexBar.app";
+in
 {
   flake.modules.darwin.codexbar.homebrew.casks = [ "codexbar" ];
 
@@ -17,7 +21,7 @@
             "/usr/bin/open"
             "-g"
             "-a"
-            "/Applications/CodexBar.app"
+            app
           ];
           RunAtLoad = true;
         };
@@ -28,8 +32,8 @@
       # Refresh, and Claude Code's next token write can revoke the access granted. The app's
       # config.json also holds state it writes, so the setting is applied rather than the file owned.
       home.activation.codexbarClaudeSource = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        if [ -x /opt/homebrew/bin/codexbar ]; then
-          run /opt/homebrew/bin/codexbar config set-source --provider claude --source cli >/dev/null
+        if [ -x ${app}/Contents/Helpers/CodexBarCLI ]; then
+          run ${app}/Contents/Helpers/CodexBarCLI config set-source --provider claude --source cli >/dev/null
         fi
       '';
     };
