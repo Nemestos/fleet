@@ -14,7 +14,6 @@ in
     fish = {
       enable = true;
       interactiveShellInit = "set -g fish_greeting";
-      shellAbbrs.rebuild = "sudo darwin-rebuild switch --flake ~/dev/fleet";
     };
 
     starship.enable = true;

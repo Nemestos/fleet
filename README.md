@@ -80,7 +80,7 @@ CI runs `nix flake check` on an Apple Silicon runner.
 
 1. Install Nix with the Determinate installer (it manages Nix: `nix.enable = false` in `features/nix.nix`).
    Homebrew is installed by the configuration (nix-homebrew, pinned by `flake.lock`).
-2. Put the repo in `~/dev/fleet` (the `rebuild` abbreviation points there).
+2. Put the repo in `~/dev/fleet` (`NH_FLAKE`, used by the shortcuts below, points there).
 3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`, its uid of `id -u`).
 4. Lock, format, commit and activate (the first run uses nix-darwin from the registry, not the locked input):
 
@@ -90,8 +90,20 @@ git add -A && git commit -m "init"
 sudo nix run nix-darwin -- switch --flake .#macbook
 ```
 
-Afterwards: `rebuild` in fish (`sudo darwin-rebuild switch --flake ~/dev/fleet`; the host is picked from
-the hostname).
+Afterwards, the fish shortcuts (`features/nix.nix`) run [nh](https://github.com/nix-community/nh), which
+builds, shows the package diff, then activates with sudo (the host is picked from the hostname):
+
+| Shortcut | What it does |
+|---|---|
+| `rebuild` | apply the configuration as it is (`nh darwin switch`) |
+| `rebuild-pull` | `git pull`, then `rebuild`: after merging the weekly `flake.lock` pull request |
+| `upgrade` | `git pull`, update every input, apply, commit `flake.lock`, `brew upgrade --cask` |
+| `nix-clean` | delete old generations (keeps 5 and the last 14 days), then garbage-collect the store |
+| `nix-upgrade` | upgrade Determinate Nix itself |
+
+`rebuild`, `nix-clean` and `nix-upgrade` are abbreviations: they expand into the real command before running.
+Updates normally arrive through the weekly pull request (CI builds it first); `upgrade` is for when you want
+them now. Push afterwards, and the next weekly pull request starts from your lock.
 
 After the first activation:
 
