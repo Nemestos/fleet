@@ -154,6 +154,8 @@ After the first activation:
 - CodexBar (Claude limits in the menu bar) starts at login (a launchd agent); leave its own
   **Launch at login** off. Claude uses Claude Code's sign-in; `codexbar usage --provider claude`
   prints the same.
+- Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
+  layout puts behind Option, such as `~` (Option+N).
 
 ## Worktrees
 

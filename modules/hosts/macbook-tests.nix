@@ -75,6 +75,10 @@ in
         zedTerminal = "Hack Nerd Font";
       };
     };
+    "test Ghostty keeps the right Option key for typing characters such as ~" = {
+      expr = home.programs.ghostty.settings.macos-option-as-alt;
+      expected = [ "left" ];
+    };
     "test fleet-verify checks what each feature promises" = {
       expr = lib.attrNames home.fleet.checks;
       expected = [
