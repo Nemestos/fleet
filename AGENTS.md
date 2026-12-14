@@ -1,0 +1,62 @@
+# fleet: notes for coding agents
+
+Declarative macOS configuration: Nix flake, nix-darwin, home-manager, dendritic pattern.
+README.md explains the layout and the reasoning; this file holds what the code does not say.
+When a session teaches you something non-obvious about this repo, add it here (one line, in
+the right section) in the same commit.
+
+## Commands
+
+- `nix fmt`: format and lint (nixfmt, deadnix, statix, nixf-diagnose, actionlint, typos); fixes what it can.
+- `nix flake check`: builds the host, checks formatting. Run it before every commit.
+- Build without activating: `nix build .#darwinConfigurations.macbook.system --no-link`.
+- Read a resulting value: `nix eval .#darwinConfigurations.macbook.config.<option>`; home-manager:
+  `nix eval .#darwinConfigurations.macbook.config.home-manager.users.<username>.<option>`.
+- Activate: `sudo darwin-rebuild switch --flake .` (the user's own shortcut is `rebuild`, through nh).
+  It needs sudo: see CLAUDE.md for how an agent without a TTY does it.
+
+## Look things up in the pinned sources, not from memory
+
+Inputs follow nixpkgs-unstable and home-manager master: option names move. Check against the
+versions in flake.lock:
+
+- Source of an input: `nix flake archive --json | jq -r '.inputs["home-manager"].path'`, then read
+  e.g. `modules/programs/<name>.nix` (nix-darwin: `modules/`, treefmt-nix: `programs/`,
+  git-hooks: `modules/hooks.nix`).
+- A package and its version: `nix eval --raw --inputs-from . nixpkgs#<attr>.version`.
+- Try a tool without installing it: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
+
+## Gotchas
+
+- Flakes only see files git knows about: `git add -N` a new file before building it.
+- A new feature does nothing until its name is in the host's `features` list (`modules/hosts/`).
+- Paths containing `/_` are not loaded by import-tree.
+- Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options (gc, settings) do
+  not apply. Nix itself is upgraded with `sudo determinate-nixd upgrade`.
+- Homebrew `cleanup = "uninstall"`: a cask removed from the config is uninstalled at activation.
+- Never change `system.stateVersion` or `home.stateVersion`.
+- A shell started from an existing session inherits `__HM_SESS_VARS_SOURCED`, so new
+  `home.sessionVariables` look missing. Check in a clean login shell:
+  `env -i HOME=$HOME USER=$USER TERM=xterm PATH=/usr/bin:/bin /etc/profiles/per-user/$USER/bin/fish -l -i -c '…'`.
+- Inside the devShell (direnv), `sed` is GNU sed; outside, BSD sed. Prefer the edit tools.
+- zizmor (workflow security) runs in the pre-commit hook, not in treefmt (its treefmt-nix module is
+  broken on Darwin). GitHub Actions are pinned to a commit hash with the version in a comment;
+  Dependabot bumps them.
+- Several sessions may work in this checkout at once. Stage only the paths you changed
+  (`git add <paths>`, `git commit -- <paths>`), never `git add -A`; read `git status` first.
+
+## Conventions
+
+- One concern per file in `modules/features/`, publishing `flake.modules.<class>.<name>`; a feature
+  never reads another feature's code (README, "SOLID, the Nix way").
+- nixpkgs first, Homebrew casks only for apps nixpkgs does not package well on macOS.
+- Comments say why, not what. Docs and comments in English.
+- Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
+- Update README.md when a user-facing shortcut, feature or command changes.
+- Done means: `nix fmt`, `nix flake check`, activated, the result checked on the machine, committed.
+
+## Worktrees
+
+`wt` (worktrunk) manages them, as siblings: `~/dev/fleet.<branch>`. `.config/wt.toml` runs
+`direnv allow` in a new one, which also writes the gitignored `.pre-commit-config.yaml` the commit
+hook needs. Activating from a worktree applies that branch's configuration to the machine.

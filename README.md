@@ -70,11 +70,16 @@ unlock 1Password (a NixOS server).
 | Command | What it does |
 |---|---|
 | `nix develop` / direnv | installs the pre-commit hook, provides `treefmt` |
-| `nix fmt` | treefmt: **nixfmt**, **deadnix**, **statix** |
-| `git commit` | the hook runs the same treefmt configuration |
+| `nix fmt` | treefmt: **nixfmt**, **deadnix**, **statix**, **nixf-diagnose**, **actionlint**, **typos** |
+| `git commit` | the hook runs the same treefmt, plus **zizmor** (workflow security) and **flake-checker** |
 | `nix flake check` | builds the host and checks formatting and lints |
 
-CI runs `nix flake check` on an Apple Silicon runner.
+CI runs `nix flake check` on an Apple Silicon runner. Actions are pinned to a commit; Dependabot
+bumps them (after a 7-day cooldown).
+
+Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by Claude Code through
+[CLAUDE.md](CLAUDE.md), which adds the `activate` skill (`.claude/skills/`) and the hook that runs
+`nix fmt` on every file Claude edits (`.claude/hooks/format.sh`).
 
 ## Usage
 
@@ -112,6 +117,21 @@ After the first activation:
   then signed by 1Password (`op-ssh-sign`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
+
+## Worktrees
+
+One task per git worktree, each with its own Claude Code (`features/worktrees.nix`):
+
+| Shortcut | What it does |
+|---|---|
+| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new Ghostty tab, Claude Code started there |
+| `wsplit BRANCH [PROMPT…]` | the same in a split to the right |
+| `wsc BRANCH -- PROMPT` | the same in the current tab (`wt switch --create -x claude`) |
+| `wl` / `wr` / `wm` | `wt list` (🤖 working, 💬 waiting) / `wt remove` / `wt merge` |
+| `ghostty-tab [--split] DIR [CMD]` | the Ghostty helper behind `wtab`, for any directory and command |
+
+[Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`) and
+feeds its status line. Ghostty asks once to allow automation.
 
 ## Extending
 

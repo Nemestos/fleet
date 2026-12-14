@@ -1,0 +1,5 @@
+# Worktrunk project hooks (approved once per command by `wt`).
+# A new worktree gets the devShell before anything runs in it: direnv allowed, and the
+# generated .pre-commit-config.yaml (gitignored) written, without which `git commit` fails.
+[pre-start]
+devshell = "direnv allow && direnv exec . true"
