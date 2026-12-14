@@ -16,6 +16,7 @@ let
     "home-manager"
     "homebrew"
     "macos-defaults"
+    "fonts"
     "fish"
     "ghostty"
     "zed"
