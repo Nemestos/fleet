@@ -26,6 +26,7 @@ let
     "macshot"
     "one-password"
     "claude-code"
+    "worktrees"
   ];
   modulesOf = class: map (name: class.${name} or { }) features;
   unknown = lib.filter (name: !(darwin ? ${name} || homeManager ? ${name})) features;
