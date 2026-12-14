@@ -48,7 +48,6 @@
     };
 
     controlcenter.BatteryShowPercentage = true;
-    screencapture.show-thumbnail = false; # saved at once, no floating preview
     # Clicking the wallpaper does not hide every window.
     WindowManager.EnableStandardClickToShowDesktop = false;
 
@@ -57,13 +56,4 @@
       DSDontWriteUSBStores = true;
     };
   };
-
-  flake.modules.homeManager.macos-defaults =
-    { config, ... }:
-    {
-      # macOS falls back to the Desktop if the folder does not exist.
-      home.file."Pictures/Screenshots/.keep".text = "";
-      targets.darwin.defaults."com.apple.screencapture".location =
-        "${config.home.homeDirectory}/Pictures/Screenshots";
-    };
 }

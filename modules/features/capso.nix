@@ -7,8 +7,10 @@
 
   # Capso takes ⌘⇧1 to ⌘⇧6 from macOS.
   flake.modules.homeManager.capso =
-    { lib, ... }:
+    { config, lib, ... }:
     let
+      screenshots = "Pictures/Screenshots";
+
       # Carbon virtual key codes: physical keys, so the digit row on AZERTY too.
       digit = {
         "1" = 18;
@@ -77,9 +79,14 @@
         + "<key>parameters</key><array>${parameters}</array></dict></dict>'";
     in
     {
-      targets.darwin.defaults."com.awesomemacapps.capso" = lib.mapAttrs' (
-        name: lib.nameValuePair "KeyboardShortcuts_${name}"
-      ) capsoShortcuts;
+      targets.darwin.defaults."com.awesomemacapps.capso" =
+        lib.mapAttrs' (name: lib.nameValuePair "KeyboardShortcuts_${name}") capsoShortcuts
+        // {
+          # Saved here rather than on the Desktop, Capso's default. A path string is read as a file
+          # URL (UserDefaults url(forKey:)), as Capso stores the folder picked in its settings.
+          exportLocation = "${config.home.homeDirectory}/${screenshots}";
+        };
+      home.file."${screenshots}/.keep".text = ""; # Capso does not create the folder
 
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}
