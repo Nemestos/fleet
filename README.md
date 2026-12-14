@@ -120,8 +120,9 @@ After the first activation:
 - Capso (screenshots): allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one
   (window, scrolling, recording…), ⌘⇧2 OCR, ⌘⇧1 area to clipboard, ⌘⇧6 history.
-- CodexBar (Claude limits in the menu bar): open it once and turn on **Launch at login** in its
-  settings. Claude uses Claude Code's sign-in; `codexbar usage --provider claude` prints the same.
+- CodexBar (Claude limits in the menu bar) starts at login (a launchd agent); leave its own
+  **Launch at login** off. Claude uses Claude Code's sign-in; `codexbar usage --provider claude`
+  prints the same.
 
 ## Worktrees
 
