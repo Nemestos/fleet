@@ -26,6 +26,7 @@ let
     "capso"
     "one-password"
     "claude-code"
+    "codexbar"
     "worktrees"
   ];
   modulesOf = class: map (name: class.${name} or { }) features;
