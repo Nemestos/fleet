@@ -100,7 +100,7 @@ builds, shows the package diff, then activates with sudo (the host is picked fro
 
 | Shortcut | What it does |
 |---|---|
-| `rebuild` | apply the configuration as it is (`nh darwin switch`) |
+| `rebuild` | apply main as it is (`fleet-switch`: `nh darwin switch`, refused unless `~/dev/fleet` is clean on main) |
 | `rebuild-pull` | `git pull`, then `rebuild`: after merging the weekly `flake.lock` pull request |
 | `upgrade` | `git pull`, update every input, apply, commit `flake.lock`, `brew upgrade --cask` |
 | `nix-clean` | delete old generations (keeps 5 and the last 14 days), then garbage-collect the store |
@@ -135,6 +135,12 @@ One task per git worktree, each with its own Claude Code (`features/worktrees.ni
 
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`) and
 feeds its status line. Ghostty asks once to allow automation.
+
+Changes are made in worktrees, and the machine is applied from main only. An activation replaces
+the whole configuration: one made from a branch would revert what the others applied (and uninstall
+their casks). In a worktree, `nh darwin build .` builds and shows the package diff; `wm` checks the
+flake and merges into main; `rebuild` then applies main. The main checkout (`~/dev/fleet`) stays
+clean on main, or `rebuild` refuses.
 
 ## Extending
 

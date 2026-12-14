@@ -3,3 +3,8 @@
 # generated .pre-commit-config.yaml (gitignored) written, without which `git commit` fails.
 [pre-start]
 devshell = "direnv allow && direnv exec . true"
+
+# Main is what the machine is applied from (`fleet-switch`): only what builds and passes the
+# checks gets there.
+[pre-merge]
+check = "nix flake check"

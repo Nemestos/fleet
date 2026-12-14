@@ -9,11 +9,13 @@ the right section) in the same commit.
 
 - `nix fmt`: format and lint (nixfmt, deadnix, statix, nixf-diagnose, actionlint, typos); fixes what it can.
 - `nix flake check`: builds the host, checks formatting. Run it before every commit.
-- Build without activating: `nix build .#darwinConfigurations.macbook.system --no-link`.
+- Build without activating: `nh darwin build .` (shows the package diff against the running system),
+  or `nix build .#darwinConfigurations.macbook.system --no-link`.
 - Read a resulting value: `nix eval .#darwinConfigurations.macbook.config.<option>`; home-manager:
   `nix eval .#darwinConfigurations.macbook.config.home-manager.users.<username>.<option>`.
-- Activate: `sudo darwin-rebuild switch --flake .` (the user's own shortcut is `rebuild`, through nh).
-  It needs sudo: see CLAUDE.md for how an agent without a TTY does it.
+- Activate: `fleet-switch` (the user's shortcut is `rebuild`). It applies the main checkout only,
+  clean and on main, through nh, one activation at a time. It needs sudo: see CLAUDE.md for how an
+  agent without a TTY does it.
 
 ## Look things up in the pinned sources, not from memory
 
@@ -45,8 +47,10 @@ versions in flake.lock:
 - zizmor (workflow security) runs in the pre-commit hook, not in treefmt (its treefmt-nix module is
   broken on Darwin). GitHub Actions are pinned to a commit hash with the version in a comment;
   Dependabot bumps them.
-- Several sessions may work in this checkout at once. Stage only the paths you changed
-  (`git add <paths>`, `git commit -- <paths>`), never `git add -A`; read `git status` first.
+- An activation replaces the machine's whole configuration: one made from a branch reverts what
+  others activated, and uninstalls their casks. Hence activation from main only (`fleet-switch`).
+- Work in a worktree, never in the main checkout (`~/dev/fleet`): it stays clean on main, as
+  `fleet-switch` needs. Stage only the paths you changed (`git add <paths>`), never `git add -A`.
 
 ## Conventions
 
@@ -56,13 +60,14 @@ versions in flake.lock:
 - Comments say why, not what. Docs and comments in English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
 - Update README.md when a user-facing shortcut, feature or command changes.
-- Done means: `nix fmt`, `nix flake check`, activated, the result checked on the machine, committed.
+- Done means: `nix fmt`, `nix flake check`, `nh darwin build`, committed, merged into main
+  (`wt merge`), main activated, the result checked on the machine.
 
 ## Worktrees
 
 `wt` (worktrunk) manages them, as siblings: `~/dev/fleet.<branch>`. `.config/wt.toml` runs
 `direnv allow` in a new one, which also writes the gitignored `.pre-commit-config.yaml` the commit
-hook needs. Activating from a worktree applies that branch's configuration to the machine.
+hook needs. A worktree builds and checks; it is applied once merged, from main.
 In a worktree, git-hooks.nix's reinstall prints `failed to open file …/.git/hooks/…: Not a
 directory` (prek's uninstall, `.git` being a file there): harmless, the hook still installs in
 the shared hooks directory.
