@@ -16,9 +16,11 @@ normally approves; the password dialog is the fallback. The user approves each r
 
 1. In the worktree: `nix fmt` and `nix flake check` pass, `nh darwin build` builds and its package
    diff shows what you expect, and the change is committed (AGENTS.md, Conventions).
-2. Merge into main from the worktree: `wt merge --no-squash --yes`. It rebases on main,
-   fast-forwards main (the main checkout follows), then removes the worktree. If another session
-   merged first, the rebase brings its work in: rebuild-check if it touched the same files.
+2. Leave the worktree first (`ExitWorktree` with `action: "keep"`), since the merge deletes it,
+   then merge into main: `wt -C <worktree path> merge --no-squash --yes`. It rebases on main,
+   runs `nix flake check`, fast-forwards main (the main checkout follows), then removes the
+   worktree and its branch: never pass `--no-remove`. If another session merged first, the rebase
+   brings its work in: rebuild-check if it touched the same files.
 3. Write the askpass script in the session's scratchpad (not in the repo):
 
    ```sh
