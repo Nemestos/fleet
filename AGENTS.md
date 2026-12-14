@@ -63,3 +63,6 @@ versions in flake.lock:
 `wt` (worktrunk) manages them, as siblings: `~/dev/fleet.<branch>`. `.config/wt.toml` runs
 `direnv allow` in a new one, which also writes the gitignored `.pre-commit-config.yaml` the commit
 hook needs. Activating from a worktree applies that branch's configuration to the machine.
+In a worktree, git-hooks.nix's reinstall prints `failed to open file …/.git/hooks/…: Not a
+directory` (prek's uninstall, `.git` being a file there): harmless, the hook still installs in
+the shared hooks directory.
