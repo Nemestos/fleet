@@ -43,8 +43,9 @@
         enable = true; # `wt`, with the fish integration that lets `wt switch` change directory
         settings.skip-shell-integration-prompt = true;
         # Claude Code's own worktrees (`claude -w`, agents' `isolation: worktree`) go through `wt`,
-        # `wt list` shows 🤖 (working) / 💬 (waiting) per branch, the status line shows the branch.
+        # `wt list` shows 🤖 (working) / 💬 (waiting) per branch.
         claudeCodeIntegration.enable = true;
+        claudeCodeIntegration.statusLine = false; # the claude-code feature sets its own
       };
 
       programs.fish = {
