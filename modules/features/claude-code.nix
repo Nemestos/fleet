@@ -4,7 +4,7 @@
   flake.modules.homeManager.claude-code =
     { lib, pkgs, ... }:
     let
-      # claude-powerline (nixpkgs): directory, git, model, context used, then the 5-hour (◱) and
+      # claude-powerline (nixpkgs): directory, git, model, effort (✦), context used, then the 5-hour (◱) and
       # weekly (◑) limits with the time to their reset, from the data Claude Code passes on stdin.
       # Written as text: segments render in key order, which a Nix attrset would sort.
       powerlineConfig = pkgs.writeText "claude-powerline.json" ''
@@ -19,6 +19,7 @@
                   "directory": { "enabled": true, "style": "fish" },
                   "git": { "enabled": true, "showSha": false, "showOperation": true },
                   "model": { "enabled": true },
+                  "thinking": { "enabled": true, "showEnabled": false, "showEffort": true },
                   "context": { "enabled": true, "showPercentageOnly": true, "percentageMode": "used" },
                   "block": { "enabled": true },
                   "weekly": { "enabled": true }

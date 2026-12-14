@@ -139,7 +139,7 @@ One task per git worktree, each with its own Claude Code (`features/worktrees.ni
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`).
 Ghostty asks once to allow automation. Claude Code's status line is
 [claude-powerline](https://github.com/Owloops/claude-powerline) (`features/claude-code.nix`):
-directory, git, model, context used, then the 5-hour (◱) and weekly (◑) limits with their reset.
+directory, git, model, effort (✦), context used, then the 5-hour (◱) and weekly (◑) limits with their reset.
 
 Changes are made in worktrees, and the machine is applied from main only. An activation replaces
 the whole configuration: one made from a branch would revert what the others applied (and uninstall
