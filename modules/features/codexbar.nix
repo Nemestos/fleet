@@ -1,22 +1,36 @@
 # Menu bar: Claude usage limits (5-hour session, week) and cost, plus other coding providers. MIT.
 # https://github.com/steipete/CodexBar
 # Homebrew cask: nixpkgs lags several releases behind and its store copy cannot update itself. The cask
-# also links the `codexbar` CLI. Providers are set in the app.
+# also links the `codexbar` CLI. Other providers are set in the app.
 {
   flake.modules.darwin.codexbar.homebrew.casks = [ "codexbar" ];
 
-  # Started at login by a declared agent: the app's own "Launch at login" toggle lives in its
-  # preferences, outside the configuration. `open` is a no-op when it is already running.
-  flake.modules.homeManager.codexbar.launchd.agents.codexbar = {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "/usr/bin/open"
-        "-g"
-        "-a"
-        "/Applications/CodexBar.app"
-      ];
-      RunAtLoad = true;
+  flake.modules.homeManager.codexbar =
+    { lib, ... }:
+    {
+      # Started at login by a declared agent: the app's own "Launch at login" toggle lives in its
+      # preferences, outside the configuration. `open` is a no-op when it is already running.
+      launchd.agents.codexbar = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "/usr/bin/open"
+            "-g"
+            "-a"
+            "/Applications/CodexBar.app"
+          ];
+          RunAtLoad = true;
+        };
+      };
+
+      # Claude limits through Claude Code's own `/usage` (the CLI source). The default (Auto)
+      # starts with OAuth, which reads Claude Code's Keychain item: by default only after a manual
+      # Refresh, and Claude Code's next token write can revoke the access granted. The app's
+      # config.json also holds state it writes, so the setting is applied rather than the file owned.
+      home.activation.codexbarClaudeSource = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if [ -x /opt/homebrew/bin/codexbar ]; then
+          run /opt/homebrew/bin/codexbar config set-source --provider claude --source cli >/dev/null
+        fi
+      '';
     };
-  };
 }
