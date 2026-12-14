@@ -1,50 +1,52 @@
 # Claude Code's status line: ccstatusline (pkgs/, through the packages feature), one powerline
 # segment per value with its Nerd Font icon: folder, branch, model, effort, context used, then the
 # 5-hour and weekly limits with the time to their reset, from what Claude Code passes on stdin.
+{ lib, ... }:
+let
+  # Nerd Font icons are private-use code points, unreadable as literals: written as JSON escapes.
+  glyph = escape: builtins.fromJSON ''"${escape}"'';
+
+  # A segment: its icon, joined to the value it labels, then its widgets, on one background.
+  segment =
+    name: background: icon: widgets:
+    lib.imap0
+      (
+        i: attrs:
+        {
+          id = "${name}-${toString i}";
+          backgroundColor = background;
+        }
+        // attrs
+      )
+      (
+        [
+          {
+            type = "custom-symbol";
+            customSymbol = "${glyph icon} ";
+            merge = "no-padding";
+          }
+        ]
+        ++ map (attrs: { rawValue = true; } // attrs) widgets
+      );
+
+  # A usage percent and the time left before its window resets: `44% · 3hr 3m`.
+  withReset = usage: reset: [
+    {
+      type = usage;
+      merge = "no-padding";
+    }
+    {
+      type = "custom-text";
+      customText = " · ";
+      merge = "no-padding";
+    }
+    { type = reset; }
+  ];
+in
 {
   flake.modules.homeManager.claude-statusline =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     let
-      # Nerd Font icons are private-use code points, unreadable as literals: written as JSON escapes.
-      glyph = escape: builtins.fromJSON ''"${escape}"'';
-
-      # A segment: its icon, joined to the value it labels, then its widgets, on one background.
-      segment =
-        name: background: icon: widgets:
-        lib.imap0
-          (
-            i: attrs:
-            {
-              id = "${name}-${toString i}";
-              backgroundColor = background;
-            }
-            // attrs
-          )
-          (
-            [
-              {
-                type = "custom-symbol";
-                customSymbol = "${glyph icon} ";
-                merge = "no-padding";
-              }
-            ]
-            ++ map (attrs: { rawValue = true; } // attrs) widgets
-          );
-
-      # A usage percent and the time left before its window resets: `44% · 3hr 3m`.
-      withReset = usage: reset: [
-        {
-          type = usage;
-          merge = "no-padding";
-        }
-        {
-          type = "custom-text";
-          customText = " · ";
-          merge = "no-padding";
-        }
-        { type = reset; }
-      ];
-
       # Read-only in the store: ccstatusline only reads it to render. Its TUI saves elsewhere:
       # `nix run .#ccstatusline -- --config /tmp/ccstatusline.json` to try a layout, then port it here.
       settings = pkgs.writeText "ccstatusline.json" (
@@ -90,4 +92,41 @@
       # Worktrunk's Claude Code integration would set its own status line (inert without worktrunk).
       programs.worktrunk.claudeCodeIntegration.statusLine = false;
     };
+
+  flake.tests.claude-statusline = {
+    "test glyph decodes a surrogate pair to one 4-byte character" = {
+      expr = builtins.stringLength (glyph "\\udb81\\udea9");
+      expected = 4;
+    };
+    "test segment: icon first, unpadded, then raw widgets, one background, numbered ids" = {
+      expr = segment "git" "bgGreen" "\\ue725" [ { type = "git-branch"; } ];
+      expected = [
+        {
+          id = "git-0";
+          backgroundColor = "bgGreen";
+          type = "custom-symbol";
+          customSymbol = "${glyph "\\ue725"} ";
+          merge = "no-padding";
+        }
+        {
+          id = "git-1";
+          backgroundColor = "bgGreen";
+          type = "git-branch";
+          rawValue = true;
+        }
+      ];
+    };
+    "test segment: a widget's own attributes win" = {
+      expr = (lib.last (segment "s" "bgBlue" "\\uf07c" [ { rawValue = false; } ])).rawValue;
+      expected = false;
+    };
+    "test withReset: usage, separator, then reset timer" = {
+      expr = map (w: w.type) (withReset "weekly-usage" "weekly-reset-timer");
+      expected = [
+        "weekly-usage"
+        "custom-text"
+        "weekly-reset-timer"
+      ];
+    };
+  };
 }
