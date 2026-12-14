@@ -1,5 +1,9 @@
 {
-  flake.modules.darwin.claude-code.nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
+  flake.modules.darwin.claude-code = {
+    nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
+    # The desktop app; its cask, as nixpkgs has none for macOS. Claude Code comes from nixpkgs.
+    homebrew.casks = [ "claude" ];
+  };
 
   flake.modules.homeManager.claude-code =
     { lib, pkgs, ... }:
@@ -44,5 +48,7 @@
           };
         };
       };
+      # Worktrunk's Claude Code integration would set its own status line (inert without worktrunk).
+      programs.worktrunk.claudeCodeIntegration.statusLine = false;
     };
 }

@@ -4,10 +4,17 @@ let
 in
 {
   flake.modules.darwin.fish =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.fish.enable = true;
       users.users.${owner.username}.shell = pkgs.fish;
+      # nix-darwin only applies a shell to the users it manages: without this, nothing happens.
+      assertions = [
+        {
+          assertion = builtins.elem owner.username config.users.knownUsers;
+          message = "fish: ${owner.username} must be in users.knownUsers (the owner feature) for its login shell to be set.";
+        }
+      ];
     };
 
   flake.modules.homeManager.fish.programs = {

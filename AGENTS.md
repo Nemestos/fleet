@@ -58,9 +58,8 @@ versions in flake.lock:
 
 ## Conventions
 
-- One concern per file in `modules/features/`, publishing `flake.modules.<class>.<name>`; a feature
-  never reads another feature's code (README, "SOLID, the Nix way").
-- nixpkgs first, Homebrew casks only for apps nixpkgs does not package well on macOS.
+- Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
+  only; an app, even a single cask, is a feature. A feature that needs another one asserts it.
 - Comments say why, not what. Docs and comments in English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
 - Update README.md when a user-facing shortcut, feature or command changes.

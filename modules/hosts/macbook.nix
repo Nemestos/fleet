@@ -25,6 +25,7 @@ let
     "gh"
     "firefox"
     "capso"
+    "stremio"
     "one-password"
     "claude-code"
     "codexbar"
@@ -37,9 +38,12 @@ in
   flake.modules.darwin.macbook = {
     networking.hostName = "macbook";
     nixpkgs.hostPlatform = "aarch64-darwin";
-    homebrew.casks = [
-      "claude" # desktop app (Claude Code comes from nixpkgs)
-      "stremio"
+
+    assertions = [
+      {
+        assertion = unknown == [ ];
+        message = "macbook: unknown features ${toString unknown}";
+      }
     ];
 
     # Do not change after the first activation.
@@ -48,12 +52,10 @@ in
   };
 
   flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
-    modules =
-      lib.throwIf (unknown != [ ]) "macbook: unknown features ${toString unknown}" modulesOf darwin
-      ++ [
-        darwin.macbook
-        { home-manager.sharedModules = modulesOf homeManager; }
-      ];
+    modules = modulesOf darwin ++ [
+      darwin.macbook
+      { home-manager.sharedModules = modulesOf homeManager; }
+    ];
   };
 
   flake.checks.aarch64-darwin.macbook = config.flake.darwinConfigurations.macbook.system;

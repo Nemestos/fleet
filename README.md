@@ -8,7 +8,7 @@ organized with the **dendritic pattern**.
 ```
 flake.nix                 inputs + `import-tree ./modules`, nothing else
 modules/
-  meta/meta.nix           declares `flake.meta`, the values shared by all modules
+  meta/meta.nix           declares `flake.meta`, the values shared by all modules, typed
   meta/owner.nix          who owns the fleet (username, uid, name, email), defined once
   features/               one feature per file, publishing modules per class
   hosts/macbook.nix       the MacBook: imports the features it wants
@@ -32,6 +32,8 @@ A **feature** publishes a module for each class it touches, with flake-parts' `f
 
 A **host** lists the features it wants by name; each one brings its `darwin` module and its
 `homeManager` module (wired into home-manager), whichever it has. An unknown name fails the build.
+A host holds nothing else but its identity (hostname, platform, state versions): even a single
+cask is a feature.
 
 ```nix
 # modules/hosts/macbook.nix
@@ -48,7 +50,8 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 - **L**: a feature works on any host of its class.
 - **I**: modules are published per class (`darwin`, `homeManager`), so each evaluation only gets what it uses.
 - **D**: features depend on upstream options (nix-darwin, home-manager): stable interfaces, never another feature's code.
-  Custom options are only added for real shared abstractions.
+  Custom options are only added for real shared abstractions. A feature that only works with another
+  one asserts it (`assertions`), rather than doing nothing silently.
 
 ## Packages
 
