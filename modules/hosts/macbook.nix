@@ -11,6 +11,7 @@ let
   features = [
     "base"
     "nix"
+    "packages"
     "owner"
     "security"
     "home-manager"
@@ -28,6 +29,7 @@ let
     "stremio"
     "one-password"
     "claude-code"
+    "claude-statusline"
     "codexbar"
     "worktrees"
   ];
