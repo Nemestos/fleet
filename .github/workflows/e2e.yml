@@ -1,0 +1,43 @@
+name: E2E
+# The whole configuration activated on a fresh Mac, then checked by fleet-verify: what
+# `nix flake check` cannot see (casks installed, defaults written, agents loaded, login shell).
+# Weekly and on demand only: macOS minutes count tenfold on a private repository.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e
+  cancel-in-progress: true
+
+jobs:
+  activate:
+    runs-on: macos-latest # Apple Silicon (aarch64-darwin)
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+        with:
+          use-flakehub: false
+      # The owner's account does not exist here, and the runner's user holds its uid: the
+      # configuration is applied to the runner's user instead. The VM is thrown away afterwards.
+      - name: Owner is the runner's user
+        run: |
+          /usr/bin/sed -i '' \
+            -e "s/username = \".*\";/username = \"$(id -un)\";/" \
+            -e "s/uid = [0-9]*;/uid = $(id -u);/" \
+            modules/meta/owner.nix
+          git diff
+      - name: Build
+        run: nix build -L .#darwinConfigurations.macbook.system -o system
+      - name: Activate
+        run: sudo env PATH="$PATH" ./system/sw/bin/darwin-rebuild switch --flake .#macbook
+      - name: Verify
+        run: /etc/profiles/per-user/"$(id -un)"/bin/fleet-verify

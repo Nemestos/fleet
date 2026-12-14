@@ -8,7 +8,11 @@ the right section) in the same commit.
 ## Commands
 
 - `nix fmt`: format and lint (nixfmt, deadnix, statix, nixf-diagnose, actionlint, typos); fixes what it can.
-- `nix flake check`: builds the host, checks formatting. Run it before every commit.
+- `nix flake check`: builds the host, runs the tests, checks formatting. Run it before every commit.
+- Tests alone, one line each: `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin`
+  (`.#tests` runs them twice: as written, and as the check copies them). One check:
+  `nix build .#checks.aarch64-darwin.<name> -L`.
+- On the machine, after activating: `fleet-verify` (fleet-switch runs it).
 - Build without activating: `nh darwin build .` (shows the package diff against the running system),
   or `nix build .#darwinConfigurations.macbook.system --no-link`.
 - Read a resulting value: `nix eval .#darwinConfigurations.macbook.config.<option>`; home-manager:
@@ -33,6 +37,10 @@ versions in flake.lock:
 - Flakes only see files git knows about: `git add -N` a new file before building it.
 - A new feature does nothing until its name is in the host's `features` list (`modules/hosts/`).
 - Paths containing `/_` are not loaded by import-tree.
+- A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
+  home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
+- The nix-unit check evaluates the flake offline in the sandbox: a new input must be added to
+  `nix-unit.inputs` (`modules/flake/tests.nix`), nested ones included (`"nix-homebrew/brew-src"`).
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options (gc, settings) do
   not apply. Nix itself is upgraded with `sudo determinate-nixd upgrade`.
 - Homebrew `cleanup = "uninstall"`: a cask removed from the config is uninstalled at activation.
@@ -58,6 +66,11 @@ versions in flake.lock:
 
 ## Conventions
 
+- TDD: write the failing test first and run it (red: it must fail for the expected reason), then
+  the code (green), then refactor with the tests passing. Unit: `flake.tests.<feature>` beside the
+  code, on helpers in the file's top-level `let`; integration: `modules/hosts/macbook-tests.nix`;
+  package: `passthru.tests`; on the machine: `fleet.checks.<feature>-<what>`. A test written
+  against existing code must still be seen failing once (break the value, run, restore).
 - Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
   only; an app, even a single cask, is a feature. A feature that needs another one asserts it.
 - Comments say why, not what. Docs and comments in English.

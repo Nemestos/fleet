@@ -98,6 +98,9 @@ Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flak
 `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin` runs the
 nix-unit tests alone, one line per test.
 
+The E2E workflow (`.github/workflows/e2e.yml`, weekly and on demand) activates the configuration
+on a fresh macOS runner, for the runner's user instead of the owner, then runs `fleet-verify`.
+
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by Claude Code through
 [CLAUDE.md](CLAUDE.md), which adds the `activate` skill (`.claude/skills/`) and the hook that runs
 `nix fmt` on every file Claude edits (`.claude/hooks/format.sh`).
