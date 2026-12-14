@@ -57,6 +57,26 @@ in
         zedTerminal = "Hack Nerd Font";
       };
     };
+    "test fleet-verify checks what each feature promises" = {
+      expr = lib.attrNames home.fleet.checks;
+      expected = [
+        "capso-export-location"
+        "claude-statusline-renders"
+        "codexbar-agent-loaded"
+        "codexbar-claude-source"
+        "fish-login-shell"
+        "fonts-hack-installed"
+        "homebrew-casks-installed"
+      ];
+    };
+    "test fleet-switch verifies the machine after activating" = {
+      expr =
+        let
+          fleet-switch = lib.findFirst (p: lib.getName p == "fleet-switch") null home.home.packages;
+        in
+        lib.hasInfix "/bin/fleet-verify" fleet-switch.text;
+      expected = true;
+    };
     "test CodexBar starts at login" = {
       expr = {
         inherit (home.launchd.agents.codexbar) enable;

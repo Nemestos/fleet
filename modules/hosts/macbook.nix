@@ -32,6 +32,7 @@ let
     "claude-statusline"
     "codexbar"
     "worktrees"
+    "verify"
   ];
   modulesOf = class: map (name: class.${name} or { }) features;
   unknownIn = names: lib.filter (name: !(darwin ? ${name} || homeManager ? ${name})) names;

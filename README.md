@@ -79,10 +79,24 @@ unlock 1Password (a NixOS server).
 | `nix develop` / direnv | installs the pre-commit hook, provides `treefmt` |
 | `nix fmt` | treefmt: **nixfmt**, **deadnix**, **statix**, **nixf-diagnose**, **actionlint**, **typos** |
 | `git commit` | the hook runs the same treefmt, plus **zizmor** (workflow security) and **flake-checker** |
-| `nix flake check` | builds the host and checks formatting and lints |
+| `nix flake check` | builds the host, runs the tests, checks formatting and lints |
 
 CI runs `nix flake check` on an Apple Silicon runner. Actions are pinned to a commit; Dependabot
 bumps them (after a 7-day cooldown).
+
+## Tests
+
+Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flake check`:
+
+| Level | Where | What it checks |
+|---|---|---|
+| unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) | a feature's helpers, pure functions of the file's own `let` |
+| integration | `hosts/macbook-tests.nix` (nix-unit) | the host's evaluated configuration: what features add up to, nothing built |
+| package | `passthru.tests` of `pkgs/<name>.nix`, as checks `<name>-<test>` | the program runs and prints what the configuration expects |
+| end to end | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` | the machine after an activation: what evaluation cannot see |
+
+`nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin` runs the
+nix-unit tests alone, one line per test.
 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by Claude Code through
 [CLAUDE.md](CLAUDE.md), which adds the `activate` skill (`.claude/skills/`) and the hook that runs
@@ -107,7 +121,8 @@ builds, shows the package diff, then activates with sudo (the host is picked fro
 
 | Shortcut | What it does |
 |---|---|
-| `rebuild` | apply main as it is (`fleet-switch`: `nh darwin switch`, refused unless `~/dev/fleet` is clean on main) |
+| `rebuild` | apply main as it is (`fleet-switch`: `nh darwin switch`, refused unless `~/dev/fleet` is clean on main), then `fleet-verify` |
+| `fleet-verify` | check the machine against what the features promise (apps installed, settings written, agents loaded) |
 | `rebuild-pull` | `git pull`, then `rebuild`: after merging the weekly `flake.lock` pull request |
 | `upgrade` | `git pull`, update every input, apply, commit `flake.lock`, `brew upgrade --cask` |
 | `nix-clean` | delete old generations (keeps 5 and the last 14 days), then garbage-collect the store |

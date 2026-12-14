@@ -21,4 +21,21 @@ in
       enableZshIntegration = true;
     };
   };
+
+  # Activation runs `brew bundle`, whose failure for one cask does not stop the others.
+  flake.modules.homeManager.homebrew =
+    { lib, osConfig, ... }:
+    {
+      fleet.checks.homebrew-casks-installed = ''
+        installed=$(${osConfig.homebrew.prefix}/bin/brew list --cask)
+        missing=0
+        for cask in ${lib.escapeShellArgs (map (cask: cask.name) osConfig.homebrew.casks)}; do
+          if ! grep -qx "$cask" <<< "$installed"; then
+            echo "not installed: $cask"
+            missing=1
+          fi
+        done
+        exit "$missing"
+      '';
+    };
 }

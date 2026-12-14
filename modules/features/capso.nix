@@ -96,6 +96,14 @@ in
         };
       home.file."${screenshots}/.keep".text = ""; # Capso does not create the folder
 
+      fleet.checks.capso-export-location = ''
+        location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
+        if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
+          echo "exportLocation is $location"
+          exit 1
+        fi
+      '';
+
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}
         # Applies the change without logging out.

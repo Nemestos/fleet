@@ -39,7 +39,13 @@
           if ! /usr/bin/lockf -k -s -t 0 "$lock" true; then
             echo "fleet-switch: another activation is running, waiting for it…" >&2
           fi
-          exec /usr/bin/lockf -k "$lock" nh darwin switch "$flake" "$@"
+          /usr/bin/lockf -k "$lock" nh darwin switch "$flake" "$@"
+
+          # The generation just activated checks itself (the verify feature), if it has checks.
+          verify=/etc/profiles/per-user/$USER/bin/fleet-verify
+          if [ -x "$verify" ]; then
+            "$verify"
+          fi
         '';
       };
     in

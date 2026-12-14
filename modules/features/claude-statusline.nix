@@ -91,6 +91,21 @@ in
       };
       # Worktrunk's Claude Code integration would set its own status line (inert without worktrunk).
       programs.worktrunk.claudeCodeIntegration.statusLine = false;
+
+      # The command Claude Code really reads (settings.json is merged, not owned), on a sample
+      # payload that carries the limits, so nothing is fetched.
+      fleet.checks.claude-statusline-renders = ''
+        command=$(${lib.getExe pkgs.jq} -r .statusLine.command "$HOME/.claude/settings.json")
+        line=$(sh -c "$command" <<'EOF'
+        {"cwd": "/tmp", "workspace": {"current_dir": "/tmp"}, "model": {"display_name": "fleet-verify"},
+         "rate_limits": {"five_hour": {"used_percentage": 1}, "seven_day": {"used_percentage": 1}}}
+        EOF
+        )
+        if [[ "$line" != *fleet-verify* ]]; then
+          echo "rendered: $line"
+          exit 1
+        fi
+      '';
     };
 
   flake.tests.claude-statusline = {

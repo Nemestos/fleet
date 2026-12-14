@@ -17,6 +17,14 @@ in
       ];
     };
 
+  flake.modules.homeManager.fish.fleet.checks.fish-login-shell = ''
+    shell=$(/usr/bin/dscl . -read "/Users/$USER" UserShell)
+    if [ "''${shell##*/}" != fish ]; then
+      echo "$shell"
+      exit 1
+    fi
+  '';
+
   flake.modules.homeManager.fish.programs = {
     fish = {
       enable = true;
