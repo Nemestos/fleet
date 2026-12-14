@@ -1,15 +1,14 @@
-# JetBrains Mono patched with the Nerd Font glyphs (powerline separators, devicons), installed
-# system-wide by nix-darwin (/Library/Fonts/Nix Fonts), and the face the terminal and the editor
-# use: chosen here, with the font that provides it. Ghostty already embeds the Nerd Font symbols;
-# Zed does not, and draws them only from a patched font.
+# Hack patched with the Nerd Font glyphs (powerline separators, the status line's icons),
+# installed system-wide by nix-darwin (/Library/Fonts/Nix Fonts), and the face the terminal and
+# the editor use: chosen here, with the font that provides it.
 let
-  family = "JetBrainsMono Nerd Font";
+  family = "Hack Nerd Font";
 in
 {
   flake.modules.darwin.fonts =
     { pkgs, ... }:
     {
-      fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+      fonts.packages = [ pkgs.nerd-fonts.hack ];
     };
 
   flake.modules.homeManager.fonts = {
