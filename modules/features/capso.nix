@@ -34,6 +34,7 @@ let
     ];
 
   # Turns one symbolic hotkey off. XML, not the `{ enabled = 0; }` syntax: that one stores every value as a string.
+  # Check the stored types with `plutil -extract AppleSymbolicHotKeys.<id> xml1 -o - <plist>`.
   disable =
     id: parameters:
     "run /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${id} "

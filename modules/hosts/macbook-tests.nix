@@ -43,6 +43,24 @@ in
         worktrunk = false;
       };
     };
+    "test Claude Code leaves out claude.ai's connectors, skills and plugins" = {
+      expr = {
+        connectors = home.home.sessionVariables.ENABLE_CLAUDEAI_MCP_SERVERS or null;
+        skills = home.programs.claude-code.settings.syncClaudeAiSkills or null;
+        plugins = home.programs.claude-code.settings.syncClaudeAiPlugins or null;
+      };
+      expected = {
+        connectors = "false";
+        skills = false;
+        plugins = false;
+      };
+    };
+    "test Claude Code's user-wide subagents: Explore, on Haiku" = {
+      expr = lib.mapAttrs (
+        _: text: lib.hasInfix "\nmodel: haiku\n" text
+      ) home.programs.claude-code.agents;
+      expected.Explore = true;
+    };
     "test the terminal and the editor use the installed Nerd Font" = {
       expr = {
         installed = builtins.elem "nerd-fonts-hack" (map lib.getName system.fonts.packages);
@@ -61,6 +79,7 @@ in
       expr = lib.attrNames home.fleet.checks;
       expected = [
         "capso-export-location"
+        "claude-code-context"
         "claude-statusline-renders"
         "codexbar-agent-loaded"
         "codexbar-claude-source"
