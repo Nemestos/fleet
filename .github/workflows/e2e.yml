@@ -1,10 +1,9 @@
 name: E2E
 # The whole configuration activated on a fresh Mac, then checked by fleet-verify: what
 # `nix flake check` cannot see (casks installed, defaults written, agents loaded, login shell).
-# Weekly and on demand only: macOS minutes count tenfold on a private repository.
+# On demand only (`gh workflow run e2e.yml`): long, and macOS runners are scarce; run it after a
+# change to activation, casks or checks.
 on:
-  schedule:
-    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:

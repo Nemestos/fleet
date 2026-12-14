@@ -81,8 +81,9 @@ unlock 1Password (a NixOS server).
 | `git commit` | the hook runs the same treefmt, plus **zizmor** (workflow security) and **flake-checker** |
 | `nix flake check` | builds the host, runs the tests, checks formatting and lints |
 
-CI runs `nix flake check` on an Apple Silicon runner. Actions are pinned to a commit; Dependabot
-bumps them (after a 7-day cooldown).
+CI runs `nix flake check` on Linux (lints and tests only evaluate), then builds the host on an
+Apple Silicon runner. Actions are pinned to a commit; Dependabot bumps them (after a 7-day
+cooldown).
 
 ## Tests
 
@@ -98,8 +99,9 @@ Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flak
 `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin` runs the
 nix-unit tests alone, one line per test.
 
-The E2E workflow (`.github/workflows/e2e.yml`, weekly and on demand) activates the configuration
-on a fresh macOS runner, for the runner's user instead of the owner, then runs `fleet-verify`.
+The E2E workflow (`.github/workflows/e2e.yml`, on demand: `gh workflow run e2e.yml`) activates
+the configuration on a fresh macOS runner, for the runner's user instead of the owner, then runs
+`fleet-verify`.
 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by Claude Code through
 [CLAUDE.md](CLAUDE.md), which adds the `activate` skill (`.claude/skills/`), the hook that runs
