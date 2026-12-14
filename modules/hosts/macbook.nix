@@ -23,7 +23,7 @@ let
     "git"
     "gh"
     "firefox"
-    "macshot"
+    "capso"
     "one-password"
     "claude-code"
     "worktrees"

@@ -1,0 +1,90 @@
+# Screenshots and screen recording: capture, annotate, OCR, scrolling capture, history. MIT.
+# https://github.com/lzhgus/Capso
+# Not sandboxed, so its shortcuts live in ~/Library/Preferences and can be declared here
+# (macshot, sandboxed, keeps them in a container macOS shields from other apps).
+{
+  flake.modules.darwin.capso.homebrew.casks = [ "capso" ];
+
+  # Capso takes ⌘⇧1 to ⌘⇧6 from macOS.
+  flake.modules.homeManager.capso =
+    { lib, ... }:
+    let
+      # Carbon virtual key codes: physical keys, so the digit row on AZERTY too.
+      digit = {
+        "1" = 18;
+        "2" = 19;
+        "3" = 20;
+        "4" = 21;
+        "5" = 23;
+        "6" = 22;
+      };
+
+      # Capso's shortcuts go through sindresorhus/KeyboardShortcuts: key `KeyboardShortcuts_<name>`
+      # (names in App/Sources/Preferences/Tabs/ShortcutSettingsView.swift), value the shortcut as a
+      # JSON string, or false for none. `defaults import` merges, so other settings are kept; a change
+      # made in Capso lasts until the next activation.
+      cmdShift =
+        n:
+        builtins.toJSON {
+          carbonKeyCode = digit.${n};
+          carbonModifiers = 256 + 512; # cmdKey + shiftKey
+        };
+      capsoShortcuts = {
+        captureAllInOne = cmdShift "5"; # area, fullscreen, window, scrolling, OCR, recording
+        captureArea = cmdShift "4";
+        captureFullscreen = cmdShift "3";
+        captureText = cmdShift "2"; # OCR
+        captureAreaToClipboard = cmdShift "1";
+        screenshotHistory = cmdShift "6";
+        # Defaults on ⌥⇧ digits and letters, which type characters on French layouts. All of them
+        # stay reachable from All-in-One or the menu bar.
+        captureWindow = false;
+        recordScreen = false;
+        captureScrolling = false;
+        captureAreaAndShare = false;
+        captureAreaAndAnnotate = false;
+        captureAndTranslate = false;
+        translateSelectedText = false;
+      };
+
+      # macOS gives up the same keys (and their ⌃ copy-to-clipboard variants). Symbolic hotkey id →
+      # its default key: ASCII code, virtual key code, modifier flags. `-dict-add` edits these
+      # entries only; writing AppleSymbolicHotKeys as a whole (targets.darwin.defaults) would reset
+      # every other system shortcut.
+      macCmdShift = 131072 + 1048576;
+      macCtrlCmdShift = 262144 + macCmdShift;
+      key =
+        ascii: code: mods:
+        lib.concatMapStrings (n: "<integer>${toString n}</integer>") [
+          ascii
+          code
+          mods
+        ];
+      screenshotHotkeys = {
+        "28" = key 51 20 macCmdShift; # ⌘⇧3 screen to file
+        "29" = key 51 20 macCtrlCmdShift; # ⌃⌘⇧3 screen to clipboard
+        "30" = key 52 21 macCmdShift; # ⌘⇧4 area to file
+        "31" = key 52 21 macCtrlCmdShift; # ⌃⌘⇧4 area to clipboard
+        "184" = key 53 23 macCmdShift; # ⌘⇧5 screenshot and recording options
+        "181" = key 54 22 macCmdShift; # ⌘⇧6 Touch Bar to file
+        "182" = key 54 22 macCtrlCmdShift; # ⌃⌘⇧6 Touch Bar to clipboard
+      };
+      # XML, not the `{ enabled = 0; }` syntax: that one stores every value as a string.
+      disable =
+        id: parameters:
+        "run /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${id} "
+        + "'<dict><key>enabled</key><false/><key>value</key><dict><key>type</key><string>standard</string>"
+        + "<key>parameters</key><array>${parameters}</array></dict></dict>'";
+    in
+    {
+      targets.darwin.defaults."com.awesomemacapps.capso" = lib.mapAttrs' (
+        name: lib.nameValuePair "KeyboardShortcuts_${name}"
+      ) capsoShortcuts;
+
+      home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}
+        # Applies the change without logging out.
+        run /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+      '';
+    };
+}

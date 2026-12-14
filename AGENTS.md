@@ -40,6 +40,10 @@ versions in flake.lock:
 - `defaults write … -dict-add k '{ a = 0; }'` stores every value as a string; pass an XML plist
   fragment (`<dict><key>a</key><false/></dict>`) to keep booleans and integers. Check with
   `plutil -extract <key path> xml1 -o - <plist>`.
+- A sandboxed app (`codesign -d --entitlements - <app>` shows `app-sandbox`) keeps its
+  preferences in `~/Library/Containers`, which macOS shields from the terminal: `defaults import`
+  exits 0 but writes nothing. Only declare `targets.darwin.defaults` for non-sandboxed apps, and
+  read the value back after activating.
 - A shell started from an existing session inherits `__HM_SESS_VARS_SOURCED`, so new
   `home.sessionVariables` look missing. Check in a clean login shell:
   `env -i HOME=$HOME USER=$USER TERM=xterm PATH=/usr/bin:/bin /etc/profiles/per-user/$USER/bin/fish -l -i -c '…'`.
