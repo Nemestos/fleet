@@ -1,0 +1,71 @@
+# Integration: what the features add up to on the MacBook, read from its evaluated configuration
+# (no build, nothing activated). Unit tests stay beside each feature; these hold features
+# together, which no single feature can check on its own.
+{ config, lib, ... }:
+let
+  inherit (config.flake.meta) owner;
+  system = config.flake.darwinConfigurations.macbook.config;
+  home = system.home-manager.users.${owner.username};
+in
+{
+  flake.tests.macbook-integration = {
+    "test every assertion holds" = {
+      expr = map (a: a.message) (lib.filter (a: !a.assertion) system.assertions);
+      expected = [ ];
+    };
+    "test the casks are exactly the declared apps" = {
+      expr = lib.sort lib.lessThan (map (cask: cask.name) system.homebrew.casks);
+      expected = [
+        "capso"
+        "claude"
+        "codexbar"
+        "firefox"
+        "stremio"
+      ];
+    };
+    "test the owner logs in to fish, as a user nix-darwin manages" = {
+      expr = {
+        shell = lib.getName system.users.users.${owner.username}.shell;
+        known = builtins.elem owner.username system.users.knownUsers;
+      };
+      expected = {
+        shell = "fish";
+        known = true;
+      };
+    };
+    "test Claude Code's status line is ccstatusline, not worktrunk's" = {
+      expr = {
+        ccstatusline = lib.hasInfix "ccstatusline" home.programs.claude-code.settings.statusLine.command;
+        worktrunk = home.programs.worktrunk.claudeCodeIntegration.statusLine;
+      };
+      expected = {
+        ccstatusline = true;
+        worktrunk = false;
+      };
+    };
+    "test the terminal and the editor use the installed Nerd Font" = {
+      expr = {
+        installed = builtins.elem "nerd-fonts-hack" (map lib.getName system.fonts.packages);
+        ghostty = home.programs.ghostty.settings.font-family;
+        zed = home.programs.zed-editor.userSettings.buffer_font_family;
+        zedTerminal = home.programs.zed-editor.userSettings.terminal.font_family;
+      };
+      expected = {
+        installed = true;
+        ghostty = [ "Hack Nerd Font" ];
+        zed = "Hack Nerd Font";
+        zedTerminal = "Hack Nerd Font";
+      };
+    };
+    "test CodexBar starts at login" = {
+      expr = {
+        inherit (home.launchd.agents.codexbar) enable;
+        inherit (home.launchd.agents.codexbar.config) RunAtLoad;
+      };
+      expected = {
+        enable = true;
+        RunAtLoad = true;
+      };
+    };
+  };
+}
