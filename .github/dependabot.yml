@@ -1,0 +1,9 @@
+# Actions are pinned to a commit (zizmor): Dependabot bumps the hash and its version comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # let a compromised release be caught before it lands here
