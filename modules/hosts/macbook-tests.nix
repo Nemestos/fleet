@@ -138,6 +138,14 @@ in
             tiny = "opencode-go/deepseek-v4.1-flash";
             memory = "opencode-go/deepseek-v4.1-flash";
           };
+          task = {
+            maxEffort = "high";
+            agentModelOverrides = {
+              nix-check = "opencode-go/deepseek-v4.1-flash";
+              nix-lookup = "opencode-go/deepseek-v4.1-flash";
+            };
+          };
+          composer.predictions = false;
         };
         activationWritesNothing = true;
       };

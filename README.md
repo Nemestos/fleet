@@ -146,8 +146,9 @@ nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings, a file 
 store that the `omp` wrapper loads above `~/.omp/agent/config.yml` (`PI_CONFIG_FILES`), so
 `/settings` cannot change them: the gruvbox theme, Nerd Font icons, the GitHub tool, no update
 check (Nix provides it), and the model of each role, from OpenCode Go: Kimi K3.1 Pro leads and
-plans, DeepSeek V4.1 Flash does the subtasks and the small jobs, DeepSeek V4 Pro advises. The host keeps Claude Code for
-the worktree shortcuts.
+plans, DeepSeek V4.1 Flash does the subtasks, the small jobs and the `nix-check` and
+`nix-lookup` subagents, DeepSeek V4 Pro advises; subagents think at most `high`, and no
+prediction of the next message. The host keeps Claude Code for the worktree shortcuts.
 
 ## Usage
 

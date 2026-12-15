@@ -1,18 +1,23 @@
 { lib, ... }:
 let
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
-  records = [ "modelRoles" ];
+  records = [
+    "modelRoles"
+    "task.agentModelOverrides"
+  ];
   leaves =
-    settings:
-    lib.mapAttrsToList (key: value: { inherit key value; }) (
-      lib.filterAttrs (name: _: lib.elem name records) settings
-    )
-    ++ lib.collect (leaf: leaf ? key) (
-      lib.mapAttrsRecursive (path: value: {
-        key = lib.concatStringsSep "." path;
-        inherit value;
-      }) (removeAttrs settings records)
-    );
+    let
+      go =
+        path: value:
+        let
+          key = lib.concatStringsSep "." path;
+        in
+        if lib.isAttrs value && !(lib.elem key records) then
+          lib.concatLists (lib.mapAttrsToList (name: go (path ++ [ name ])) value)
+        else
+          [ { inherit key value; } ];
+    in
+    go [ ];
 
   # OpenCode Go: Kimi K3.1 Pro has the best open-model score and a $60 Go limit;
   # DeepSeek V4.1 Flash ties GLM-5.3 at ~16x its requests per 5 h.
@@ -32,6 +37,17 @@ let
       tiny = cheap;
       memory = cheap;
     };
+    task = {
+      # `max` stays for the `slow` role in the main session: in a subagent it multiplies the cost.
+      maxEffort = "high";
+      # They run commands and report.
+      agentModelOverrides = {
+        nix-check = cheap;
+        nix-lookup = cheap;
+      };
+    };
+    # Predicting the next message is one more request on the active model per turn.
+    composer.predictions = false;
     theme = {
       dark = "dark-gruvbox";
       light = "light-gruvbox";
@@ -106,12 +122,12 @@ in
         github.enabled = true;
         disabledProviders = [ "ollama" ];
         modelRoles.smol = "opencode-go/deepseek-v4.1-flash";
+        task = {
+          maxEffort = "high";
+          agentModelOverrides.nix-check = "opencode-go/deepseek-v4.1-flash";
+        };
       };
       expected = [
-        {
-          key = "modelRoles";
-          value.smol = "opencode-go/deepseek-v4.1-flash";
-        }
         {
           key = "disabledProviders";
           value = [ "ollama" ];
@@ -119,6 +135,18 @@ in
         {
           key = "github.enabled";
           value = true;
+        }
+        {
+          key = "modelRoles";
+          value.smol = "opencode-go/deepseek-v4.1-flash";
+        }
+        {
+          key = "task.agentModelOverrides";
+          value.nix-check = "opencode-go/deepseek-v4.1-flash";
+        }
+        {
+          key = "task.maxEffort";
+          value = "high";
         }
         {
           key = "theme.dark";
