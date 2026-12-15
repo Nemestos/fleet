@@ -134,8 +134,10 @@ Claude reads at every session have a size budget, tested (`modules/flake/agents.
 
 [Oh My Pi](https://omp.sh) (`omp`), beside it (`features/omp.nix`; the release binary, `pkgs/omp-bin.nix`): it reads AGENTS.md
 and the skills as they are; `.omp/agents/` turns `nix-check` and `nix-lookup` into its subagents;
-nixd is its Nix language server (`~/.omp/agent/lsp.json`). The host keeps Claude Code for the
-worktree shortcuts.
+nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings, merged into
+`~/.omp/agent/config.yml` at each activation (`/settings` keeps working): the gruvbox theme, Nerd
+Font icons, the GitHub tool, no update check (Nix provides it). The host keeps Claude Code for
+the worktree shortcuts.
 
 ## Usage
 

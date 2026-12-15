@@ -105,6 +105,25 @@ in
         "fonts-hack-installed"
         "homebrew-casks-installed"
         "omp-runs"
+        "omp-settings"
+      ];
+    };
+    "test Oh My Pi uses gruvbox, Nerd Font icons, the GitHub tool, and no update check" = {
+      expr =
+        map (setting: lib.hasInfix "config set ${setting}\n" home.home.activation.ompSettings.data or "")
+          [
+            "theme.dark dark-gruvbox"
+            "theme.light light-gruvbox"
+            "symbolPreset nerd"
+            "startup.checkUpdate false"
+            "github.enabled true"
+          ];
+      expected = [
+        true
+        true
+        true
+        true
+        true
       ];
     };
     "test Oh My Pi is the release binary, not built here, with nixd as its language server" = {
