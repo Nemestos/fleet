@@ -9,7 +9,7 @@ the same commit.
 ## Commands
 
 - `nix fmt`: format and lint (nixfmt, deadnix, statix, nixf-diagnose, actionlint, typos); fixes what it can.
-- `nix flake check`: builds the host, runs the tests, checks formatting. Run it before every commit.
+- `nix flake check`: host build, tests, formatting; run before every commit.
 - Tests alone, one line each: `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin`
   (`.#tests` runs them twice: as written, and as the check copies them). One check:
   `nix build .#checks.aarch64-darwin.<name> -L`.
@@ -30,6 +30,7 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 
 - Flakes only see files git knows about: `git add -N` a new file before building it.
 - Paths containing `/_` are not loaded by import-tree.
+- macOS `nix flake check` omits Linux: add `--all-systems --no-build`.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
 - The nix-unit check evaluates the flake offline in the sandbox: a new input must be added to

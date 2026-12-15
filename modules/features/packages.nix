@@ -8,6 +8,10 @@ let
       directory = ../../pkgs;
     };
 
+  packagesFor =
+    pkgs: packages:
+    lib.filterAttrs (_: package: lib.meta.availableOn pkgs.stdenv.hostPlatform package) packages;
+
   # `nix flake check` builds checks, not packages: `passthru.tests` become `<package>-<test>`.
   checksFrom = lib.concatMapAttrs (
     name: package:
@@ -19,14 +23,29 @@ in
 
   perSystem =
     { pkgs, ... }:
+    let
+      packages = packagesFor pkgs (packagesFrom pkgs);
+    in
     {
-      packages = packagesFrom pkgs;
-      checks = checksFrom (packagesFrom pkgs);
+      inherit packages;
+      checks = checksFrom packages;
     };
 
   flake.modules.darwin.packages.nixpkgs.overlays = [ config.flake.overlays.default ];
 
   flake.tests.packages = {
+    "test packagesFor keeps packages available on the host platform" = {
+      expr =
+        let
+          pkgs.stdenv.hostPlatform.system = "x86_64-linux";
+          packages = {
+            linux.meta.platforms = [ "x86_64-linux" ];
+            darwin.meta.platforms = [ "aarch64-darwin" ];
+          };
+        in
+        lib.attrNames (packagesFor pkgs packages);
+      expected = [ "linux" ];
+    };
     "test each package test becomes a check named after both" = {
       expr = checksFrom {
         foo.passthru.tests = {
