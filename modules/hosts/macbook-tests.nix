@@ -146,6 +146,8 @@ in
             };
           };
           composer.predictions = false;
+          compaction.thresholdTokens = 200000;
+          retry.fallbackChains."opencode-go/kimi-k3.1-pro" = [ "opencode-go/deepseek-v4-pro" ];
         };
         activationWritesNothing = true;
       };

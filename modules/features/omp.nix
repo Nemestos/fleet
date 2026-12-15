@@ -4,6 +4,7 @@ let
   records = [
     "modelRoles"
     "task.agentModelOverrides"
+    "retry.fallbackChains"
   ];
   leaves =
     let
@@ -49,6 +50,10 @@ let
     };
     # Predicting the next message is one more request on the active model per turn.
     composer.predictions = false;
+    # Each request rereads the whole context: unset, omp compacts near Kimi's 1M tokens.
+    compaction.thresholdTokens = 200000;
+    # For an outage or a rate limit: the Go allowance is shared, so no fallback outlasts it.
+    retry.fallbackChains.${strong} = [ "opencode-go/deepseek-v4-pro" ];
     theme = {
       dark = "dark-gruvbox";
       light = "light-gruvbox";
@@ -117,6 +122,22 @@ in
     };
 
   flake.tests.omp = {
+    "test each key of the settings is one omp config get accepts" = {
+      expr = map (leaf: leaf.key) (leaves settings);
+      expected = [
+        "compaction.thresholdTokens"
+        "composer.predictions"
+        "github.enabled"
+        "modelRoles"
+        "retry.fallbackChains"
+        "startup.checkUpdate"
+        "symbolPreset"
+        "task.agentModelOverrides"
+        "task.maxEffort"
+        "theme.dark"
+        "theme.light"
+      ];
+    };
     "test each setting is read back by its dotted key" = {
       expr = leaves {
         theme.dark = "dark-gruvbox";

@@ -148,7 +148,8 @@ store that the `omp` wrapper loads above `~/.omp/agent/config.yml` (`PI_CONFIG_F
 check (Nix provides it), and the model of each role, from OpenCode Go: Kimi K3.1 Pro leads and
 plans, DeepSeek V4.1 Flash does the subtasks, the small jobs and the `nix-check` and
 `nix-lookup` subagents, DeepSeek V4 Pro advises; subagents think at most `high`, and no
-prediction of the next message. The host keeps Claude Code for the worktree shortcuts.
+prediction of the next message; the context compacts at 200k tokens, and DeepSeek V4 Pro takes
+over when Kimi fails. The host keeps Claude Code for the worktree shortcuts.
 
 ## Usage
 
