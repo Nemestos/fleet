@@ -54,7 +54,9 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
   package: `passthru.tests`; on the machine: `fleet.checks.<feature>-<what>`. A test written
   against existing code must still be seen failing once (break the value, run, restore).
 - Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
-  only; an app, even a single cask, is a feature. A feature that needs another one asserts it.
+  only; an app, even a single cask, is a feature. A feature that needs another one asserts it
+  (a package of `pkgs/`: `pkgs ? <name>`); not for an option it sets: without it, the module
+  system names the option and the file.
 - Comments only where the code cannot say it: a trap, a constraint, a magic value. Never one that
   restates the line or the name. One line; the rest goes in the commit body. English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.

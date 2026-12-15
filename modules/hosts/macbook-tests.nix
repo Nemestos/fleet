@@ -108,28 +108,32 @@ in
         "omp-settings"
       ];
     };
-    "test Oh My Pi uses gruvbox, Nerd Font icons, the GitHub tool, and no update check" = {
+    "test Oh My Pi's settings: gruvbox, Nerd Font icons, the GitHub tool, no update check" = {
       expr =
-        map (setting: lib.hasInfix "config set ${setting}\n" home.home.activation.ompSettings.data or "")
-          [
-            "theme.dark dark-gruvbox"
-            "theme.light light-gruvbox"
-            "symbolPreset nerd"
-            "startup.checkUpdate false"
-            "github.enabled true"
-          ];
-      expected = [
-        true
-        true
-        true
-        true
-        true
-      ];
+        let
+          omp = lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages;
+        in
+        {
+          settings = omp.settings or null;
+          activationWritesNothing = !(home.home.activation ? ompSettings);
+        };
+      expected = {
+        settings = {
+          theme = {
+            dark = "dark-gruvbox";
+            light = "light-gruvbox";
+          };
+          symbolPreset = "nerd";
+          startup.checkUpdate = false;
+          github.enabled = true;
+        };
+        activationWritesNothing = true;
+      };
     };
     "test Oh My Pi is the release binary, not built here, with nixd as its language server" = {
       expr = {
         prebuilt =
-          (lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages).src.name or null
+          (lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages).unwrapped.src.name or null
           == "omp-darwin-arm64";
         nixd = lib.hasSuffix "/bin/nixd" (
           (builtins.fromJSON (
@@ -141,6 +145,13 @@ in
         prebuilt = true;
         nixd = true;
       };
+    };
+    "test the features built on pkgs/ assert the packages feature" = {
+      expr = lib.filter (lib.hasInfix "the packages feature") (map (a: a.message) home.assertions);
+      expected = [
+        "claude-statusline: pkgs.ccstatusline comes from the packages feature (its overlay)."
+        "omp: pkgs.omp-bin comes from the packages feature (its overlay)."
+      ];
     };
     "test fleet-switch verifies the machine after activating" = {
       expr =

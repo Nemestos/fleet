@@ -1,43 +1,57 @@
 { lib, ... }:
 let
-  # `omp config set` validates each key and takes the value as text: JSON for lists, maps, booleans.
-  configSetCommands =
-    omp: settings:
-    lib.mapAttrsToList (
-      key: value:
-      "${omp} config set ${
-        lib.escapeShellArgs [
-          key
-          (if builtins.isString value then value else builtins.toJSON value)
-        ]
-      }"
-    ) settings;
+  # `omp config get` takes a dotted key; the files nest them.
+  leaves =
+    settings:
+    lib.collect (leaf: leaf ? key) (
+      lib.mapAttrsRecursive (path: value: {
+        key = lib.concatStringsSep "." path;
+        inherit value;
+      }) settings
+    );
 
   settings = {
-    "theme.dark" = "dark-gruvbox";
-    "theme.light" = "light-gruvbox";
+    theme = {
+      dark = "dark-gruvbox";
+      light = "light-gruvbox";
+    };
     symbolPreset = "nerd";
     # Nix provides the binary (`pkgs/omp-bin.nix`): updates come through nix-update, not omp.
-    "startup.checkUpdate" = false;
-    "github.enabled" = true;
+    startup.checkUpdate = false;
+    github.enabled = true;
   };
 in
 {
   flake.modules.homeManager.omp =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     let
-      omp = lib.getExe pkgs.omp-bin;
+      # An overlay above ~/.omp/agent/config.yml, which omp keeps for /settings and sign-ins:
+      # /settings cannot change these keys. JSON is YAML.
+      omp = pkgs.symlinkJoin {
+        name = "omp-bin-${pkgs.omp-bin.version}";
+        paths = [ pkgs.omp-bin ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/omp --prefix PI_CONFIG_FILES : ${pkgs.writeText "omp-settings.json" (builtins.toJSON settings)}
+        '';
+        passthru = {
+          unwrapped = pkgs.omp-bin;
+          inherit settings;
+        };
+        inherit (pkgs.omp-bin) meta;
+      };
     in
     {
+      assertions = [
+        {
+          assertion = pkgs ? omp-bin;
+          message = "omp: pkgs.omp-bin comes from the packages feature (its overlay).";
+        }
+      ];
+
       fleet.codingAgent.command = lib.mkDefault "omp";
 
-      home.packages = [ pkgs.omp-bin ];
-
-      # Merged, not owned (omp rewrites config.yml): /settings keeps working, declared keys are
-      # reset at each activation.
-      home.activation.ompSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-        lib.concatMapStrings (command: "run ${command}\n") (configSetCommands omp settings)
-      );
+      home.packages = [ omp ];
 
       # omp finds nixd only on PATH: an override of its built-in server, not a new one.
       home.file.".omp/agent/lsp.json".text = builtins.toJSON {
@@ -45,31 +59,38 @@ in
       };
 
       fleet.checks.omp-runs = ''
-        ${omp} --version >/dev/null
+        ${lib.getExe omp} --version >/dev/null
       '';
 
-      fleet.checks.omp-settings = lib.concatLines (
-        lib.mapAttrsToList (key: value: ''
-          actual=$(${omp} config get ${key} --json | ${lib.getExe pkgs.jq} -c .value)
-          if [ "$actual" != ${lib.escapeShellArg (builtins.toJSON value)} ]; then
-            echo "omp ${key} is $actual"
-            exit 1
-          fi
-        '') settings
-      );
+      fleet.checks.omp-settings = lib.concatMapStrings (leaf: ''
+        actual=$(${lib.getExe omp} config get ${leaf.key} --json | ${lib.getExe pkgs.jq} -c .value)
+        if [ "$actual" != ${lib.escapeShellArg (builtins.toJSON leaf.value)} ]; then
+          echo "omp ${leaf.key} is $actual"
+          exit 1
+        fi
+      '') (leaves settings);
     };
 
   flake.tests.omp = {
-    "test each setting becomes an omp config set, lists and booleans as JSON" = {
-      expr = configSetCommands "/bin/omp" {
-        "theme.dark" = "dark-gruvbox";
-        "github.enabled" = true;
+    "test each setting is read back by its dotted key" = {
+      expr = leaves {
+        theme.dark = "dark-gruvbox";
+        github.enabled = true;
         disabledProviders = [ "ollama" ];
       };
       expected = [
-        "/bin/omp config set disabledProviders '[\"ollama\"]'"
-        "/bin/omp config set github.enabled true"
-        "/bin/omp config set theme.dark dark-gruvbox"
+        {
+          key = "disabledProviders";
+          value = [ "ollama" ];
+        }
+        {
+          key = "github.enabled";
+          value = true;
+        }
+        {
+          key = "theme.dark";
+          value = "dark-gruvbox";
+        }
       ];
     };
   };

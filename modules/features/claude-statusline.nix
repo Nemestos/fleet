@@ -78,6 +78,13 @@ in
       );
     in
     {
+      assertions = [
+        {
+          assertion = pkgs ? ccstatusline;
+          message = "claude-statusline: pkgs.ccstatusline comes from the packages feature (its overlay).";
+        }
+      ];
+
       # Each minute, so the reset countdowns move while idle.
       programs.claude-code.settings.statusLine = {
         type = "command";
