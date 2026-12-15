@@ -24,6 +24,8 @@ in
             app
           ];
           RunAtLoad = true;
+          # Shown as CodexBar in Login Items, not as "sh" (the wait4path wrapper).
+          AssociatedBundleIdentifiers = [ "com.steipete.codexbar" ];
         };
       };
 

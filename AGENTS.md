@@ -66,4 +66,4 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
 
 Work in a worktree, never in the main checkout (`~/dev/fleet`), which stays clean on main for
 `fleet-switch`. `wt` (worktrunk) makes them as siblings, `~/dev/fleet.<branch>`, with the devShell
-ready (`.config/wt.toml`). Stage only the paths you changed (`git add <paths>`), never `git add -A`.
+ready (hooks in `features/worktrees.nix`). Stage only the paths you changed (`git add <paths>`), never `git add -A`.

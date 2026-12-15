@@ -100,14 +100,27 @@ in
         lib.hasInfix "/bin/fleet-verify" fleet-switch.text;
       expected = true;
     };
-    "test CodexBar starts at login" = {
+    "test CodexBar starts at login, under its own name" = {
       expr = {
         inherit (home.launchd.agents.codexbar) enable;
-        inherit (home.launchd.agents.codexbar.config) RunAtLoad;
+        inherit (home.launchd.agents.codexbar.config) RunAtLoad AssociatedBundleIdentifiers;
       };
       expected = {
         enable = true;
         RunAtLoad = true;
+        AssociatedBundleIdentifiers = [ "com.steipete.codexbar" ];
+      };
+    };
+    "test fleet's worktree hooks are user hooks, run without approval" = {
+      expr = lib.mapAttrs (_: lib.attrNames) {
+        inherit (home.programs.worktrunk.settings.projects."github.com/Nemestos/fleet")
+          pre-start
+          pre-merge
+          ;
+      };
+      expected = {
+        pre-start = [ "devshell" ];
+        pre-merge = [ "check" ];
       };
     };
   };

@@ -41,7 +41,15 @@
 
       programs.worktrunk = {
         enable = true; # `wt`, with the fish integration that lets `wt switch` change directory
-        settings.skip-shell-integration-prompt = true;
+        settings = {
+          skip-shell-integration-prompt = true;
+          # User hooks need no approval, which Claude Code's worktree hook cannot prompt for.
+          projects."github.com/Nemestos/fleet" = {
+            # Without the devShell's generated .pre-commit-config.yaml, `git commit` fails.
+            pre-start.devshell = "direnv allow && direnv exec . true";
+            pre-merge.check = "nix flake check";
+          };
+        };
         # Claude Code's own worktrees (`claude -w`, agents' `isolation: worktree`) go through `wt`,
         # `wt list` shows 🤖 (working) / 💬 (waiting) per branch.
         claudeCodeIntegration.enable = true;
