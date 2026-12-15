@@ -28,5 +28,5 @@ Work in a worktree (AGENTS.md). Pick the name: the app's, lowercase (`raycast`).
    clean login shell (see `claude-code-context`).
 6. **Docs**: README when the user gets a new shortcut, app or command (its first-run steps go
    under "After the first activation").
-7. **Done**: `nix-check` in the background, commit (`<name>: <what>`, body: why), then the
-   `activate` skill, and check the result on the machine.
+7. **Done**: the `nix-check` skill (in a subagent when the agent has them), commit
+   (`<name>: <what>`, body: why), then the `activate` skill, and check the result on the machine.

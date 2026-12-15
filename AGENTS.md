@@ -70,6 +70,7 @@ ready (hooks in `features/worktrees.nix`). Stage only the paths you changed (`gi
 
 ## Agent files
 
-For any coding agent, in `.agents/`: skills (`skills/<name>/SKILL.md`, Agent Skills spec, tested)
-and `hooks/format-file FILE`, to run after each edit. An agent's own files (`.claude/`) only adapt
-them, as its feature adapts `features/coding-agents.nix`. Without subagents, run the `nix-check` skill in the session.
+For any coding agent, in `.agents/`: the skills (`skills/<name>/SKILL.md`, Agent Skills
+format). An agent's own files (`.claude/`) only adapt them, as its feature adapts
+`features/coding-agents.nix`. `git commit` formats and lints (pre-commit): on failure, fix and
+commit again, never `--no-verify`. Without subagents, run the `nix-check` skill in the session.

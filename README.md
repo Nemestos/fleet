@@ -106,13 +106,23 @@ the configuration on a fresh macOS runner, for the runner's user instead of the 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by every agent, and
 `.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
 format: `activate`, `new-feature`, `nix-check` runs the checks and the build, `nix-lookup` reads the
-pinned sources) and `.agents/hooks/format-file`, which runs `nix fmt` on a file an agent has just
-edited. Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
+pinned sources). Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
 declares what any agent provides (the command `wsc`, `wtab` and `wsplit` open), and each agent's
 feature fills it in.
 
+To use another agent, write its feature (`features/<agent>.nix`) and list it in the host, in
+place of `claude-code` or beside it:
+
+- install it and set `fleet.codingAgent.command` with `mkDefault`: the worktree shortcuts open it.
+  With two agents, the host sets the option to the one it prefers;
+- AGENTS.md and `.agents/skills/` need nothing if it reads them, as OpenCode, Oh My Pi and pi
+  do; otherwise link the skills from its own directory, as `.claude/skills/` does;
+- if it has subagents, add one per skill that keeps long output out of the session (`nix-check`,
+  `nix-lookup`) in its own directory, each loading the skill of its name (see `.claude/agents/`);
+  add nixd as its language server if it does not detect nixd on its own.
+
 Claude Code, the agent in use: [CLAUDE.md](CLAUDE.md) adds its specifics to AGENTS.md; `.claude/`
-links the skills, runs the hook after each edit, and turns `nix-check` and `nix-lookup` into
+links the skills and turns `nix-check` and `nix-lookup` into
 subagents that keep long output out of the session. User-wide (`features/claude-code.nix`):
 `Explore` on Haiku; plugins: `nixd-lsp` (Nix diagnostics after each edit, go-to-definition), and
 from Anthropic's marketplace, pinned by `flake.lock`, `claude-md-management` (`/revise-claude-md`,

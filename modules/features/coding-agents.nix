@@ -2,8 +2,7 @@
 { lib, ... }:
 {
   flake.modules.homeManager.coding-agents.options.fleet.codingAgent.command = lib.mkOption {
-    type = lib.types.nullOr lib.types.str;
-    default = null;
+    type = lib.types.str;
     example = "opencode";
     description = ''
       Starts the coding agent in the current directory; arguments after it are its first prompt.

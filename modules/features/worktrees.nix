@@ -35,13 +35,6 @@
       };
     in
     {
-      assertions = [
-        {
-          assertion = agent != null;
-          message = "worktrees: no coding agent to open (fleet.codingAgent.command, from the coding-agents feature)";
-        }
-      ];
-
       home.packages = [ ghostty-tab ];
 
       programs.worktrunk = {

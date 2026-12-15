@@ -1,6 +1,6 @@
 ---
 name: activate
-description: Merge a finished fleet change into main and activate main on this Mac (fleet-switch, through nh and sudo) from a coding agent, whose shell has no TTY for sudo. Use after a change is formatted, checked and committed in its worktree, to apply it and verify it on the machine.
+description: Merge a finished fleet change into main, activate main on this Mac (fleet-switch, through nh and sudo, without a TTY) and verify the result. Use when a change is committed in its worktree and must reach the machine, or when asked to apply, rebuild or activate the configuration, even if the user only says the change is done or wants to try it.
 ---
 
 # Activate the configuration
@@ -21,21 +21,21 @@ normally approves; the password dialog is the fallback. The user approves each r
    `nix flake check`, fast-forwards main (the main checkout follows), then removes the worktree
    and its branch: never pass `--no-remove`. If another session merged first, the rebase
    brings its work in: rebuild-check if it touched the same files.
-3. Write the askpass script in a temporary directory of the session (not in the repo), `$TMP`:
+3. Write the askpass script outside the repo, in the user's `$TMPDIR`:
 
    ```sh
-   cat > "$TMP/askpass.sh" <<'EOF'
+   cat > "$TMPDIR/fleet-askpass.sh" <<'EOF'
    #!/bin/sh
    osascript -e 'text returned of (display dialog "sudo password for fleet-switch" default answer "" with hidden answer with title "fleet")'
    EOF
-   chmod +x "$TMP/askpass.sh"
+   chmod +x "$TMPDIR/fleet-askpass.sh"
    ```
 
 4. Activate, with a long timeout (up to 10 minutes); nh passes `NH_SUDOOPTS` to sudo:
-   `SUDO_ASKPASS="$TMP/askpass.sh" NH_SUDOOPTS=-A fleet-switch`
+   `SUDO_ASKPASS="$TMPDIR/fleet-askpass.sh" NH_SUDOOPTS=-A fleet-switch`
    It refuses if `~/dev/fleet` is not on main or has uncommitted changes: report that, don't
    clean up someone else's work there.
 5. Verify the result on the machine, in a clean login shell for anything shell-related (see the
-   `__HM_SESS_VARS_SOURCED` gotcha in AGENTS.md): the package is on the PATH, the setting is
+   `home.sessionVariables` gotcha in AGENTS.md): the package is on the PATH, the setting is
    written, the app is installed. If it is wrong, fix it in a new worktree and go round again;
    `sudo darwin-rebuild --rollback` puts the previous generation back meanwhile.
