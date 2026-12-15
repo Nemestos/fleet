@@ -31,7 +31,6 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
 ## Gotchas
 
 - Flakes only see files git knows about: `git add -N` a new file before building it.
-- A new feature does nothing until its name is in the host's `features` list (`modules/hosts/`).
 - Paths containing `/_` are not loaded by import-tree.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.

@@ -43,6 +43,19 @@ let
     ../../CLAUDE.md
     ../../AGENTS.md
   ];
+
+  # Diagnostics after each edit of a .nix file, and the LSP tool (definitions, references).
+  nixdPlugin = nixd: {
+    name = "nixd-lsp";
+    version = "1.0.0";
+    description = "Nix language server (nixd)";
+    lspServers.nixd = {
+      command = nixd;
+      extensionToLanguage.".nix" = "nix";
+    };
+  };
+
+  official = name: "${inputs.claude-plugins-official}/plugins/${name}";
 in
 {
   flake.modules.darwin.claude-code = {
@@ -52,7 +65,7 @@ in
   };
 
   flake.modules.homeManager.claude-code =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.claude-code = {
         enable = true;
@@ -66,7 +79,16 @@ in
           syncClaudeAiPlugins = false;
         };
 
-        plugins.claude-md-management = "${inputs.claude-plugins-official}/plugins/claude-md-management";
+        plugins = {
+          claude-md-management = official "claude-md-management";
+          # Turns a correction into a rule its hooks enforce (/hookify).
+          hookify = official "hookify";
+          # comment-analyzer flags comments that restate or contradict the code.
+          pr-review-toolkit = official "pr-review-toolkit";
+          nixd-lsp = pkgs.writeTextDir ".claude-plugin/plugin.json" (
+            builtins.toJSON (nixdPlugin (lib.getExe pkgs.nixd))
+          );
+        };
 
         # The built-in Explore runs on the main model since v2.1.198: searching needs no Opus.
         agents.Explore = ''
@@ -88,6 +110,16 @@ in
 
       # The claude.ai connectors; ignored under settings.json's `env`.
       home.sessionVariables.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
+
+      fleet.checks.claude-code-plugins = ''
+        list=$(${lib.getExe config.programs.claude-code.finalPackage} plugin list 2>&1)
+        for plugin in ${toString (lib.attrNames config.programs.claude-code.plugins)}; do
+          if ! grep -A4 "$plugin@" <<<"$list" | grep -q loaded; then
+            echo "plugin $plugin not loaded"
+            exit 1
+          fi
+        done
+      '';
 
       fleet.checks.claude-code-context = ''
         settings="$HOME/.claude/settings.json"
@@ -113,6 +145,13 @@ in
     };
 
   flake.tests.claude-code = {
+    "test nixdPlugin serves .nix files with the given binary" = {
+      expr = (nixdPlugin "/bin/nixd").lspServers.nixd;
+      expected = {
+        command = "/bin/nixd";
+        extensionToLanguage.".nix" = "nix";
+      };
+    };
     "test frontmatterKeys reads the keys between the --- lines only" = {
       expr = frontmatterKeys "---\nname: a\ndescription: b: c\n---\n\nbody: not a key\n";
       expected = [

@@ -104,11 +104,14 @@ the configuration on a fresh macOS runner, for the runner's user instead of the 
 `fleet-verify`.
 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by Claude Code through
-[CLAUDE.md](CLAUDE.md), which adds the `activate` skill (`.claude/skills/`), the hook that runs
+[CLAUDE.md](CLAUDE.md), which adds the `activate` and `new-feature` skills (`.claude/skills/`), the hook that runs
 `nix fmt` on every file Claude edits (`.claude/hooks/format.sh`), and the subagents that keep long
 output out of the session (`.claude/agents/`: `nix-check` runs the checks and the build, `nix-lookup`
-reads the pinned sources). User-wide (`features/claude-code.nix`): `Explore` on Haiku, the official
-`claude-md-management` plugin (`/revise-claude-md`, a CLAUDE.md audit on request), and none of
+reads the pinned sources). User-wide (`features/claude-code.nix`): `Explore` on Haiku; plugins:
+`nixd-lsp` (Nix diagnostics after each edit, go-to-definition), and from Anthropic's marketplace,
+pinned by `flake.lock`, `claude-md-management` (`/revise-claude-md`, a CLAUDE.md audit),
+`hookify` (`/hookify`: a correction becomes an enforced rule) and `pr-review-toolkit` (review
+agents, `comment-analyzer` included); and none of
 the claude.ai account's connectors, skills or plugins, which every session would otherwise load.
 The two files Claude reads at every session have a size budget, tested.
 
@@ -184,6 +187,7 @@ clean on main, or `rebuild` refuses.
 
 ## Extending
 
-- **A feature**: a file in `modules/features/` publishing `flake.modules.<class>.<name>`, then its name in the host.
+- **A feature**: a file in `modules/features/` publishing `flake.modules.<class>.<name>`, then its name in the host
+  (Claude Code: the `new-feature` skill).
 - **A host**: a file in `modules/hosts/` with its feature list, its own module and its `darwinConfigurations` entry.
 - **Linux (NixOS)**: add `x86_64-linux` to `systems`, publish `flake.modules.nixos.*`, build with `nixpkgs.lib.nixosSystem`.

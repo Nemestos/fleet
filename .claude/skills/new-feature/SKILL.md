@@ -1,0 +1,32 @@
+---
+name: new-feature
+description: Add an app, tool or setting to the MacBook as a fleet feature, from the failing test to its activation. Use when asked to install, add or configure something on the Mac ("ajoute Raycast", "install jq", "set the Dock to…").
+---
+
+# Add a feature
+
+Work in a worktree (AGENTS.md). Pick the name: the app's, lowercase (`raycast`).
+
+1. **Source** (README, "Packages"): nixpkgs first (check it with `nix-lookup`); a Homebrew cask
+   when nixpkgs does not package the app well on macOS; `pkgs/<name>.nix` for a CLI in neither.
+   A setting goes in the feature it belongs to, or `macos-defaults` for the system.
+2. **Red**: the test first, run and seen failing for the expected reason.
+   - a cask: add it to `test the casks are exactly the declared apps`
+     (`modules/hosts/macbook-tests.nix`);
+   - a value of the configuration: an integration test there;
+   - a helper of the feature: `flake.tests.<name>` in its file.
+3. **Green**: `modules/features/<name>.nix`, as `flake.modules.darwin.<name>` and/or
+   `flake.modules.homeManager.<name>`. Model it on the closest feature: `stremio.nix` (a cask
+   only), `codexbar.nix` (a cask, a login agent, settings applied), `gh.nix` (a home-manager
+   program). Look option names up with `nix-lookup`, never from memory. A feature that needs
+   another one asserts it.
+4. **Wire it**: `git add -N` the file (the flake ignores untracked files), and add the name to
+   `features` in `modules/hosts/macbook.nix`: without it the feature does nothing.
+5. **On the machine**: a `fleet.checks.<name>-<what>` for what evaluation cannot see (the app
+   installed, a setting written). Known traps: `targets.darwin.defaults` writes nothing for a
+   sandboxed app (`codesign -d --entitlements - <app>`); a new session variable shows only in a
+   clean login shell (see `claude-code-context`).
+6. **Docs**: README when the user gets a new shortcut, app or command (its first-run steps go
+   under "After the first activation").
+7. **Done**: `nix-check` in the background, commit (`<name>: <what>`, body: why), then the
+   `activate` skill, and check the result on the machine.

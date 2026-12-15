@@ -82,6 +82,7 @@ in
       expected = [
         "capso-export-location"
         "claude-code-context"
+        "claude-code-plugins"
         "claude-statusline-renders"
         "codexbar-agent-loaded"
         "codexbar-claude-source"
@@ -109,9 +110,28 @@ in
         AssociatedBundleIdentifiers = [ "com.steipete.codexbar" ];
       };
     };
-    "test Claude Code has the official CLAUDE.md management plugin" = {
-      expr = builtins.pathExists "${home.programs.claude-code.plugins.claude-md-management}/commands/revise-claude-md.md";
-      expected = true;
+    "test Claude Code's plugins are exactly the declared ones" = {
+      expr = lib.attrNames home.programs.claude-code.plugins;
+      expected = [
+        "claude-md-management"
+        "hookify"
+        "nixd-lsp"
+        "pr-review-toolkit"
+      ];
+    };
+    "test the official plugins come from the pinned marketplace" = {
+      expr =
+        map (name: builtins.pathExists "${home.programs.claude-code.plugins.${name}}/.claude-plugin")
+          [
+            "claude-md-management"
+            "hookify"
+            "pr-review-toolkit"
+          ];
+      expected = [
+        true
+        true
+        true
+      ];
     };
     "test fleet's worktree hooks are user hooks, run without approval" = {
       expr = lib.mapAttrs (_: lib.attrNames) {
