@@ -23,10 +23,8 @@ the same commit.
 
 ## Look things up in the pinned sources, not from memory
 
-Inputs follow nixpkgs-unstable and home-manager master: option names move. An input's source:
-`nix flake archive --json | jq -r '.inputs["home-manager"].path'` (then e.g.
-`modules/programs/<name>.nix`); a version: `nix eval --raw --inputs-from . nixpkgs#<attr>.version`;
-a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
+Inputs follow nixpkgs-unstable and home-manager master: option names move. The `nix-lookup`
+skill reads options, versions, flags and the binary cache from the pinned inputs.
 
 ## Gotchas
 
@@ -39,6 +37,8 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
 - Homebrew `cleanup = "uninstall"`: a cask removed from the config is uninstalled at activation.
 - Never change `system.stateVersion` or `home.stateVersion`.
+- `builtins.fromJSON` refuses text that names a store path: in a test,
+  `builtins.unsafeDiscardStringContext` first.
 - `targets.darwin.defaults` silently writes nothing for a sandboxed app (`app-sandbox` in
   `codesign -d --entitlements - <app>`): read the value back after activating.
 - New `home.sessionVariables` show only in a clean login shell (see `fleet.checks.claude-code-context`).
@@ -62,7 +62,7 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
 - Update README.md when a user-facing shortcut, feature or command changes.
 - Done means: `nix fmt`, `nix flake check`, `nh darwin build`, committed, merged into main
-  (`wt merge`), main activated, the result checked on the machine.
+  (`wt merge`), main activated, the result checked on the machine, main pushed.
 
 ## Worktrees
 

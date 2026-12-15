@@ -62,7 +62,13 @@ in
         ${lib.getExe omp} --version >/dev/null
       '';
 
+      # A key config.yml also sets would hide whether the value read back comes from the overlay.
       fleet.checks.omp-settings = lib.concatMapStrings (leaf: ''
+        if ${lib.getExe omp} config list --scope global --json \
+          | ${lib.getExe pkgs.jq} -e 'has("${leaf.key}")' >/dev/null; then
+          echo "omp ${leaf.key} is also set in config.yml: omp config reset ${leaf.key}"
+          exit 1
+        fi
         actual=$(${lib.getExe omp} config get ${leaf.key} --json | ${lib.getExe pkgs.jq} -c .value)
         if [ "$actual" != ${lib.escapeShellArg (builtins.toJSON leaf.value)} ]; then
           echo "omp ${leaf.key} is $actual"

@@ -57,7 +57,7 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 ## Packages
 
 1. **nixpkgs first** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
-   pinned by `flake.lock`. Example: 1Password via `programs._1password-gui` and `programs._1password`.
+   pinned by `flake.lock`, when cache.nixos.org has it (the `nix-lookup` skill checks). Example: 1Password via `programs._1password-gui` and `programs._1password`.
 2. **Homebrew casks** only for apps nixpkgs does not package well on macOS (`homebrew.casks`).
    Homebrew itself comes from nix-homebrew.
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
@@ -65,7 +65,15 @@ Shared values (the owner) live in the flake-parts config and are read by closure
    an overlay and as the flake package `<name>` (`features/packages.nix`). The weekly pull request
    does not update it: `nix run nixpkgs#nix-update -- --flake <name>`. Also for a package nixpkgs
    builds from source but does not cache: the release binary, as `<name>-bin` (`pkgs/omp-bin.nix`).
-3. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
+4. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
+
+An app's settings, in this order:
+
+1. its home-manager or nix-darwin module (`programs.<name>.settings`);
+2. a file in the store (`home.file`, `xdg.configFile`), when the app only reads it;
+3. the app's own way of loading settings from elsewhere (an overlay file, a variable or a flag,
+   set by a wrapper, as `features/omp.nix` does), when it rewrites its own file;
+4. last, an activation script that merges into the app's file, with the reason in the commit.
 
 ## Secrets
 

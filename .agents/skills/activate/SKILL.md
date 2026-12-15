@@ -1,6 +1,6 @@
 ---
 name: activate
-description: Merge a finished fleet change into main, activate main on this Mac (fleet-switch, through nh and sudo, without a TTY) and verify the result. Use when a change is committed in its worktree and must reach the machine, or when asked to apply, rebuild or activate the configuration, even if the user only says the change is done or wants to try it.
+description: Merge a finished fleet change into main, activate main on this Mac (fleet-switch, through nh and sudo, without a TTY), verify the result and push main. Use when a change is committed in its worktree and must reach the machine, or when asked to apply, rebuild or activate the configuration, even if the user only says the change is done or wants to try it.
 ---
 
 # Activate the configuration
@@ -39,3 +39,6 @@ normally approves; the password dialog is the fallback. The user approves each r
    `home.sessionVariables` gotcha in AGENTS.md): the package is on the PATH, the setting is
    written, the app is installed. If it is wrong, fix it in a new worktree and go round again;
    `sudo darwin-rebuild --rollback` puts the previous generation back meanwhile.
+6. Once verified, push main: `git -C ~/dev/fleet push`. CI, the E2E workflow and the weekly
+   `flake.lock` pull request start from origin. A rejected push means origin moved: pull, then
+   activate again before pushing.

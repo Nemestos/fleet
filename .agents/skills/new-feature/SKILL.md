@@ -5,11 +5,16 @@ description: Add an app, tool or setting to the MacBook as a fleet feature, from
 
 # Add a feature
 
-Work in a worktree (AGENTS.md). Pick the name: the app's, lowercase (`raycast`).
+Research the app first, from the main checkout: its install docs, releases, a Nix flake or
+module upstream, the cache (`nix-lookup`). Some agents' worktree isolation refuses commands that
+name git or a remote flake outside the worktree. Then work in a worktree (AGENTS.md). Pick the
+name: the app's, lowercase (`raycast`).
 
-1. **Source** (README, "Packages"): nixpkgs first (check it with `nix-lookup`); a Homebrew cask
-   when nixpkgs does not package the app well on macOS; `pkgs/<name>.nix` for a CLI in neither.
-   A setting goes in the feature it belongs to, or `macos-defaults` for the system.
+1. **Source** (README, "Packages"): nixpkgs first if cache.nixos.org has it (`nix-lookup`);
+   uncached, the release binary as `pkgs/<name>-bin.nix`; a Homebrew cask when nixpkgs does not
+   package the app well on macOS; `pkgs/<name>.nix` for a CLI in neither. A setting goes in the
+   feature it belongs to, or `macos-defaults` for the system; an app's settings follow the
+   README's order (module, store file, the app's overlay, activation last).
 2. **Red**: the test first, run and seen failing for the expected reason.
    - a cask: add it to `test the casks are exactly the declared apps`
      (`modules/hosts/macbook-tests.nix`);
@@ -19,13 +24,16 @@ Work in a worktree (AGENTS.md). Pick the name: the app's, lowercase (`raycast`).
    `flake.modules.homeManager.<name>`. Model it on the closest feature: `stremio.nix` (a cask
    only), `codexbar.nix` (a cask, a login agent, settings applied), `gh.nix` (a home-manager
    program). Look option names up with `nix-lookup`, never from memory. A feature that needs
-   another one asserts it.
+   another one asserts it (AGENTS.md); a package of `pkgs/`: test it in `modules/hosts/macbook.nix`
+   (`hostWith` without `packages`).
 4. **Wire it**: `git add -N` the file (the flake ignores untracked files), and add the name to
    `features` in `modules/hosts/macbook.nix`: without it the feature does nothing.
 5. **On the machine**: a `fleet.checks.<name>-<what>` for what evaluation cannot see (the app
    installed, a setting written). Known traps: `targets.darwin.defaults` writes nothing for a
    sandboxed app (`codesign -d --entitlements - <app>`); a new session variable shows only in a
-   clean login shell (see `claude-code-context`).
+   clean login shell (see `claude-code-context`). A check must fail when the setting is
+   missing: see it fail once on the machine (remove the setting, run `fleet-verify`, restore), and
+   make sure nothing else can supply the value (see `omp-settings`).
 6. **Docs**: README when the user gets a new shortcut, app or command (its first-run steps go
    under "After the first activation").
 7. **Done**: the `nix-check` skill (in a subagent when the agent has them), commit

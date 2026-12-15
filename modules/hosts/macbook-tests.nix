@@ -146,13 +146,6 @@ in
         nixd = true;
       };
     };
-    "test the features built on pkgs/ assert the packages feature" = {
-      expr = lib.filter (lib.hasInfix "the packages feature") (map (a: a.message) home.assertions);
-      expected = [
-        "claude-statusline: pkgs.ccstatusline comes from the packages feature (its overlay)."
-        "omp: pkgs.omp-bin comes from the packages feature (its overlay)."
-      ];
-    };
     "test fleet-switch verifies the machine after activating" = {
       expr =
         let
