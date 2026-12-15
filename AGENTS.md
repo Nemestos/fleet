@@ -18,7 +18,7 @@ the same commit.
 - Read a resulting value: `nix eval .#darwinConfigurations.macbook.config.<option>`; home-manager:
   `nix eval .#darwinConfigurations.macbook.config.home-manager.users.<username>.<option>`.
 - Activate: `fleet-switch` (the user's shortcut is `rebuild`). It applies the main checkout only,
-  clean and on main, through nh, one activation at a time. It needs sudo: see CLAUDE.md for how an
+  clean and on main, through nh, one activation at a time. It needs sudo: the `activate` skill says how an
   agent without a TTY does it.
 
 ## Look things up in the pinned sources, not from memory
@@ -67,3 +67,9 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
 Work in a worktree, never in the main checkout (`~/dev/fleet`), which stays clean on main for
 `fleet-switch`. `wt` (worktrunk) makes them as siblings, `~/dev/fleet.<branch>`, with the devShell
 ready (hooks in `features/worktrees.nix`). Stage only the paths you changed (`git add <paths>`), never `git add -A`.
+
+## Agent files
+
+For any coding agent, in `.agents/`: skills (`skills/<name>/SKILL.md`, Agent Skills spec, tested)
+and `hooks/format-file FILE`, to run after each edit. An agent's own files (`.claude/`) only adapt
+them, as its feature adapts `features/coding-agents.nix`. Without subagents, run the `nix-check` skill in the session.

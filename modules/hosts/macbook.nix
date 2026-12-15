@@ -27,6 +27,7 @@ let
     "capso"
     "stremio"
     "one-password"
+    "coding-agents"
     "claude-code"
     "claude-statusline"
     "codexbar"

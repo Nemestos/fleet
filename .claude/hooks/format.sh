@@ -1,13 +1,5 @@
 #!/bin/sh
-# Exit 2 sends nix fmt's complaints back to Claude, to fix now rather than at commit time.
+# Exit 2 sends the complaints back to Claude.
 f=$(jq -r '.tool_input.file_path // empty')
-case "$f" in
-"$CLAUDE_PROJECT_DIR"/*) ;;
-*) exit 0 ;; # outside the repo
-esac
-[ -e "$f" ] || exit 0
-cd "$CLAUDE_PROJECT_DIR" || exit 0
-out=$(nix fmt -- "$f" 2>&1) || {
-  printf 'nix fmt failed on %s:\n%s\n' "$f" "$out" | grep -v '^warning: Git tree' >&2
-  exit 2
-}
+[ -n "$f" ] || exit 0
+"$CLAUDE_PROJECT_DIR"/.agents/hooks/format-file "$f" >&2 || exit 2

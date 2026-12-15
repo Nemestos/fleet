@@ -103,17 +103,23 @@ The E2E workflow (`.github/workflows/e2e.yml`, on demand: `gh workflow run e2e.y
 the configuration on a fresh macOS runner, for the runner's user instead of the owner, then runs
 `fleet-verify`.
 
-Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by Claude Code through
-[CLAUDE.md](CLAUDE.md), which adds the `activate` and `new-feature` skills (`.claude/skills/`), the hook that runs
-`nix fmt` on every file Claude edits (`.claude/hooks/format.sh`), and the subagents that keep long
-output out of the session (`.claude/agents/`: `nix-check` runs the checks and the build, `nix-lookup`
-reads the pinned sources). User-wide (`features/claude-code.nix`): `Explore` on Haiku; plugins:
-`nixd-lsp` (Nix diagnostics after each edit, go-to-definition), and from Anthropic's marketplace,
-pinned by `flake.lock`, `claude-md-management` (`/revise-claude-md`, a CLAUDE.md audit),
-`hookify` (`/hookify`: a correction becomes an enforced rule) and `pr-review-toolkit` (review
-agents, `comment-analyzer` included); and none of
-the claude.ai account's connectors, skills or plugins, which every session would otherwise load.
-The two files Claude reads at every session have a size budget, tested.
+Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by every agent, and
+`.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
+format: `activate`, `new-feature`, `nix-check` runs the checks and the build, `nix-lookup` reads the
+pinned sources) and `.agents/hooks/format-file`, which runs `nix fmt` on a file an agent has just
+edited. Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
+declares what any agent provides (the command `wsc`, `wtab` and `wsplit` open), and each agent's
+feature fills it in.
+
+Claude Code, the agent in use: [CLAUDE.md](CLAUDE.md) adds its specifics to AGENTS.md; `.claude/`
+links the skills, runs the hook after each edit, and turns `nix-check` and `nix-lookup` into
+subagents that keep long output out of the session. User-wide (`features/claude-code.nix`):
+`Explore` on Haiku; plugins: `nixd-lsp` (Nix diagnostics after each edit, go-to-definition), and
+from Anthropic's marketplace, pinned by `flake.lock`, `claude-md-management` (`/revise-claude-md`,
+a CLAUDE.md audit), `hookify` (`/hookify`: a correction becomes an enforced rule) and
+`pr-review-toolkit` (review agents, `comment-analyzer` included); and none of the claude.ai
+account's connectors, skills or plugins, which every session would otherwise load. The two files
+Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).
 
 ## Usage
 
@@ -164,13 +170,13 @@ After the first activation:
 
 ## Worktrees
 
-One task per git worktree, each with its own Claude Code (`features/worktrees.nix`):
+One task per git worktree, each with its own coding agent, Claude Code for now (`features/worktrees.nix`):
 
 | Shortcut | What it does |
 |---|---|
-| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new Ghostty tab, Claude Code started there |
+| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new Ghostty tab, the agent started there |
 | `wsplit BRANCH [PROMPT…]` | the same in a split to the right |
-| `wsc BRANCH -- PROMPT` | the same in the current tab (`wt switch --create -x claude`) |
+| `wsc BRANCH -- PROMPT` | the same in the current tab (`wt switch --create -x <agent>`) |
 | `wl` / `wr` / `wm` | `wt list` (🤖 working, 💬 waiting) / `wt remove` / `wt merge` |
 | `ghostty-tab [--split] DIR [CMD]` | the Ghostty helper behind `wtab`, for any directory and command |
 

@@ -53,6 +53,20 @@ in
         plugins = false;
       };
     };
+    "test worktrees open the coding agent the agent's feature names, Claude Code here" = {
+      expr = {
+        inherit (home.fleet.codingAgent) command;
+        inherit (home.programs.fish.shellAbbrs) wsc;
+        wtab = lib.hasInfix "set -l cmd claude\n" home.programs.fish.functions.wtab.body;
+        worktrunkHooks = home.programs.worktrunk.claudeCodeIntegration.enable;
+      };
+      expected = {
+        command = "claude";
+        wsc = "wt switch --create -x claude";
+        wtab = true;
+        worktrunkHooks = true;
+      };
+    };
     "test Claude Code's user-wide subagents: Explore, on Haiku" = {
       expr = lib.mapAttrs (
         _: text: lib.hasInfix "\nmodel: haiku\n" text

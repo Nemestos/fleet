@@ -1,8 +1,10 @@
-# One worktree per task (worktrunk), each with its Claude Code in its own Ghostty tab.
+# One worktree per task (worktrunk), each with its coding agent in its own Ghostty tab.
 {
   flake.modules.homeManager.worktrees =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
+      agent = config.fleet.codingAgent.command;
+
       # COMMAND is typed, not run, so it gets the login shell's environment (direnv included).
       ghostty-tab = pkgs.writeShellApplication {
         name = "ghostty-tab";
@@ -33,34 +35,39 @@
       };
     in
     {
+      assertions = [
+        {
+          assertion = agent != null;
+          message = "worktrees: no coding agent to open (fleet.codingAgent.command, from the coding-agents feature)";
+        }
+      ];
+
       home.packages = [ ghostty-tab ];
 
       programs.worktrunk = {
         enable = true;
         settings = {
           skip-shell-integration-prompt = true;
-          # User hooks need no approval, which Claude Code's worktree hook cannot prompt for.
+          # User hooks need no approval, which an agent's worktree hook cannot prompt for.
           projects."github.com/Nemestos/fleet" = {
             # Without the devShell's generated .pre-commit-config.yaml, `git commit` fails.
             pre-start.devshell = "direnv allow && direnv exec . true";
             pre-merge.check = "nix flake check";
           };
         };
-        # `claude -w` and agents' `isolation: worktree` go through `wt`.
-        claudeCodeIntegration.enable = true;
       };
 
       programs.fish = {
         shellAbbrs = {
           wl = "wt list";
-          wsc = "wt switch --create -x claude"; # here: new branch + worktree, then Claude
+          wsc = "wt switch --create -x ${agent}"; # here: new branch + worktree, then the agent
           wr = "wt remove";
           wm = "wt merge";
         };
 
         functions =
           let
-            # The remaining arguments are Claude Code's first prompt.
+            # The remaining arguments are the agent's first prompt.
             open = flag: ''
               if not set -q argv[1]
                   echo "usage: $(status function) BRANCH [PROMPT...]" >&2
@@ -68,18 +75,18 @@
               end
               set -l create --create
               git show-ref --quiet --verify refs/heads/$argv[1]; and set create
-              set -l cmd claude
-              set -q argv[2]; and set cmd "claude $(string escape -- "$argv[2..]")"
+              set -l cmd ${agent}
+              set -q argv[2]; and set cmd "${agent} $(string escape -- "$argv[2..]")"
               wt switch $create $argv[1] --no-cd -x ghostty-tab -- ${flag} '{{ worktree_path }}' $cmd
             '';
           in
           {
             wtab = {
-              description = "Worktree in a new Ghostty tab, with Claude Code: wtab BRANCH [PROMPT...]";
+              description = "Worktree in a new Ghostty tab, with the coding agent: wtab BRANCH [PROMPT...]";
               body = open "";
             };
             wsplit = {
-              description = "Worktree in a Ghostty split, with Claude Code: wsplit BRANCH [PROMPT...]";
+              description = "Worktree in a Ghostty split, with the coding agent: wsplit BRANCH [PROMPT...]";
               body = open "--split";
             };
           };

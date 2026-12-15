@@ -1,49 +1,5 @@
 { inputs, lib, ... }:
 let
-  # Flat `key: value` lines between the leading `---` lines.
-  frontmatterKeys =
-    text:
-    let
-      parts = lib.splitString "---\n" text;
-      header =
-        if lib.hasPrefix "---\n" text && builtins.length parts > 2 then builtins.elemAt parts 1 else "";
-      fields = lib.filter (line: builtins.match "[A-Za-z-]+:.*" line != null) (
-        lib.splitString "\n" header
-      );
-    in
-    map (line: builtins.head (lib.splitString ":" line)) fields;
-
-  # Without them a subagent is not loaded, or runs on the main model with every tool.
-  missingFields =
-    text:
-    lib.subtractLists (frontmatterKeys text) [
-      "name"
-      "description"
-      "tools"
-      "model"
-    ];
-
-  agentsDir = ../../.claude/agents;
-  projectAgents = lib.optionalAttrs (builtins.pathExists agentsDir) (
-    lib.mapAttrs'
-      (
-        file: _:
-        lib.nameValuePair (lib.removeSuffix ".md" file) (builtins.readFile (agentsDir + "/${file}"))
-      )
-      (
-        lib.filterAttrs (file: type: type == "regular" && lib.hasSuffix ".md" file) (
-          builtins.readDir agentsDir
-        )
-      )
-  );
-
-  # Loaded by every session: past this, it belongs in a skill, an agent or the code.
-  contextBudget = 6144;
-  contextSize = lib.foldl' (n: file: n + builtins.stringLength (builtins.readFile file)) 0 [
-    ../../CLAUDE.md
-    ../../AGENTS.md
-  ];
-
   # Diagnostics after each edit of a .nix file, and the LSP tool (definitions, references).
   nixdPlugin = nixd: {
     name = "nixd-lsp";
@@ -67,6 +23,11 @@ in
   flake.modules.homeManager.claude-code =
     { config, pkgs, ... }:
     {
+      fleet.codingAgent.command = lib.mkDefault "claude";
+
+      # `claude -w` and subagents' `isolation: worktree` go through `wt`.
+      programs.worktrunk.claudeCodeIntegration.enable = config.programs.worktrunk.enable;
+
       programs.claude-code = {
         enable = true;
         # Merged, not owned: /config and /effort keep working.
@@ -151,35 +112,6 @@ in
         command = "/bin/nixd";
         extensionToLanguage.".nix" = "nix";
       };
-    };
-    "test frontmatterKeys reads the keys between the --- lines only" = {
-      expr = frontmatterKeys "---\nname: a\ndescription: b: c\n---\n\nbody: not a key\n";
-      expected = [
-        "name"
-        "description"
-      ];
-    };
-    "test frontmatterKeys: no frontmatter, no keys" = {
-      expr = frontmatterKeys "name: a\n";
-      expected = [ ];
-    };
-    "test missingFields lists what a subagent lacks" = {
-      expr = missingFields "---\nname: a\ndescription: b\n---\n";
-      expected = [
-        "tools"
-        "model"
-      ];
-    };
-    "test each project subagent declares its name, description, tools and model" = {
-      expr = lib.mapAttrs (_: missingFields) projectAgents;
-      expected = {
-        nix-check = [ ];
-        nix-lookup = [ ];
-      };
-    };
-    "test the context loaded at every session fits its budget (bytes over)" = {
-      expr = lib.max 0 (contextSize - contextBudget);
-      expected = 0;
     };
   };
 }
