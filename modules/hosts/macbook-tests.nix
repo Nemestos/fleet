@@ -80,6 +80,7 @@ in
     "test fleet-verify checks what each feature promises" = {
       expr = lib.attrNames home.fleet.checks;
       expected = [
+        "capso-agent-loaded"
         "capso-export-location"
         "claude-code-context"
         "claude-code-plugins"
@@ -98,6 +99,17 @@ in
         in
         lib.hasInfix "/bin/fleet-verify" fleet-switch.text;
       expected = true;
+    };
+    "test Capso starts at login, under its own name" = {
+      expr = {
+        inherit (home.launchd.agents.capso) enable;
+        inherit (home.launchd.agents.capso.config) RunAtLoad AssociatedBundleIdentifiers;
+      };
+      expected = {
+        enable = true;
+        RunAtLoad = true;
+        AssociatedBundleIdentifiers = [ "com.awesomemacapps.capso" ];
+      };
     };
     "test CodexBar starts at login, under its own name" = {
       expr = {

@@ -152,7 +152,8 @@ After the first activation:
   then signed by 1Password (`op-ssh-sign`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
-- Capso (screenshots): allow **Screen Recording** at the first capture. Its shortcuts come from
+- Capso (screenshots) starts at login (a launchd agent); leave its own **Launch at login** off.
+  Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one
   (window, scrolling, recording…), ⌘⇧2 OCR, ⌘⇧1 area to clipboard, ⌘⇧6 history.
 - CodexBar (Claude limits in the menu bar) starts at login (a launchd agent); leave its own

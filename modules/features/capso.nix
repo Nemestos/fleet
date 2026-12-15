@@ -2,6 +2,8 @@
 # Not sandboxed, unlike macshot: its preferences can be written from here.
 { lib, ... }:
 let
+  app = "/Applications/Capso.app";
+
   # Carbon virtual key codes: physical keys, so the digit row on AZERTY too.
   digit = {
     "1" = 18;
@@ -75,6 +77,21 @@ in
       };
     in
     {
+      # Declared, unlike the app's own "Launch at login" toggle: its shortcuts work only while it runs.
+      launchd.agents.capso = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "/usr/bin/open"
+            "-g"
+            "-a"
+            app
+          ];
+          RunAtLoad = true;
+          AssociatedBundleIdentifiers = [ "com.awesomemacapps.capso" ];
+        };
+      };
+
       targets.darwin.defaults."com.awesomemacapps.capso" =
         lib.mapAttrs' (name: lib.nameValuePair "KeyboardShortcuts_${name}") capsoShortcuts
         // {
@@ -82,13 +99,18 @@ in
         };
       home.file."${screenshots}/.keep".text = ""; # Capso does not create the folder
 
-      fleet.checks.capso-export-location = ''
-        location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
-        if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
-          echo "exportLocation is $location"
-          exit 1
-        fi
-      '';
+      fleet.checks = {
+        capso-agent-loaded = ''
+          /bin/launchctl print "gui/$(id -u)/org.nix-community.home.capso" > /dev/null
+        '';
+        capso-export-location = ''
+          location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
+          if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
+            echo "exportLocation is $location"
+            exit 1
+          fi
+        '';
+      };
 
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}
