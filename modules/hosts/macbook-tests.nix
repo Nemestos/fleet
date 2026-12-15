@@ -104,7 +104,24 @@ in
         "fish-login-shell"
         "fonts-hack-installed"
         "homebrew-casks-installed"
+        "omp-runs"
       ];
+    };
+    "test Oh My Pi is the release binary, not built here, with nixd as its language server" = {
+      expr = {
+        prebuilt =
+          (lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages).src.name or null
+          == "omp-darwin-arm64";
+        nixd = lib.hasSuffix "/bin/nixd" (
+          (builtins.fromJSON (
+            builtins.unsafeDiscardStringContext (home.home.file.".omp/agent/lsp.json".text or "{}")
+          )).nixd.command or ""
+        );
+      };
+      expected = {
+        prebuilt = true;
+        nixd = true;
+      };
     };
     "test fleet-switch verifies the machine after activating" = {
       expr =

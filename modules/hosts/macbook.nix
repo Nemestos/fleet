@@ -29,6 +29,7 @@ let
     "one-password"
     "coding-agents"
     "claude-code"
+    "omp"
     "claude-statusline"
     "codexbar"
     "worktrees"
@@ -52,7 +53,13 @@ in
 
     # Do not change after the first activation.
     system.stateVersion = 6;
-    home-manager.sharedModules = [ { home.stateVersion = "26.11"; } ];
+    home-manager.sharedModules = [
+      {
+        home.stateVersion = "26.11";
+        # Two agents installed: the worktree shortcuts open this one.
+        fleet.codingAgent.command = "claude";
+      }
+    ];
   };
 
   flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {

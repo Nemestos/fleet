@@ -63,7 +63,8 @@ Shared values (the owner) live in the flake-parts config and are read by closure
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
 3. **`pkgs/<name>.nix`** for a CLI in neither: a `callPackage` file, picked up as `pkgs.<name>` by
    an overlay and as the flake package `<name>` (`features/packages.nix`). The weekly pull request
-   does not update it: `nix run nixpkgs#nix-update -- --flake <name>`.
+   does not update it: `nix run nixpkgs#nix-update -- --flake <name>`. Also for a package nixpkgs
+   builds from source but does not cache: the release binary, as `<name>-bin` (`pkgs/omp-bin.nix`).
 3. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
 
 ## Secrets
@@ -131,6 +132,11 @@ a CLAUDE.md audit), `hookify` (`/hookify`: a correction becomes an enforced rule
 account's connectors, skills or plugins, which every session would otherwise load. The two files
 Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).
 
+[Oh My Pi](https://omp.sh) (`omp`), beside it (`features/omp.nix`; the release binary, `pkgs/omp-bin.nix`): it reads AGENTS.md
+and the skills as they are; `.omp/agents/` turns `nix-check` and `nix-lookup` into its subagents;
+nixd is its Nix language server (`~/.omp/agent/lsp.json`). The host keeps Claude Code for the
+worktree shortcuts.
+
 ## Usage
 
 1. Install Nix with the Determinate installer (it manages Nix: `nix.enable = false` in `features/nix.nix`).
@@ -168,6 +174,7 @@ After the first activation:
   then signed by 1Password (`op-ssh-sign`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
+- Oh My Pi: run `omp`, then `/login` to sign in to a provider.
 - Capso (screenshots) starts at login (a launchd agent); leave its own **Launch at login** off.
   Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one
