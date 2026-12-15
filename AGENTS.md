@@ -2,7 +2,7 @@
 
 Declarative macOS configuration: Nix flake, nix-darwin, home-manager, dendritic pattern.
 README.md explains the layout and the reasoning; this file holds what the code does not say, and
-what applies everywhere: a trap specific to one feature goes in a comment beside its code.
+what applies everywhere: a trap specific to one feature goes in a one-line comment beside its code.
 When a session teaches you something non-obvious about this repo, add it in the right place, in
 the same commit.
 
@@ -56,7 +56,8 @@ a tool, uninstalled: `nix run --inputs-from . nixpkgs#<attr> -- --help`.
   against existing code must still be seen failing once (break the value, run, restore).
 - Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
   only; an app, even a single cask, is a feature. A feature that needs another one asserts it.
-- Comments say why, not what. Docs and comments in English.
+- Comments only where the code cannot say it: a trap, a constraint, a magic value. Never one that
+  restates the line or the name. One line; the rest goes in the commit body. English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
 - Update README.md when a user-facing shortcut, feature or command changes.
 - Done means: `nix fmt`, `nix flake check`, `nh darwin build`, committed, merged into main

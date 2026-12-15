@@ -1,12 +1,9 @@
-# Claude Code's status line: ccstatusline (pkgs/, through the packages feature), one powerline
-# segment per value with its Nerd Font icon: folder, branch, model, effort, context used, then the
-# 5-hour and weekly limits with the time to their reset, from what Claude Code passes on stdin.
+# Claude Code's status line: ccstatusline, one powerline segment per value, limits with their reset.
 { lib, ... }:
 let
-  # Nerd Font icons are private-use code points, unreadable as literals: written as JSON escapes.
+  # Nerd Font icons are private-use code points: written as JSON escapes.
   glyph = escape: builtins.fromJSON ''"${escape}"'';
 
-  # A segment: its icon, joined to the value it labels, then its widgets, on one background.
   segment =
     name: background: icon: widgets:
     lib.imap0
@@ -29,7 +26,7 @@ let
         ++ map (attrs: { rawValue = true; } // attrs) widgets
       );
 
-  # A usage percent and the time left before its window resets: `44% · 3hr 3m`.
+  # `44% · 3hr 3m`
   withReset = usage: reset: [
     {
       type = usage;
@@ -47,18 +44,16 @@ in
   flake.modules.homeManager.claude-statusline =
     { pkgs, ... }:
     let
-      # Read-only in the store: ccstatusline only reads it to render. Its TUI saves elsewhere:
-      # `nix run .#ccstatusline -- --config /tmp/ccstatusline.json` to try a layout, then port it here.
+      # Try a layout: `nix run .#ccstatusline -- --config /tmp/ccstatusline.json`, then port it here.
       settings = pkgs.writeText "ccstatusline.json" (
         builtins.toJSON {
           version = 4;
-          # ANSI colour names, so they follow the terminal's palette: Ghostty's Gruvbox, light or dark.
+          # ANSI names: they follow Ghostty's palette.
           colorLevel = 1;
           overrideForegroundColor = "black";
           defaultPadding = " ";
           numberFormat.percent.style = "whole";
           powerline.enabled = true;
-          # Installed by Nix: no self-update or install prompts.
           installation = {
             method = "self-managed";
             packageManager = "unknown";
@@ -83,17 +78,15 @@ in
       );
     in
     {
-      # Re-run each minute so the reset countdowns move while idle.
+      # Each minute, so the reset countdowns move while idle.
       programs.claude-code.settings.statusLine = {
         type = "command";
         command = "${lib.getExe pkgs.ccstatusline} --config ${settings}";
         refreshInterval = 60;
       };
-      # Worktrunk's Claude Code integration would set its own status line (inert without worktrunk).
       programs.worktrunk.claudeCodeIntegration.statusLine = false;
 
-      # The command Claude Code really reads (settings.json is merged, not owned), on a sample
-      # payload that carries the limits, so nothing is fetched.
+      # The limits in the payload, so nothing is fetched.
       fleet.checks.claude-statusline-renders = ''
         command=$(${lib.getExe pkgs.jq} -r .statusLine.command "$HOME/.claude/settings.json")
         line=$(sh -c "$command" <<'EOF'

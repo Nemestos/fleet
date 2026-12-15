@@ -15,7 +15,7 @@ in
       };
       ignores = [ ".DS_Store" ];
 
-      # SSH signing with the owner's key; the agent holding it does the signing.
+      # 1Password's agent signs.
       signing = lib.mkIf (owner.sshPublicKey != null) {
         format = "ssh";
         key = owner.sshPublicKey;

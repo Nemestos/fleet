@@ -16,8 +16,8 @@
     };
 
     trackpad = {
-      Clicking = true; # tap to click
-      TrackpadRightClick = true; # two-finger secondary click
+      Clicking = true;
+      TrackpadRightClick = true;
     };
 
     finder = {

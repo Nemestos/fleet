@@ -1,4 +1,4 @@
-# SSH client: options for every host, and host keys pinned in the repo instead of trusted on first use.
+# Host keys pinned here instead of trusted on first use.
 {
   # Written to /etc/ssh/ssh_known_hosts, which ssh reads as GlobalKnownHostsFile.
   # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints

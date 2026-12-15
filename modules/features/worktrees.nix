@@ -1,13 +1,9 @@
-# Parallel work: one git worktree per task, each with its own Claude Code, in its own Ghostty tab.
-# Worktrunk (`wt`) manages the worktrees; `ghostty-tab` opens a tab or split through Ghostty's
-# AppleScript dictionary (Ghostty 1.3+).
+# One worktree per task (worktrunk), each with its Claude Code in its own Ghostty tab.
 {
   flake.modules.homeManager.worktrees =
     { pkgs, ... }:
     let
-      # ghostty-tab [--split] DIR [COMMAND]: a tab in the front window (a window if there is none),
-      # or a split to the right with --split, opened in DIR, where COMMAND is typed into the shell.
-      # Typed rather than run, so it gets the login shell's full environment (direnv included).
+      # COMMAND is typed, not run, so it gets the login shell's environment (direnv included).
       ghostty-tab = pkgs.writeShellApplication {
         name = "ghostty-tab";
         text = ''
@@ -40,7 +36,7 @@
       home.packages = [ ghostty-tab ];
 
       programs.worktrunk = {
-        enable = true; # `wt`, with the fish integration that lets `wt switch` change directory
+        enable = true;
         settings = {
           skip-shell-integration-prompt = true;
           # User hooks need no approval, which Claude Code's worktree hook cannot prompt for.
@@ -50,8 +46,7 @@
             pre-merge.check = "nix flake check";
           };
         };
-        # Claude Code's own worktrees (`claude -w`, agents' `isolation: worktree`) go through `wt`,
-        # `wt list` shows 🤖 (working) / 💬 (waiting) per branch.
+        # `claude -w` and agents' `isolation: worktree` go through `wt`.
         claudeCodeIntegration.enable = true;
       };
 
@@ -59,14 +54,13 @@
         shellAbbrs = {
           wl = "wt list";
           wsc = "wt switch --create -x claude"; # here: new branch + worktree, then Claude
-          wr = "wt remove"; # the worktree, and its branch once merged
-          wm = "wt merge"; # into the default branch: squash, rebase, merge, clean up
+          wr = "wt remove";
+          wm = "wt merge";
         };
 
         functions =
           let
-            # The worktree (created if needed, branch too) opened by ghostty-tab, Claude Code
-            # started there, with the remaining arguments as its first prompt.
+            # The remaining arguments are Claude Code's first prompt.
             open = flag: ''
               if not set -q argv[1]
                   echo "usage: $(status function) BRANCH [PROMPT...]" >&2

@@ -1,7 +1,5 @@
-# Screenshots and screen recording: capture, annotate, OCR, scrolling capture, history. MIT.
-# https://github.com/lzhgus/Capso
-# Not sandboxed, so its shortcuts live in ~/Library/Preferences and can be declared here
-# (macshot, sandboxed, keeps them in a container macOS shields from other apps).
+# Screenshots and recording. https://github.com/lzhgus/Capso
+# Not sandboxed, unlike macshot: its preferences can be written from here.
 { lib, ... }:
 let
   # Carbon virtual key codes: physical keys, so the digit row on AZERTY too.
@@ -14,7 +12,7 @@ let
     "6" = 22;
   };
 
-  # A Capso shortcut on ⌘⇧<digit>, as KeyboardShortcuts stores it: a JSON string.
+  # As sindresorhus/KeyboardShortcuts stores it: a JSON string.
   cmdShift =
     n:
     builtins.toJSON {
@@ -22,7 +20,6 @@ let
       carbonModifiers = 256 + 512; # cmdKey + shiftKey
     };
 
-  # macOS symbolic hotkeys: modifier flags, and a key as its plist parameters.
   macCmdShift = 131072 + 1048576;
   macCtrlCmdShift = 262144 + macCmdShift;
   key =
@@ -33,8 +30,7 @@ let
       mods
     ];
 
-  # Turns one symbolic hotkey off. XML, not the `{ enabled = 0; }` syntax: that one stores every value as a string.
-  # Check the stored types with `plutil -extract AppleSymbolicHotKeys.<id> xml1 -o - <plist>`.
+  # XML: the `{ enabled = 0; }` syntax would store every value as a string.
   disable =
     id: parameters:
     "run /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${id} "
@@ -44,17 +40,12 @@ in
 {
   flake.modules.darwin.capso.homebrew.casks = [ "capso" ];
 
-  # Capso takes ⌘⇧1 to ⌘⇧6 from macOS.
   flake.modules.homeManager.capso =
-    # home-manager's lib: it adds lib.hm.
     { config, lib, ... }:
     let
       screenshots = "Pictures/Screenshots";
 
-      # Capso's shortcuts go through sindresorhus/KeyboardShortcuts: key `KeyboardShortcuts_<name>`
-      # (names in App/Sources/Preferences/Tabs/ShortcutSettingsView.swift), value the shortcut as a
-      # JSON string, or false for none. `defaults import` merges, so other settings are kept; a change
-      # made in Capso lasts until the next activation.
+      # Names: App/Sources/Preferences/Tabs/ShortcutSettingsView.swift. A change in Capso lasts until the next activation.
       capsoShortcuts = {
         captureAllInOne = cmdShift "5"; # area, fullscreen, window, scrolling, OCR, recording
         captureArea = cmdShift "4";
@@ -62,8 +53,7 @@ in
         captureText = cmdShift "2"; # OCR
         captureAreaToClipboard = cmdShift "1";
         screenshotHistory = cmdShift "6";
-        # Defaults on ⌥⇧ digits and letters, which type characters on French layouts. All of them
-        # stay reachable from All-in-One or the menu bar.
+        # Their defaults, ⌥⇧ keys, type characters on French layouts.
         captureWindow = false;
         recordScreen = false;
         captureScrolling = false;
@@ -73,10 +63,7 @@ in
         translateSelectedText = false;
       };
 
-      # macOS gives up the same keys (and their ⌃ copy-to-clipboard variants). Symbolic hotkey id →
-      # its default key: ASCII code, virtual key code, modifier flags. `-dict-add` edits these
-      # entries only; writing AppleSymbolicHotKeys as a whole (targets.darwin.defaults) would reset
-      # every other system shortcut.
+      # Edited one by one: writing AppleSymbolicHotKeys whole would reset every system shortcut.
       screenshotHotkeys = {
         "28" = key 51 20 macCmdShift; # ⌘⇧3 screen to file
         "29" = key 51 20 macCtrlCmdShift; # ⌃⌘⇧3 screen to clipboard
@@ -91,8 +78,6 @@ in
       targets.darwin.defaults."com.awesomemacapps.capso" =
         lib.mapAttrs' (name: lib.nameValuePair "KeyboardShortcuts_${name}") capsoShortcuts
         // {
-          # Saved here rather than on the Desktop, Capso's default. A path string is read as a file
-          # URL (UserDefaults url(forKey:)), as Capso stores the folder picked in its settings.
           exportLocation = "${config.home.homeDirectory}/${screenshots}";
         };
       home.file."${screenshots}/.keep".text = ""; # Capso does not create the folder
@@ -107,7 +92,7 @@ in
 
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}
-        # Applies the change without logging out.
+        # Applies it without logging out.
         run /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
       '';
     };

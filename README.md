@@ -107,7 +107,8 @@ Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by 
 [CLAUDE.md](CLAUDE.md), which adds the `activate` skill (`.claude/skills/`), the hook that runs
 `nix fmt` on every file Claude edits (`.claude/hooks/format.sh`), and the subagents that keep long
 output out of the session (`.claude/agents/`: `nix-check` runs the checks and the build, `nix-lookup`
-reads the pinned sources). User-wide (`features/claude-code.nix`): `Explore` on Haiku, and none of
+reads the pinned sources). User-wide (`features/claude-code.nix`): `Explore` on Haiku, the official
+`claude-md-management` plugin (`/revise-claude-md`, a CLAUDE.md audit on request), and none of
 the claude.ai account's connectors, skills or plugins, which every session would otherwise load.
 The two files Claude reads at every session have a size budget, tested.
 

@@ -12,13 +12,11 @@
             enable = true;
             package = config.treefmt.build.wrapper;
           };
-          # Security audit of the GitHub workflows. Here rather than in treefmt, whose zizmor
-          # module is marked broken on Darwin.
+          # Not in treefmt: its zizmor module is marked broken on Darwin.
           zizmor = {
             enable = true;
             args = [ "--offline" ];
           };
-          # nixpkgs input recent and from a supported branch.
           flake-checker = {
             enable = true;
             args = [ "--no-telemetry" ];

@@ -1,6 +1,4 @@
-# Not in nixpkgs. The npm release is a single bundled script with no dependencies, so it is
-# wrapped as published, as its own pinned global install does, rather than rebuilt (its build
-# needs Bun and its lockfile).
+# Not in nixpkgs. The npm release is one bundled script: wrapped, not rebuilt (that needs Bun).
 {
   lib,
   stdenvNoCC,
@@ -35,11 +33,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   nativeInstallCheckInputs = [ versionCheckHook ];
   doInstallCheck = true;
 
-  # `nix run nixpkgs#nix-update -- --flake ccstatusline`: the latest npm version and its hash.
+  # `nix run nixpkgs#nix-update -- --flake ccstatusline`
   passthru.updateScript = nix-update-script { };
 
-  # Renders a line from a sample Claude Code payload, offline. Only widgets whose output does not
-  # depend on the clock, the repository or the network.
+  # Offline: only widgets independent of the clock, the repository and the network.
   passthru.tests.render =
     runCommand "ccstatusline-render"
       {

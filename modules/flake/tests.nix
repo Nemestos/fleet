@@ -1,6 +1,3 @@
-# nix-unit: each feature or host writes its tests next to its code, in `flake.tests.<name>`; they
-# run in `nix flake check` (the `nix-unit` check), one result per test. Interactively:
-# `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin`.
 { inputs, ... }:
 {
   imports = [ inputs.nix-unit.modules.flake.default ];
@@ -9,8 +6,8 @@
     { pkgs, ... }:
     {
       nix-unit = {
-        package = pkgs.nix-unit; # nixpkgs' build, from the binary cache
-        # The check evaluates the flake in the sandbox: every input it reads, offline.
+        package = pkgs.nix-unit; # from the binary cache
+        # The check evaluates offline, in the sandbox: every input it reads.
         inputs = {
           inherit (inputs)
             nixpkgs
@@ -22,6 +19,7 @@
             treefmt-nix
             git-hooks
             nix-unit
+            claude-plugins-official
             ;
           "nix-homebrew/brew-src" = inputs.nix-homebrew.inputs.brew-src;
         };

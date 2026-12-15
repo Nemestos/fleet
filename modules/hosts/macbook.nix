@@ -7,7 +7,6 @@
 let
   inherit (config.flake.modules) darwin homeManager;
 
-  # Each feature contributes its nix-darwin and/or home-manager module.
   features = [
     "base"
     "nix"

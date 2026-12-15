@@ -1,6 +1,6 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 let
-  # The keys of a Markdown file's frontmatter (`---` first line, flat `key: value` lines).
+  # Flat `key: value` lines between the leading `---` lines.
   frontmatterKeys =
     text:
     let
@@ -13,8 +13,7 @@ let
     in
     map (line: builtins.head (lib.splitString ":" line)) fields;
 
-  # A subagent without these is either not loaded or runs with the main session's model and
-  # every tool, which defeats delegating to it.
+  # Without them a subagent is not loaded, or runs on the main model with every tool.
   missingFields =
     text:
     lib.subtractLists (frontmatterKeys text) [
@@ -24,7 +23,6 @@ let
       "model"
     ];
 
-  # The repo's own subagents (`.claude/agents/`), loaded only in fleet.
   agentsDir = ../../.claude/agents;
   projectAgents = lib.optionalAttrs (builtins.pathExists agentsDir) (
     lib.mapAttrs'
@@ -39,8 +37,7 @@ let
       )
   );
 
-  # What every session in fleet loads before any work (CLAUDE.md imports AGENTS.md). Past this,
-  # it belongs in a skill, an agent, or a comment beside the code it is about.
+  # Loaded by every session: past this, it belongs in a skill, an agent or the code.
   contextBudget = 6144;
   contextSize = lib.foldl' (n: file: n + builtins.stringLength (builtins.readFile file)) 0 [
     ../../CLAUDE.md
@@ -50,7 +47,7 @@ in
 {
   flake.modules.darwin.claude-code = {
     nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
-    # The desktop app; its cask, as nixpkgs has none for macOS. Claude Code comes from nixpkgs.
+    # The desktop app: nixpkgs has none for macOS.
     homebrew.casks = [ "claude" ];
   };
 
@@ -59,20 +56,19 @@ in
     {
       programs.claude-code = {
         enable = true;
-        # Merged into the writable settings.json, so /config and /effort keep working.
+        # Merged, not owned: /config and /effort keep working.
         mutableSettings = true;
         settings = {
-          theme = "dark-ansi"; # the terminal's palette: Ghostty's Gruvbox
-          outputStyle = "Concise"; # built-in: results first, no preamble or narration
-          # The claude.ai account's skills and plugins (widgets, office files, morning brief…)
-          # cost context in every session and serve nothing here. Disabled, the synced copies go
-          # to ~/.claude/skills/.trash at the next launch.
+          theme = "dark-ansi"; # follows Ghostty's palette
+          outputStyle = "Concise";
+          # The claude.ai account's skills and plugins cost context and serve nothing here.
           syncClaudeAiSkills = false;
           syncClaudeAiPlugins = false;
         };
 
-        # User-wide: replaces the built-in Explore, which runs on the main session's model since
-        # v2.1.198. Searching needs no Opus. Fleet's own subagents are in the repo (.claude/agents).
+        plugins.claude-md-management = "${inputs.claude-plugins-official}/plugins/claude-md-management";
+
+        # The built-in Explore runs on the main model since v2.1.198: searching needs no Opus.
         agents.Explore = ''
           ---
           name: Explore
@@ -90,12 +86,9 @@ in
         '';
       };
 
-      # The claude.ai account's MCP connectors (Gmail, Drive, Docs, artifacts…), all or nothing.
-      # An environment variable: the same key under settings.json's `env` is reported ignored.
+      # The claude.ai connectors; ignored under settings.json's `env`.
       home.sessionVariables.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
 
-      # A clean login shell, since a shell started from a session inherits
-      # __HM_SESS_VARS_SOURCED and skips new session variables.
       fleet.checks.claude-code-context = ''
         settings="$HOME/.claude/settings.json"
         for key in syncClaudeAiSkills syncClaudeAiPlugins; do
@@ -105,6 +98,7 @@ in
           fi
         done
         user=$(id -un)
+        # A clean login shell: one started from a session skips new session variables.
         connectors=$(env -i HOME="$HOME" USER="$user" TERM=xterm PATH=/usr/bin:/bin \
           "/etc/profiles/per-user/$user/bin/fish" -l -i -c "echo \$ENABLE_CLAUDEAI_MCP_SERVERS")
         if [ "$connectors" != false ]; then

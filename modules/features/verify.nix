@@ -1,10 +1,7 @@
-# End-to-end, on the machine: after an activation, `fleet-verify` (run by fleet-switch) checks the
-# result where evaluation cannot see it: apps installed, settings written, agents loaded. Each
-# feature adds its own checks to `fleet.checks`; this feature runs them.
+# `fleet-verify`, after each activation: the features' `fleet.checks`, on the machine.
 { lib, ... }:
 let
-  # Each check is a shell application of its own: shellcheck at build time, strict mode at run
-  # time. The runner goes on after a failure, so one run reports them all.
+  # One shell application per check (shellcheck, strict mode); a failure does not stop the run.
   verifier =
     pkgs: checks:
     pkgs.writeShellApplication {
@@ -55,7 +52,6 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      # The runner itself: a failing check is reported with its output and fails the run.
       checks.fleet-verify =
         pkgs.runCommand "fleet-verify-test"
           {

@@ -2,8 +2,7 @@
   flake.modules.homeManager.zed =
     { pkgs, ... }:
     {
-      # On the PATH rather than in `extraPackages`: Zed.app is not wrapped, it reads the login
-      # shell's PATH. nixd formats with nixfmt.
+      # Not `extraPackages`: Zed.app is not wrapped, it reads the login shell's PATH.
       home.packages = with pkgs; [
         nixd
         nixfmt

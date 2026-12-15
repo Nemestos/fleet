@@ -1,6 +1,5 @@
 #!/bin/sh
-# PostToolUse (Edit|Write): `nix fmt` on the edited file. Its complaints go back to Claude
-# (exit 2), so a lint or syntax error is fixed now rather than at commit time.
+# Exit 2 sends nix fmt's complaints back to Claude, to fix now rather than at commit time.
 f=$(jq -r '.tool_input.file_path // empty')
 case "$f" in
 "$CLAUDE_PROJECT_DIR"/*) ;;

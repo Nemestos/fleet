@@ -1,6 +1,4 @@
-# Integration: what the features add up to on the MacBook, read from its evaluated configuration
-# (no build, nothing activated). Unit tests stay beside each feature; these hold features
-# together, which no single feature can check on its own.
+# What features add up to, from the evaluated configuration; unit tests stay beside each feature.
 { config, lib, ... }:
 let
   inherit (config.flake.meta) owner;
@@ -110,6 +108,10 @@ in
         RunAtLoad = true;
         AssociatedBundleIdentifiers = [ "com.steipete.codexbar" ];
       };
+    };
+    "test Claude Code has the official CLAUDE.md management plugin" = {
+      expr = builtins.pathExists "${home.programs.claude-code.plugins.claude-md-management}/commands/revise-claude-md.md";
+      expected = true;
     };
     "test fleet's worktree hooks are user hooks, run without approval" = {
       expr = lib.mapAttrs (_: lib.attrNames) {

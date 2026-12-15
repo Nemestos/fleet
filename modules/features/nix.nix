@@ -2,16 +2,12 @@
   # Determinate Nix manages Nix and /etc/nix/nix.conf.
   flake.modules.darwin.nix.nix.enable = false;
 
-  # The fleet workflow: nh builds, shows what changes (nvd), then activates with sudo.
   flake.modules.homeManager.nix =
     { config, pkgs, ... }:
     let
       inherit (config.programs.nh) flake;
 
-      # The machine has one configuration and every activation replaces it whole: one made from a
-      # worktree reverts what other branches activated (and uninstalls their casks). So it is only
-      # ever applied from the main checkout, clean, on main: each activation then contains the
-      # previous ones. Worktrees build (`nh darwin build`), merge, and the result is applied here.
+      # Main checkout only, clean: an activation from a worktree reverts what others activated.
       fleet-switch = pkgs.writeShellApplication {
         name = "fleet-switch";
         runtimeInputs = [
@@ -41,7 +37,6 @@
           fi
           /usr/bin/lockf -k "$lock" nh darwin switch "$flake" "$@"
 
-          # The generation just activated checks itself (the verify feature), if it has checks.
           verify=/etc/profiles/per-user/$USER/bin/fleet-verify
           if [ -x "$verify" ]; then
             "$verify"
@@ -59,9 +54,9 @@
 
       programs.fish = {
         shellAbbrs = {
-          rebuild = "fleet-switch"; # apply main as it is
-          nix-clean = "nh clean all --keep 5 --keep-since 14d"; # old generations, then the store
-          nix-upgrade = "sudo determinate-nixd upgrade"; # Nix itself
+          rebuild = "fleet-switch";
+          nix-clean = "nh clean all --keep 5 --keep-since 14d";
+          nix-upgrade = "sudo determinate-nixd upgrade";
         };
 
         functions = {

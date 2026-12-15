@@ -25,6 +25,10 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    claude-plugins-official = {
+      url = "github:anthropics/claude-plugins-official";
+      flake = false;
+    };
     nix-unit = {
       url = "github:nix-community/nix-unit";
       inputs = {
@@ -35,7 +39,6 @@
     };
   };
 
-  # Every file under ./modules is a flake-parts module, loaded automatically.
-  # Paths containing `/_` are not loaded.
+  # Every file under ./modules is a flake-parts module, except paths containing `/_`.
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }

@@ -1,6 +1,4 @@
-# Hack patched with the Nerd Font glyphs (powerline separators, the status line's icons),
-# installed system-wide by nix-darwin (/Library/Fonts/Nix Fonts), and the face the terminal and
-# the editor use: chosen here, with the font that provides it.
+# Nerd Font glyphs: powerline separators, the status line's icons.
 let
   family = "Hack Nerd Font";
 in
