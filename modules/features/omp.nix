@@ -26,7 +26,8 @@ let
 
   settings = {
     modelRoles = {
-      default = strong;
+      # Without a level, omp 19.7 starts it at `max` (as `slow`, the same model), not at defaultThinkingLevel.
+      default = "${strong}:high";
       plan = "${strong}:high";
       slow = "${strong}:max";
       vision = strong;

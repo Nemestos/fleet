@@ -127,7 +127,7 @@ in
           startup.checkUpdate = false;
           github.enabled = true;
           modelRoles = {
-            default = "opencode-go/kimi-k3.1-pro";
+            default = "opencode-go/kimi-k3.1-pro:high";
             plan = "opencode-go/kimi-k3.1-pro:high";
             slow = "opencode-go/kimi-k3.1-pro:max";
             vision = "opencode-go/kimi-k3.1-pro";
