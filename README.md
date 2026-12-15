@@ -145,7 +145,8 @@ and the skills as they are; `.omp/agents/` turns `nix-check` and `nix-lookup` in
 nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings, a file in the
 store that the `omp` wrapper loads above `~/.omp/agent/config.yml` (`PI_CONFIG_FILES`), so
 `/settings` cannot change them: the gruvbox theme, Nerd Font icons, the GitHub tool, no update
-check (Nix provides it). The host keeps Claude Code for
+check (Nix provides it), and the model of each role, from OpenCode Go: Kimi K3.1 Pro leads and
+plans, DeepSeek V4.1 Flash does the subtasks and the small jobs, DeepSeek V4 Pro advises. The host keeps Claude Code for
 the worktree shortcuts.
 
 ## Usage
@@ -185,7 +186,8 @@ After the first activation:
   then signed by 1Password (`op-ssh-sign`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
-- Oh My Pi: run `omp`, then `/login` to sign in to a provider.
+- Oh My Pi: run `omp`, then `/login` to sign in to OpenCode Go. In the OpenCode Console, set the
+  workspace's privacy so DeepSeek models are allowed (region Global, or training allowed).
 - Capso (screenshots) starts at login (a launchd agent); leave its own **Launch at login** off.
   Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one

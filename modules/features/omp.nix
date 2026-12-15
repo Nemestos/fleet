@@ -1,16 +1,37 @@
 { lib, ... }:
 let
-  # `omp config get` takes a dotted key; the files nest them.
+  # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
+  records = [ "modelRoles" ];
   leaves =
     settings:
-    lib.collect (leaf: leaf ? key) (
+    lib.mapAttrsToList (key: value: { inherit key value; }) (
+      lib.filterAttrs (name: _: lib.elem name records) settings
+    )
+    ++ lib.collect (leaf: leaf ? key) (
       lib.mapAttrsRecursive (path: value: {
         key = lib.concatStringsSep "." path;
         inherit value;
-      }) settings
+      }) (removeAttrs settings records)
     );
 
+  # OpenCode Go: Kimi K3.1 Pro has the best open-model score and a $60 Go limit;
+  # DeepSeek V4.1 Flash ties GLM-5.3 at ~16x its requests per 5 h.
+  strong = "opencode-go/kimi-k3.1-pro";
+  cheap = "opencode-go/deepseek-v4.1-flash";
+
   settings = {
+    modelRoles = {
+      default = strong;
+      plan = "${strong}:high";
+      slow = "${strong}:max";
+      vision = strong;
+      advisor = "opencode-go/deepseek-v4-pro:high";
+      task = cheap;
+      smol = cheap;
+      commit = cheap;
+      tiny = cheap;
+      memory = cheap;
+    };
     theme = {
       dark = "dark-gruvbox";
       light = "light-gruvbox";
@@ -69,7 +90,8 @@ in
           echo "omp ${leaf.key} is also set in config.yml: omp config reset ${leaf.key}"
           exit 1
         fi
-        actual=$(${lib.getExe omp} config get ${leaf.key} --json | ${lib.getExe pkgs.jq} -c .value)
+        # -S: omp keeps a record's key order, builtins.toJSON sorts it.
+        actual=$(${lib.getExe omp} config get ${leaf.key} --json | ${lib.getExe pkgs.jq} -cS .value)
         if [ "$actual" != ${lib.escapeShellArg (builtins.toJSON leaf.value)} ]; then
           echo "omp ${leaf.key} is $actual"
           exit 1
@@ -83,8 +105,13 @@ in
         theme.dark = "dark-gruvbox";
         github.enabled = true;
         disabledProviders = [ "ollama" ];
+        modelRoles.smol = "opencode-go/deepseek-v4.1-flash";
       };
       expected = [
+        {
+          key = "modelRoles";
+          value.smol = "opencode-go/deepseek-v4.1-flash";
+        }
         {
           key = "disabledProviders";
           value = [ "ollama" ];

@@ -108,7 +108,7 @@ in
         "omp-settings"
       ];
     };
-    "test Oh My Pi's settings: gruvbox, Nerd Font icons, the GitHub tool, no update check" = {
+    "test Oh My Pi's settings: gruvbox, Nerd Font icons, GitHub, no update check, model roles" = {
       expr =
         let
           omp = lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages;
@@ -126,6 +126,18 @@ in
           symbolPreset = "nerd";
           startup.checkUpdate = false;
           github.enabled = true;
+          modelRoles = {
+            default = "opencode-go/kimi-k3.1-pro";
+            plan = "opencode-go/kimi-k3.1-pro:high";
+            slow = "opencode-go/kimi-k3.1-pro:max";
+            vision = "opencode-go/kimi-k3.1-pro";
+            advisor = "opencode-go/deepseek-v4-pro:high";
+            task = "opencode-go/deepseek-v4.1-flash";
+            smol = "opencode-go/deepseek-v4.1-flash";
+            commit = "opencode-go/deepseek-v4.1-flash";
+            tiny = "opencode-go/deepseek-v4.1-flash";
+            memory = "opencode-go/deepseek-v4.1-flash";
+          };
         };
         activationWritesNothing = true;
       };
