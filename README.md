@@ -157,7 +157,10 @@ check (Nix provides it), and the model of each role, from OpenCode Go: Kimi K3.1
 plans, DeepSeek V4.1 Flash does the subtasks, the small jobs and the `nix-check` and
 `nix-lookup` subagents, DeepSeek V4 Pro advises; subagents think at most `high`, and no
 prediction of the next message; the context compacts at 200k tokens, and DeepSeek V4 Pro takes
-over when Kimi fails. The host keeps Claude Code for the worktree shortcuts.
+over when Kimi fails. The host keeps Claude Code for the worktree shortcuts. Started in the main
+checkout, `omp` moves itself into a worktree of its own (`.omp/config.yml`; `~/.omp/wt`, branch
+`wt/<date>`), so its status line shows the task's branch, and removes it on exit
+(`.omp/rules/worktree.md` tells it how to merge from there).
 
 ## Usage
 

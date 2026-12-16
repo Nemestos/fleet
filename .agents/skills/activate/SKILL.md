@@ -19,7 +19,8 @@ normally approves; the password dialog is the fallback. The user approves each r
 2. Leave the worktree first (the merge deletes it: the session must not be working in it), then
    merge into main: `wt -C <worktree path> merge --no-squash --yes`. It rebases on main, runs
    `nix flake check`, fast-forwards main (the main checkout follows), then removes the worktree
-   and its branch: never pass `--no-remove`. If another session merged first, the rebase
+   and its branch: never pass `--no-remove`, unless the session cannot leave its worktree (omp:
+   `.omp/rules/worktree.md`). If another session merged first, the rebase
    brings its work in: rebuild-check if it touched the same files.
 3. Write the askpass script outside the repo, in the user's `$TMPDIR`:
 

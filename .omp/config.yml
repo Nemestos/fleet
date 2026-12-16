@@ -1,0 +1,5 @@
+# The agent cannot move its own session (no cd tool yet: can1357/oh-my-pi#17441), so it starts in one.
+worktree:
+  onStart: create
+  # Asks first when the worktree holds changes or commits.
+  onExit: remove
