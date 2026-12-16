@@ -13,7 +13,6 @@ modules/
   features/               one feature per file, publishing modules per class
   hosts/macbook.nix       the MacBook: imports the features it wants
   flake/                  flake-parts setup, formatting, git hooks, devShell
-pkgs/                     packages nixpkgs lacks, one callPackage file each (features/packages.nix)
 ```
 
 Every file under `modules/` is a flake-parts module loaded by import-tree.
@@ -63,10 +62,11 @@ Shared values (the owner) live in the flake-parts config and are read by closure
    activation to overwrite it (1Password).
    Homebrew itself comes from nix-homebrew.
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
-3. **`pkgs/<name>.nix`** for a CLI in neither: a `callPackage` file, picked up as `pkgs.<name>` by
-   an overlay and as the flake package `<name>` (`features/packages.nix`). The weekly pull request
-   does not update it: `nix run nixpkgs#nix-update -- --flake <name>`. Also for a package nixpkgs
-   builds from source but does not cache: the release binary, as `<name>-bin` (`pkgs/omp-bin.nix`).
+3. **A maintained flake with a binary cache**, as an input, when nixpkgs lacks the tool or does not
+   cache it: AI coding tools from [llm-agents.nix](https://github.com/numtide/llm-agents.nix)
+   (`omp`, `ccstatusline`), updated daily, its cache declared in `features/nix.nix`. Its nixpkgs is
+   not made to follow ours, or the cache misses. The weekly lock update brings new versions.
+   No hand-written derivations or pinned versions here: what none of these has goes upstream first.
 4. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
 
 An app's settings, in this order:
@@ -105,7 +105,6 @@ Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flak
 |---|---|---|
 | unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) | a feature's helpers, pure functions of the file's own `let` |
 | integration | `hosts/macbook-tests.nix` (nix-unit) | the host's evaluated configuration: what features add up to, nothing built |
-| package | `passthru.tests` of `pkgs/<name>.nix`, as checks `<name>-<test>` | the program runs and prints what the configuration expects |
 | end to end | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` | the machine after an activation: what evaluation cannot see |
 
 `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin` runs the
@@ -143,7 +142,7 @@ a CLAUDE.md audit), `hookify` (`/hookify`: a correction becomes an enforced rule
 account's connectors, skills or plugins, which every session would otherwise load. The two files
 Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).
 
-[Oh My Pi](https://omp.sh) (`omp`), beside it (`features/omp.nix`; the release binary, `pkgs/omp-bin.nix`): it reads AGENTS.md
+[Oh My Pi](https://omp.sh) (`omp`), beside it (`features/omp.nix`; from llm-agents.nix): it reads AGENTS.md
 and the skills as they are; `.omp/agents/` turns `nix-check` and `nix-lookup` into its subagents;
 nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings, a file in the
 store that the `omp` wrapper loads above `~/.omp/agent/config.yml` (`PI_CONFIG_FILES`), so

@@ -11,8 +11,9 @@ name git or a remote flake outside the worktree. Then work in a worktree (AGENTS
 name: the app's, lowercase (`raycast`).
 
 1. **Source** (README, "Packages"): nixpkgs first if cache.nixos.org has it (`nix-lookup`);
-   uncached, the release binary as `pkgs/<name>-bin.nix`; a Homebrew cask when nixpkgs does not
-   package the app well on macOS; `pkgs/<name>.nix` for a CLI in neither. A setting goes in the
+   otherwise a maintained flake with a binary cache (an AI tool: llm-agents.nix); a Homebrew cask
+   when nixpkgs does not package the app well on macOS, or when it updates itself. Never a
+   hand-written derivation: if none has it, say so and propose upstreaming. A setting goes in the
    feature it belongs to, or `macos-defaults` for the system; an app's settings follow the
    README's order (module, store file, the app's overlay, activation last).
 2. **Red**: the test first, run and seen failing for the expected reason.
@@ -24,8 +25,7 @@ name: the app's, lowercase (`raycast`).
    `flake.modules.homeManager.<name>`. Model it on the closest feature: `stremio.nix` (a cask
    only), `codexbar.nix` (a cask, a login agent, settings applied), `gh.nix` (a home-manager
    program). Look option names up with `nix-lookup`, never from memory. A feature that needs
-   another one asserts it (AGENTS.md); a package of `pkgs/`: test it in `modules/hosts/macbook.nix`
-   (`hostWith` without `packages`).
+   another one asserts it (AGENTS.md).
 4. **Wire it**: `git add -N` the file (the flake ignores untracked files), and add the name to
    `features` in `modules/hosts/macbook.nix`: without it the feature does nothing.
 5. **On the machine**: a `fleet.checks.<name>-<what>` for what evaluation cannot see (the app

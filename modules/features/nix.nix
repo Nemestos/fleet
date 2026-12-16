@@ -1,6 +1,17 @@
+{ inputs, ... }:
 {
-  # Determinate Nix manages Nix and /etc/nix/nix.conf.
-  flake.modules.darwin.nix.nix.enable = false;
+  # Determinate Nix manages Nix and /etc/nix/nix.conf; its module, nix.custom.conf.
+  flake.modules.darwin.nix = {
+    imports = [ inputs.determinate.darwinModules.default ];
+    determinateNix = {
+      enable = true;
+      # llm-agents.nix's packages (omp, ccstatusline), built against its own nixpkgs.
+      customSettings = {
+        extra-substituters = [ "https://cache.numtide.com" ];
+        extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+      };
+    };
+  };
 
   flake.modules.homeManager.nix =
     { config, pkgs, ... }:

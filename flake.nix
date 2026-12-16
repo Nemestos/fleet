@@ -25,6 +25,16 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Its nix-darwin module writes /etc/nix/nix.custom.conf, the only Nix settings outside the installer.
+    determinate = {
+      url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Not following nixpkgs: its packages are cached as built against its own (cache.numtide.com).
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.flake-parts.follows = "flake-parts";
+    };
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
       flake = false;

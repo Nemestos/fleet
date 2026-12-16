@@ -1,5 +1,5 @@
 # Claude Code's status line: ccstatusline, one powerline segment per value, limits with their reset.
-{ lib, ... }:
+{ inputs, lib, ... }:
 let
   # Nerd Font icons are private-use code points: written as JSON escapes.
   glyph = escape: builtins.fromJSON ''"${escape}"'';
@@ -44,7 +44,8 @@ in
   flake.modules.homeManager.claude-statusline =
     { pkgs, ... }:
     let
-      # Try a layout: `nix run .#ccstatusline -- --config /tmp/ccstatusline.json`, then port it here.
+      inherit (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}) ccstatusline;
+      # Try a layout: `nix run --inputs-from . llm-agents#ccstatusline -- --config /tmp/ccstatusline.json`, then port it here.
       settings = pkgs.writeText "ccstatusline.json" (
         builtins.toJSON {
           version = 4;
@@ -78,17 +79,10 @@ in
       );
     in
     {
-      assertions = [
-        {
-          assertion = pkgs ? ccstatusline;
-          message = "claude-statusline: pkgs.ccstatusline comes from the packages feature (its overlay).";
-        }
-      ];
-
       # Each minute, so the reset countdowns move while idle.
       programs.claude-code.settings.statusLine = {
         type = "command";
-        command = "${lib.getExe pkgs.ccstatusline} --config ${settings}";
+        command = "${lib.getExe ccstatusline} --config ${settings}";
         refreshInterval = 60;
       };
       programs.worktrunk.claudeCodeIntegration.statusLine = false;

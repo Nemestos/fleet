@@ -1,15 +1,31 @@
 # What features add up to, from the evaluated configuration; unit tests stay beside each feature.
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (config.flake.meta) owner;
   system = config.flake.darwinConfigurations.macbook.config;
   home = system.home-manager.users.${owner.username};
+  llmAgents = inputs.llm-agents.packages.${system.nixpkgs.hostPlatform.system};
 in
 {
   flake.tests.macbook-integration = {
     "test every assertion holds" = {
       expr = map (a: a.message) (lib.filter (a: !a.assertion) system.assertions);
       expected = [ ];
+    };
+    "test Nix substitutes from numtide's cache, where llm-agents.nix's packages are built" = {
+      expr = {
+        substituters = system.determinateNix.customSettings.extra-substituters or [ ];
+        keys = system.determinateNix.customSettings.extra-trusted-public-keys or [ ];
+      };
+      expected = {
+        substituters = [ "https://cache.numtide.com" ];
+        keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+      };
     };
     "test the casks are exactly the declared apps" = {
       expr = lib.sort lib.lessThan (map (cask: cask.name) system.homebrew.casks);
@@ -32,9 +48,9 @@ in
         known = true;
       };
     };
-    "test Claude Code's status line is ccstatusline, not worktrunk's" = {
+    "test Claude Code's status line is llm-agents.nix's ccstatusline, not worktrunk's" = {
       expr = {
-        ccstatusline = lib.hasInfix "ccstatusline" home.programs.claude-code.settings.statusLine.command;
+        ccstatusline = lib.hasPrefix "${lib.getExe llmAgents.ccstatusline} " home.programs.claude-code.settings.statusLine.command;
         worktrunk = home.programs.worktrunk.claudeCodeIntegration.statusLine;
       };
       expected = {
@@ -112,7 +128,7 @@ in
     "test Oh My Pi's settings: gruvbox, Nerd Font icons, GitHub, no update check, model roles" = {
       expr =
         let
-          omp = lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages;
+          omp = lib.findFirst (p: lib.getName p == "omp") null home.home.packages;
         in
         {
           settings = omp.settings or null;
@@ -153,11 +169,11 @@ in
         activationWritesNothing = true;
       };
     };
-    "test Oh My Pi is the release binary, not built here, with nixd as its language server" = {
+    "test Oh My Pi is llm-agents.nix's, with nixd as its language server" = {
       expr = {
-        prebuilt =
-          (lib.findFirst (p: lib.getName p == "omp-bin") null home.home.packages).unwrapped.src.name or null
-          == "omp-darwin-arm64";
+        llm-agents =
+          (lib.findFirst (p: lib.getName p == "omp") null home.home.packages).unwrapped.drvPath or null
+          == llmAgents.omp.drvPath;
         nixd = lib.hasSuffix "/bin/nixd" (
           (builtins.fromJSON (
             builtins.unsafeDiscardStringContext (home.home.file.".omp/agent/lsp.json".text or "{}")
@@ -165,7 +181,7 @@ in
         );
       };
       expected = {
-        prebuilt = true;
+        llm-agents = true;
         nixd = true;
       };
     };

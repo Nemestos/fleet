@@ -6,12 +6,10 @@
 }:
 let
   inherit (config.flake.modules) darwin homeManager;
-  inherit (config.flake.meta) owner;
 
   features = [
     "base"
     "nix"
-    "packages"
     "owner"
     "security"
     "home-manager"
@@ -39,17 +37,6 @@ let
   modulesOf = class: map (name: class.${name} or { });
   unknownIn = names: lib.filter (name: !(darwin ? ${name} || homeManager ? ${name})) names;
   unknown = unknownIn features;
-
-  # The host with these features: tests build variants of it.
-  hostWith =
-    names:
-    inputs.nix-darwin.lib.darwinSystem {
-      modules = modulesOf darwin names ++ [
-        darwin.macbook
-        { home-manager.sharedModules = modulesOf homeManager names; }
-      ];
-    };
-  failedAssertions = host: map (a: a.message) (lib.filter (a: !a.assertion) host.config.assertions);
 in
 {
   flake.modules.darwin.macbook = {
@@ -74,7 +61,12 @@ in
     ];
   };
 
-  flake.darwinConfigurations.macbook = hostWith features;
+  flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
+    modules = modulesOf darwin features ++ [
+      darwin.macbook
+      { home-manager.sharedModules = modulesOf homeManager features; }
+    ];
+  };
 
   flake.checks.aarch64-darwin.macbook = config.flake.darwinConfigurations.macbook.system;
 
@@ -89,15 +81,6 @@ in
     "test every listed feature exists" = {
       expr = unknownIn features;
       expected = [ ];
-    };
-    "test without the packages feature, the features built on pkgs/ name it" = {
-      expr = lib.filter (lib.hasInfix "packages feature") (
-        failedAssertions (hostWith (lib.remove "packages" features))
-      );
-      expected = [
-        "${owner.username} profile: claude-statusline: pkgs.ccstatusline comes from the packages feature (its overlay)."
-        "${owner.username} profile: omp: pkgs.omp-bin comes from the packages feature (its overlay)."
-      ];
     };
   };
 }

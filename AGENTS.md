@@ -52,12 +52,12 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 - TDD: write the failing test first and run it (red: it must fail for the expected reason), then
   the code (green), then refactor with the tests passing. Unit: `flake.tests.<feature>` beside the
   code, on helpers in the file's top-level `let`; integration: `modules/hosts/macbook-tests.nix`;
-  package: `passthru.tests`; on the machine: `fleet.checks.<feature>-<what>`. A test written
+  on the machine: `fleet.checks.<feature>-<what>`. A test written
   against existing code must still be seen failing once (break the value, run, restore).
 - Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
-  only; an app, even a single cask, is a feature. A feature that needs another one asserts it
-  (a package of `pkgs/`: `pkgs ? <name>`); not for an option it sets: without it, the module
-  system names the option and the file.
+  only; an app, even a single cask, is a feature. A feature that needs another one asserts it;
+  not for an option it sets: without it, the module system names the option and the file.
+  No hand-written derivation: nixpkgs, a cached upstream flake, or a cask.
 - Comments only where the code cannot say it: a trap, a constraint, a magic value. Never one that
   restates the line or the name. One line; the rest goes in the commit body. English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.

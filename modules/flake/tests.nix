@@ -20,8 +20,14 @@
             git-hooks
             nix-unit
             claude-plugins-official
+            determinate
+            llm-agents
             ;
           "nix-homebrew/brew-src" = inputs.nix-homebrew.inputs.brew-src;
+          "determinate/nix" = inputs.determinate.inputs.nix;
+          "llm-agents/nixpkgs" = inputs.llm-agents.inputs.nixpkgs;
+          "llm-agents/systems" = inputs.llm-agents.inputs.systems;
+          "llm-agents/bun2nix" = inputs.llm-agents.inputs.bun2nix;
         };
       };
     };

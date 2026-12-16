@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 let
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
   records = [
@@ -59,7 +59,7 @@ let
       light = "light-gruvbox";
     };
     symbolPreset = "nerd";
-    # Nix provides the binary (`pkgs/omp-bin.nix`): updates come through nix-update, not omp.
+    # Nix provides omp (llm-agents.nix): updates come through flake.lock, not omp.
     startup.checkUpdate = false;
     github.enabled = true;
   };
@@ -68,30 +68,24 @@ in
   flake.modules.homeManager.omp =
     { pkgs, ... }:
     let
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp;
       # An overlay above ~/.omp/agent/config.yml, which omp keeps for /settings and sign-ins:
       # /settings cannot change these keys. JSON is YAML.
       omp = pkgs.symlinkJoin {
-        name = "omp-bin-${pkgs.omp-bin.version}";
-        paths = [ pkgs.omp-bin ];
+        name = "omp-${package.version}";
+        paths = [ package ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           wrapProgram $out/bin/omp --prefix PI_CONFIG_FILES : ${pkgs.writeText "omp-settings.json" (builtins.toJSON settings)}
         '';
         passthru = {
-          unwrapped = pkgs.omp-bin;
+          unwrapped = package;
           inherit settings;
         };
-        inherit (pkgs.omp-bin) meta;
+        inherit (package) meta;
       };
     in
     {
-      assertions = [
-        {
-          assertion = pkgs ? omp-bin;
-          message = "omp: pkgs.omp-bin comes from the packages feature (its overlay).";
-        }
-      ];
-
       fleet.codingAgent.command = lib.mkDefault "omp";
 
       home.packages = [ omp ];
