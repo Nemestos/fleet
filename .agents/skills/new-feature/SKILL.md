@@ -10,9 +10,10 @@ module upstream, the cache (`nix-lookup`). Some agents' worktree isolation refus
 name git or a remote flake outside the worktree. Then work in a worktree (AGENTS.md). Pick the
 name: the app's, lowercase (`raycast`).
 
-1. **Source** (README, "Packages"): nixpkgs first if cache.nixos.org has it (`nix-lookup`);
-   otherwise a maintained flake with a binary cache (an AI tool: llm-agents.nix); a Homebrew cask
-   when nixpkgs does not package the app well on macOS, or when it updates itself. Never a
+1. **Source** (README, "Packages"): an existing package, none preferred: compare nixpkgs
+   (`nix-lookup`: version, cache), a maintained flake with a binary cache (a coding agent or its
+   tools: llm-agents.nix), a Homebrew cask (an app nixpkgs packages badly on macOS, or that updates
+   itself); take the most current one that is cached, configured through its module if any. Never a
    hand-written derivation: if none has it, say so and propose upstreaming. A setting goes in the
    feature it belongs to, or `macos-defaults` for the system; an app's settings follow the
    README's order (module, store file, the app's overlay, activation last).

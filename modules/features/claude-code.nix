@@ -14,11 +14,8 @@ let
   official = name: "${inputs.claude-plugins-official}/plugins/${name}";
 in
 {
-  flake.modules.darwin.claude-code = {
-    nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
-    # The desktop app: nixpkgs has none for macOS.
-    homebrew.casks = [ "claude" ];
-  };
+  # The desktop app: nixpkgs has none for macOS.
+  flake.modules.darwin.claude-code.homebrew.casks = [ "claude" ];
 
   flake.modules.homeManager.claude-code =
     { config, pkgs, ... }:
@@ -30,6 +27,7 @@ in
 
       programs.claude-code = {
         enable = true;
+        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
         # Merged, not owned: /config and /effort keep working.
         mutableSettings = true;
         settings = {

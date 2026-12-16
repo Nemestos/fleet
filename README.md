@@ -55,19 +55,25 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 
 ## Packages
 
-1. **nixpkgs first** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
-   pinned by `flake.lock`, when cache.nixos.org has it (the `nix-lookup` skill checks). Example: the 1Password CLI via `programs._1password`.
-2. **Homebrew casks** only for apps nixpkgs does not package well on macOS (`homebrew.casks`),
-   and for apps that update themselves: a store copy cannot, and once one has, macOS forbids the
-   activation to overwrite it (1Password).
-   Homebrew itself comes from nix-homebrew.
-   Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
-3. **A maintained flake with a binary cache**, as an input, when nixpkgs lacks the tool or does not
-   cache it: AI coding tools from [llm-agents.nix](https://github.com/numtide/llm-agents.nix)
-   (`omp`, `ccstatusline`), updated daily, its cache declared in `features/nix.nix`. Its nixpkgs is
-   not made to follow ours, or the cache misses. The weekly lock update brings new versions.
-   No hand-written derivations or pinned versions here: what none of these has goes upstream first.
-4. **Unfree packages** are allowed by name: `nixpkgs.config.allowUnfreePackages`.
+Never a package of ours: an existing, maintained one, configured through its module when there is
+one. No source is preferred; take the one that keeps the tool current, cached and configurable:
+
+- **nixpkgs** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
+  pinned by `flake.lock` and cached by cache.nixos.org (the `nix-lookup` skill checks). Example: the
+  1Password CLI via `programs._1password`.
+- **A maintained flake with a binary cache**, as an input: coding agents and their tools from
+  [llm-agents.nix](https://github.com/numtide/llm-agents.nix) (Claude Code, `omp`, `ccstatusline`),
+  updated daily where nixpkgs lags, its cache declared in `features/nix.nix`. Its nixpkgs is not
+  made to follow ours, or the cache misses. A home-manager module still configures the tool:
+  `programs.claude-code.package` takes the flake's package.
+- **Homebrew casks** for apps nixpkgs does not package well on macOS (`homebrew.casks`), and for
+  apps that update themselves: a store copy cannot, and once one has, macOS forbids the activation
+  to overwrite it (1Password). Homebrew itself comes from nix-homebrew. Anything not declared is
+  uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
+
+Unfree packages are allowed by name: `nixpkgs.config.allowUnfreePackages`. The weekly lock update
+brings new versions. A tool none of these has goes upstream (nixpkgs, or the project's flake), not
+here.
 
 An app's settings, in this order:
 

@@ -5,7 +5,7 @@
     imports = [ inputs.determinate.darwinModules.default ];
     determinateNix = {
       enable = true;
-      # llm-agents.nix's packages (omp, ccstatusline), built against its own nixpkgs.
+      # llm-agents.nix's packages (Claude Code, omp, ccstatusline), built against its own nixpkgs.
       customSettings = {
         extra-substituters = [ "https://cache.numtide.com" ];
         extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];

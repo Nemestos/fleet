@@ -48,6 +48,10 @@ in
         known = true;
       };
     };
+    "test Claude Code is llm-agents.nix's" = {
+      expr = home.programs.claude-code.package.drvPath == llmAgents.claude-code.drvPath;
+      expected = true;
+    };
     "test Claude Code's status line is llm-agents.nix's ccstatusline, not worktrunk's" = {
       expr = {
         ccstatusline = lib.hasPrefix "${lib.getExe llmAgents.ccstatusline} " home.programs.claude-code.settings.statusLine.command;
