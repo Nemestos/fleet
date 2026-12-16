@@ -92,9 +92,10 @@ unlock 1Password (a NixOS server).
 | `git commit` | the hook runs the same treefmt, plus **zizmor** (workflow security) and **flake-checker** |
 | `nix flake check` | builds the host, runs the tests, checks formatting and lints |
 
-CI runs `nix flake check` on Linux (lints and tests only evaluate), then builds the host on an
-Apple Silicon runner. Actions are pinned to a commit; Dependabot bumps them (after a 7-day
-cooldown).
+CI runs `nix flake check` on Linux on every change (lints and tests only evaluate). Manual runs and
+the weekly `flake.lock` update also build the host on Apple Silicon; routine changes rely on the
+local `nh darwin build`. Superseded runs are cancelled. Actions are pinned to a commit; Dependabot
+bumps them (after a 7-day cooldown).
 
 ## Tests
 
