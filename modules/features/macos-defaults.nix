@@ -1,3 +1,15 @@
+{ config, lib, ... }:
+let
+  inherit (config.flake.meta) owner;
+  dockApps = [
+    "/Users/${owner.username}/Applications/Home Manager Apps/Ghostty.app"
+    "/Users/${owner.username}/Applications/Home Manager Apps/Zed.app"
+    "/Applications/Firefox.app"
+    "/Applications/Claude.app"
+    "/Applications/1Password.app"
+    "/Applications/Stremio.app"
+  ];
+in
 {
   flake.modules.darwin.macos-defaults.system.defaults = {
     NSGlobalDomain = {
@@ -37,7 +49,7 @@
       autohide = true;
       show-recents = false;
       mru-spaces = false;
-      persistent-apps = [ ];
+      persistent-apps = dockApps;
       persistent-others = [ ];
       tilesize = 48;
       minimize-to-application = true;
@@ -56,4 +68,24 @@
       DSDontWriteUSBStores = true;
     };
   };
+
+  flake.modules.homeManager.macos-defaults =
+    { config, ... }:
+    {
+      fleet.checks.macos-dock-apps = ''
+        plist=${lib.escapeShellArg "${config.home.homeDirectory}/Library/Preferences/com.apple.dock.plist"}
+        ${lib.concatImapStringsSep "\n" (index: app: ''
+          actual=$(/usr/libexec/PlistBuddy -c ${lib.escapeShellArg "Print :persistent-apps:${toString (index - 1)}:tile-data:file-data:_CFURLString"} "$plist" 2>/dev/null || true)
+          expected=${lib.escapeShellArg "file://${builtins.replaceStrings [ " " ] [ "%20" ] app}/"}
+          if [ "$actual" != "$expected" ]; then
+            printf '%s\n' "Dock app ${toString index}: expected $expected, got $actual"
+            exit 1
+          fi
+        '') dockApps}
+        if /usr/libexec/PlistBuddy -c ${lib.escapeShellArg "Print :persistent-apps:${toString (lib.length dockApps)}:tile-data:file-data:_CFURLString"} "$plist" >/dev/null 2>&1; then
+          echo "Dock has unexpected extra apps"
+          exit 1
+        fi
+      '';
+    };
 }

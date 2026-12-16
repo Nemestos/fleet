@@ -38,6 +38,17 @@ in
         "stremio"
       ];
     };
+    "test the Dock pins the everyday apps" = {
+      expr = map (app: app.tile-data.file-data._CFURLString) system.system.defaults.dock.persistent-apps;
+      expected = [
+        "/Users/nemestos/Applications/Home Manager Apps/Ghostty.app"
+        "/Users/nemestos/Applications/Home Manager Apps/Zed.app"
+        "/Applications/Firefox.app"
+        "/Applications/Claude.app"
+        "/Applications/1Password.app"
+        "/Applications/Stremio.app"
+      ];
+    };
     "test the owner logs in to fish, as a user nix-darwin manages" = {
       expr = {
         shell = lib.getName system.users.users.${owner.username}.shell;
@@ -125,6 +136,7 @@ in
         "fish-login-shell"
         "fonts-hack-installed"
         "homebrew-casks-installed"
+        "macos-dock-apps"
         "omp-runs"
         "omp-settings"
       ];

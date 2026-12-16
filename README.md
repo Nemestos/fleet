@@ -189,6 +189,8 @@ builds, shows the package diff, then activates with sudo (the host is picked fro
 Updates normally arrive through the weekly pull request (CI builds it first); `upgrade` is for when you want
 them now. Push afterwards, and the next weekly pull request starts from your lock.
 
+The auto-hiding Dock pins Ghostty, Zed, Firefox, Claude, 1Password and Stremio, in that order.
+
 After the first activation:
 
 - 1Password: sign in, then Settings → Developer → **Use the SSH agent**.
