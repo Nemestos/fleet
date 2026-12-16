@@ -186,8 +186,17 @@ them now. Push afterwards, and the next weekly pull request starts from your loc
 After the first activation:
 
 - 1Password: sign in, then Settings → Developer → **Use the SSH agent**.
-  Put the output of `ssh-add -L` in `sshPublicKey` (`modules/meta/owner.nix`) and rebuild: commits are
-  then signed by 1Password (`op-ssh-sign`).
+  Put the output of `SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -L` (plain `ssh-add` asks
+  macOS's empty agent) in `sshPublicKey` (`modules/meta/owner.nix`) and rebuild: commits are
+  then signed by 1Password (`op-ssh-sign`). These settings live in 1Password's UI and in macOS's
+  privacy settings, which Nix cannot declare:
+  - Developer: **Integrate with 1Password CLI**; SSH key approval **once for all applications**,
+    valid **until 1Password quits**, so a commit does not ask for Touch ID each time.
+  - Security: a longer auto-lock delay: a locked 1Password asks for Touch ID even with a valid
+    approval.
+  - System Settings → Privacy & Security → Files & Folders → Ghostty (and each terminal or editor
+    running `op`): **Data shared by 1Password**, or `op` finds no account
+    (`op account list --debug`: `settings.json: operation not permitted`).
 - Firefox: check `about:policies` lists the extensions.
 - Claude Code: run `claude` once to sign in.
 - Oh My Pi: run `omp`, then `/login` to sign in to OpenCode Go. In the OpenCode Console, set the
