@@ -45,9 +45,11 @@
       tilesize = 48;
       minimize-to-application = true;
       mineffect = "scale";
-      # Hot corners: top left Mission Control, bottom right the desktop.
-      wvous-tl-corner = 2;
-      wvous-br-corner = 4;
+      # 1: no hot corner; removing a line would leave the old action in place.
+      wvous-tl-corner = 1;
+      wvous-tr-corner = 1;
+      wvous-bl-corner = 1;
+      wvous-br-corner = 1;
     };
 
     controlcenter.BatteryShowPercentage = true;
