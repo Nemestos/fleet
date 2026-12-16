@@ -14,6 +14,7 @@ in
     "test the casks are exactly the declared apps" = {
       expr = lib.sort lib.lessThan (map (cask: cask.name) system.homebrew.casks);
       expected = [
+        "1password"
         "capso"
         "claude"
         "codexbar"

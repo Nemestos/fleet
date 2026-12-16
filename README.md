@@ -57,8 +57,10 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 ## Packages
 
 1. **nixpkgs first** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
-   pinned by `flake.lock`, when cache.nixos.org has it (the `nix-lookup` skill checks). Example: 1Password via `programs._1password-gui` and `programs._1password`.
-2. **Homebrew casks** only for apps nixpkgs does not package well on macOS (`homebrew.casks`).
+   pinned by `flake.lock`, when cache.nixos.org has it (the `nix-lookup` skill checks). Example: the 1Password CLI via `programs._1password`.
+2. **Homebrew casks** only for apps nixpkgs does not package well on macOS (`homebrew.casks`),
+   and for apps that update themselves: a store copy cannot, and once one has, macOS forbids the
+   activation to overwrite it (1Password).
    Homebrew itself comes from nix-homebrew.
    Anything not declared is uninstalled (`cleanup = "uninstall"`; `zap` would also delete app data).
 3. **`pkgs/<name>.nix`** for a CLI in neither: a `callPackage` file, picked up as `pkgs.<name>` by

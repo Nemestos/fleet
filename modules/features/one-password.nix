@@ -1,13 +1,9 @@
 {
   flake.modules.darwin.one-password = {
-    nixpkgs.config.allowUnfreePackages = [
-      "1password"
-      "1password-cli"
-    ];
-    programs = {
-      _1password-gui.enable = true;
-      _1password.enable = true;
-    };
+    # A cask: once the app updates itself, macOS forbids nix-darwin's copy to overwrite it.
+    homebrew.casks = [ "1password" ];
+    nixpkgs.config.allowUnfreePackages = [ "1password-cli" ];
+    programs._1password.enable = true;
   };
 
   flake.modules.homeManager.one-password =
