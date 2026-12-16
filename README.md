@@ -213,8 +213,9 @@ After the first activation:
   **Vault configuration sync**, turn on the active and installed community plugin lists: the
   vault, its settings and plugins come from Sync, not from Nix.
 - Claude Code: run `claude` once to sign in.
-- Oh My Pi: run `omp`, then `/login` to sign in to OpenCode Go. In the OpenCode Console, set the
-  workspace's privacy so DeepSeek models are allowed (region Global, or training allowed).
+- Oh My Pi: its OpenCode Go key comes from the secrets (`opencode-api-key`); a key stored by
+  `/login` would win over it. In the OpenCode Console, set the workspace's privacy so DeepSeek
+  models are allowed (region Global, or training allowed).
 - Capso (screenshots) starts at login (a launchd agent); leave its own **Launch at login** off.
   Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one

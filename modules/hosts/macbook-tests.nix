@@ -141,6 +141,7 @@ in
         "macos-dock-apps"
         "nix-clean-daemon-loaded"
         "nix-numtide-cache"
+        "omp-opencode-key"
         "omp-runs"
         "omp-settings"
         "secrets-decrypted"

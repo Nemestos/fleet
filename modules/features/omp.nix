@@ -1,5 +1,11 @@
-{ inputs, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
+  inherit (config.flake.meta) owner;
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
   records = [
     "modelRoles"
@@ -59,10 +65,14 @@ let
   };
 in
 {
+  flake.modules.darwin.omp.sops.secrets.opencode-api-key.owner = owner.username;
+
   flake.modules.homeManager.omp =
-    { pkgs, ... }:
+    { osConfig, pkgs, ... }:
     let
       package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp;
+      # Read at each start, not stored: a rotated secret needs no rebuild.
+      key = osConfig.sops.secrets.opencode-api-key.path;
       # An overlay above ~/.omp/agent/config.yml, which omp keeps for /settings and sign-ins:
       # /settings cannot change these keys. JSON is YAML.
       omp = pkgs.symlinkJoin {
@@ -70,7 +80,8 @@ in
         paths = [ package ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
-          wrapProgram $out/bin/omp --prefix PI_CONFIG_FILES : ${pkgs.writeText "omp-settings.json" (builtins.toJSON settings)}
+          wrapProgram $out/bin/omp --prefix PI_CONFIG_FILES : ${pkgs.writeText "omp-settings.json" (builtins.toJSON settings)} \
+            --run 'export OPENCODE_API_KEY="$(<${key})"'
         '';
         passthru = {
           unwrapped = package;
@@ -88,6 +99,14 @@ in
       home.file.".omp/agent/lsp.json".text = builtins.toJSON {
         nixd.command = lib.getExe pkgs.nixd;
       };
+
+      # A key stored by `/login` wins over the environment.
+      fleet.checks.omp-opencode-key = ''
+        if [ "$(${lib.getExe omp} token opencode-go)" != "$(cat ${key})" ]; then
+          echo "omp's OpenCode Go key is not the secret's: /logout opencode-go in omp"
+          exit 1
+        fi
+      '';
 
       fleet.checks.omp-runs = ''
         ${lib.getExe omp} --version >/dev/null
