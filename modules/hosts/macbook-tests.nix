@@ -133,6 +133,7 @@ in
         "claude-statusline-renders"
         "codexbar-agent-loaded"
         "codexbar-claude-source"
+        "codexbar-opencodego-enabled"
         "fish-login-shell"
         "fonts-hack-installed"
         "homebrew-casks-installed"

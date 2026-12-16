@@ -214,9 +214,11 @@ After the first activation:
   Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one
   (window, scrolling, recording…), ⌘⇧2 OCR, ⌘⇧1 area to clipboard, ⌘⇧6 history.
-- CodexBar (Claude limits in the menu bar) starts at login (a launchd agent); leave its own
-  **Launch at login** off. Claude uses Claude Code's sign-in; `codexbar usage --provider claude`
-  prints the same.
+- CodexBar (Claude and OpenCode Go limits in the menu bar) starts at login (a launchd agent);
+  leave its own **Launch at login** off. Claude uses Claude Code's sign-in; `codexbar usage
+  --provider claude` prints the same. OpenCode Go needs a credential: sign in to opencode.ai in
+  the browser, or store an API key (`codexbar config set-api-key --provider opencodego --stdin`);
+  `codexbar usage --provider opencodego` shows the 5-hour, weekly and monthly limits.
 - Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
   layout puts behind Option, such as `~` (Option+N).
 
