@@ -166,8 +166,9 @@ checkout, `omp` moves itself into a worktree of its own (`.omp/config.yml`; `~/.
    Homebrew is installed by the configuration (nix-homebrew, pinned by `flake.lock`).
 2. Put the repo in `~/dev/fleet` (`NH_FLAKE`, used by the shortcuts below, points there).
 3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`, its uid of `id -u`).
-4. Restore the age key, backed up in 1Password (web or phone: the app comes with the activation), into
-   `~/Library/Application Support/sops/age/keys.txt`: sops-nix decrypts the secrets with it.
+4. Restore the age key, the 1Password document **fleet sops age key** (web or phone: the app comes
+   with the activation), into `~/Library/Application Support/sops/age/keys.txt`: sops-nix decrypts
+   the secrets with it.
 5. Lock, format, commit and activate (the first run uses nix-darwin from the registry, not the locked input):
 
 ```sh
