@@ -1,4 +1,19 @@
+{ config, ... }:
+let
+  inherit (config.flake.meta) owner;
+in
 {
+  flake.modules.darwin.zed =
+    { config, lib, ... }:
+    let
+      home = config.home-manager.users.${owner.username};
+    in
+    {
+      system.defaults.dock.persistent-apps = lib.mkOrder 200 [
+        "${home.home.homeDirectory}/${home.targets.darwin.copyApps.directory}/Zed.app"
+      ];
+    };
+
   flake.modules.homeManager.zed =
     { pkgs, ... }:
     {

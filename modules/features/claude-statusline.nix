@@ -42,7 +42,7 @@ let
 in
 {
   flake.modules.homeManager.claude-statusline =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
       inherit (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}) ccstatusline;
       # Try a layout: `nix run --inputs-from . llm-agents#ccstatusline -- --config /tmp/ccstatusline.json`, then port it here.
@@ -79,6 +79,13 @@ in
       );
     in
     {
+      assertions = [
+        {
+          assertion = config.programs.claude-code.enable;
+          message = "claude-statusline: needs the claude-code feature.";
+        }
+      ];
+
       # Each minute, so the reset countdowns move while idle.
       programs.claude-code.settings.statusLine = {
         type = "command";

@@ -1,16 +1,7 @@
-{ config, lib, ... }:
-let
-  inherit (config.flake.meta) owner;
-  dockApps = [
-    "/Users/${owner.username}/Applications/Home Manager Apps/Ghostty.app"
-    "/Users/${owner.username}/Applications/Home Manager Apps/Zed.app"
-    "/Applications/Firefox.app"
-    "/Applications/Claude.app"
-    "/Applications/1Password.app"
-    "/Applications/Stremio.app"
-  ];
-in
+{ lib, ... }:
 {
+  flake.modules.darwin.macos-defaults.time.timeZone = "Europe/Paris";
+
   flake.modules.darwin.macos-defaults.system.defaults = {
     NSGlobalDomain = {
       AppleShowAllExtensions = true;
@@ -49,7 +40,7 @@ in
       autohide = true;
       show-recents = false;
       mru-spaces = false;
-      persistent-apps = dockApps;
+      # Each app's feature pins its own tile: `persistent-apps = lib.mkOrder <position> [ app ]`.
       persistent-others = [ ];
       tilesize = 48;
       minimize-to-application = true;
@@ -70,9 +61,14 @@ in
   };
 
   flake.modules.homeManager.macos-defaults =
-    { config, ... }:
+    { config, osConfig, ... }:
+    let
+      tiles = osConfig.system.defaults.dock.persistent-apps;
+      dockApps = map (tile: tile.tile-data.file-data._CFURLString) tiles;
+    in
     {
-      fleet.checks.macos-dock-apps = ''
+      # Null: no feature pins an app, and nix-darwin leaves the Dock alone.
+      fleet.checks.macos-dock-apps = lib.mkIf (tiles != null) ''
         plist=${lib.escapeShellArg "${config.home.homeDirectory}/Library/Preferences/com.apple.dock.plist"}
         ${lib.concatImapStringsSep "\n" (index: app: ''
           actual=$(/usr/libexec/PlistBuddy -c ${lib.escapeShellArg "Print :persistent-apps:${toString (index - 1)}:tile-data:file-data:_CFURLString"} "$plist" 2>/dev/null || true)

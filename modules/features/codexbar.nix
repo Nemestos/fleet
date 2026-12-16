@@ -7,8 +7,20 @@ in
   flake.modules.darwin.codexbar.homebrew.casks = [ "codexbar" ];
 
   flake.modules.homeManager.codexbar =
-    { lib, pkgs, ... }:
     {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      assertions = [
+        {
+          assertion = config.programs.claude-code.enable;
+          message = "codexbar: needs the claude-code feature (its Claude source).";
+        }
+      ];
+
       # Declared, unlike the app's own "Launch at login" toggle.
       launchd.agents.codexbar = {
         enable = true;

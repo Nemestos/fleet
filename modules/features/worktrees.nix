@@ -35,6 +35,13 @@
       };
     in
     {
+      assertions = [
+        {
+          assertion = config.programs.ghostty.enable;
+          message = "worktrees: needs the ghostty feature (wtab, wsplit).";
+        }
+      ];
+
       home.packages = [ ghostty-tab ];
 
       programs.worktrunk = {

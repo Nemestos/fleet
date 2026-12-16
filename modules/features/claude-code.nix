@@ -15,7 +15,10 @@ let
 in
 {
   # The desktop app: nixpkgs has none for macOS.
-  flake.modules.darwin.claude-code.homebrew.casks = [ "claude" ];
+  flake.modules.darwin.claude-code = {
+    homebrew.casks = [ "claude" ];
+    system.defaults.dock.persistent-apps = lib.mkOrder 400 [ "/Applications/Claude.app" ];
+  };
 
   flake.modules.homeManager.claude-code =
     { config, pkgs, ... }:

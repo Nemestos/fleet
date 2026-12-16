@@ -3,7 +3,6 @@ let
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
   records = [
     "modelRoles"
-    "task.agentModelOverrides"
     "retry.fallbackChains"
   ];
   leaves =
@@ -42,11 +41,6 @@ let
     task = {
       # `max` stays for the `slow` role in the main session: in a subagent it multiplies the cost.
       maxEffort = "high";
-      # They run commands and report.
-      agentModelOverrides = {
-        nix-check = cheap;
-        nix-lookup = cheap;
-      };
     };
     # Predicting the next message is one more request on the active model per turn.
     composer.predictions = false;
@@ -126,7 +120,6 @@ in
         "retry.fallbackChains"
         "startup.checkUpdate"
         "symbolPreset"
-        "task.agentModelOverrides"
         "task.maxEffort"
         "theme.dark"
         "theme.light"
@@ -138,10 +131,7 @@ in
         github.enabled = true;
         disabledProviders = [ "ollama" ];
         modelRoles.smol = "opencode-go/deepseek-v4.1-flash";
-        task = {
-          maxEffort = "high";
-          agentModelOverrides.nix-check = "opencode-go/deepseek-v4.1-flash";
-        };
+        task.maxEffort = "high";
       };
       expected = [
         {
@@ -155,10 +145,6 @@ in
         {
           key = "modelRoles";
           value.smol = "opencode-go/deepseek-v4.1-flash";
-        }
-        {
-          key = "task.agentModelOverrides";
-          value.nix-check = "opencode-go/deepseek-v4.1-flash";
         }
         {
           key = "task.maxEffort";

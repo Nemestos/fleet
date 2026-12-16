@@ -20,13 +20,15 @@ name: the app's, lowercase (`raycast`).
 2. **Red**: the test first, run and seen failing for the expected reason.
    - a cask: add it to `test the casks are exactly the declared apps`
      (`modules/hosts/macbook-tests.nix`);
-   - a value of the configuration: an integration test there;
+   - what it adds up to with other features (a list they share, a value another reads), or an
+     assertion (`failingWith`): an integration test there; a value it only writes needs none;
    - a helper of the feature: `flake.tests.<name>` in its file.
 3. **Green**: `modules/features/<name>.nix`, as `flake.modules.darwin.<name>` and/or
    `flake.modules.homeManager.<name>`. Model it on the closest feature: `stremio.nix` (a cask
    only), `codexbar.nix` (a cask, a login agent, settings applied), `gh.nix` (a home-manager
    program). Look option names up with `nix-lookup`, never from memory. A feature that needs
-   another one asserts it (AGENTS.md).
+   another one asserts it (AGENTS.md). An app in the Dock pins its own tile
+   (`system.defaults.dock.persistent-apps = lib.mkOrder <position> [ app ]`, `firefox.nix`).
 4. **Wire it**: `git add -N` the file (the flake ignores untracked files), and add the name to
    `features` in `modules/hosts/macbook.nix`: without it the feature does nothing.
 5. **On the machine**: a `fleet.checks.<name>-<what>` for what evaluation cannot see (the app

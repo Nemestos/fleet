@@ -8,8 +8,8 @@ let
   inherit (config.flake.modules) darwin homeManager;
 
   features = [
-    "base"
     "nix"
+    "fleet-switch"
     "owner"
     "security"
     "home-manager"
@@ -39,27 +39,36 @@ let
   unknown = unknownIn features;
 in
 {
-  flake.modules.darwin.macbook = {
-    networking.hostName = "macbook";
-    nixpkgs.hostPlatform = "aarch64-darwin";
+  flake.modules.darwin.macbook =
+    { config, ... }:
+    {
+      networking.hostName = "macbook";
+      nixpkgs.hostPlatform = "aarch64-darwin";
 
-    assertions = [
-      {
-        assertion = unknown == [ ];
-        message = "macbook: unknown features ${toString unknown}";
-      }
-    ];
+      assertions = [
+        {
+          assertion = unknown == [ ];
+          message = "macbook: unknown features ${toString unknown}";
+        }
+        # nix-darwin skips every cask while Homebrew is off.
+        {
+          assertion = config.homebrew.casks == [ ] || config.homebrew.enable;
+          message = "macbook: casks need the homebrew feature: ${
+            toString (lib.sort lib.lessThan (map (cask: cask.name) config.homebrew.casks))
+          }";
+        }
+      ];
 
-    # Do not change after the first activation.
-    system.stateVersion = 6;
-    home-manager.sharedModules = [
-      {
-        home.stateVersion = "26.11";
-        # Two agents installed: the worktree shortcuts open this one.
-        fleet.codingAgent.command = "claude";
-      }
-    ];
-  };
+      # Do not change after the first activation.
+      system.stateVersion = 6;
+      home-manager.sharedModules = [
+        {
+          home.stateVersion = "26.11";
+          # Two agents installed: the worktree shortcuts open this one.
+          fleet.codingAgent.command = "claude";
+        }
+      ];
+    };
 
   flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
     modules = modulesOf darwin features ++ [
@@ -73,14 +82,10 @@ in
   flake.tests.macbook = {
     "test a feature that does not exist is reported" = {
       expr = unknownIn [
-        "base"
+        "nix"
         "bogus"
       ];
       expected = [ "bogus" ];
-    };
-    "test every listed feature exists" = {
-      expr = unknownIn features;
-      expected = [ ];
     };
   };
 }

@@ -13,13 +13,9 @@ the same commit.
 - Tests alone, one line each: `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin`
   (`.#tests` runs them twice: as written, and as the check copies them). One check:
   `nix build .#checks.aarch64-darwin.<name> -L`.
-- On the machine, after activating: `fleet-verify` (fleet-switch runs it).
 - Build without activating: `nh darwin build .` (shows the package diff against the running system).
-- Read a resulting value: `nix eval .#darwinConfigurations.macbook.config.<option>`; home-manager:
-  `nix eval .#darwinConfigurations.macbook.config.home-manager.users.<username>.<option>`.
-- Activate: `fleet-switch` (the user's shortcut is `rebuild`). It applies the main checkout only,
-  clean and on main, through nh, one activation at a time. It needs sudo: the `activate` skill says how an
-  agent without a TTY does it.
+- Read options and values: the `nix-lookup` skill. Activate: the `activate` skill (`fleet-switch`,
+  then `fleet-verify`).
 
 ## Look things up in the pinned sources, not from memory
 
@@ -29,7 +25,6 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 ## Gotchas
 
 - Flakes only see files git knows about: `git add -N` a new file before building it.
-- Paths containing `/_` are not loaded by import-tree.
 - macOS `nix flake check` omits Linux: add `--all-systems --no-build`.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
@@ -44,31 +39,33 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
   `codesign -d --entitlements - <app>`): read the value back after activating.
 - New `home.sessionVariables` show only in a clean login shell (see `fleet.checks.claude-code-context`).
 - Inside the devShell (direnv), `sed` is GNU sed; outside, BSD sed. Prefer the edit tools.
-- An activation replaces the machine's whole configuration: one made from a branch reverts what
-  others activated, and uninstalls their casks. Hence activation from main only (`fleet-switch`).
 
 ## Conventions
 
 - TDD: write the failing test first and run it (red: it must fail for the expected reason), then
-  the code (green), then refactor with the tests passing. Unit: `flake.tests.<feature>` beside the
-  code, on helpers in the file's top-level `let`; integration: `modules/hosts/macbook-tests.nix`;
-  on the machine: `fleet.checks.<feature>-<what>`. A test written
-  against existing code must still be seen failing once (break the value, run, restore).
+  the code (green), then refactor. Unit: `flake.tests.<feature>`, on helpers in the file's
+  top-level `let`; integration (`modules/hosts/macbook-tests.nix`): what features add up to, or a
+  trap evaluation hides, never a value one file writes as is; on the machine:
+  `fleet.checks.<feature>-<what>`. A test of existing code is still seen failing once.
 - Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
-  only; an app, even a single cask, is a feature. A feature that needs another one asserts it;
-  not for an option it sets: without it, the module system names the option and the file.
+  only; an app, even a single cask, is a feature, and pins its own Dock tile. A feature that needs
+  another one asserts it when nothing else would fail (no option missing), tested with `failingWith`.
   No derivation of ours: the most current cached one (nixpkgs, a flake, a cask).
+- One fact, one place: elsewhere, a pointer. The README says what and in which file, not the
+  values (models, lists); the owner's account is named only in `meta/owner.nix` (tested).
 - Comments only where the code cannot say it: a trap, a constraint, a magic value. Never one that
   restates the line or the name. One line; the rest goes in the commit body. English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
 - Update README.md when a user-facing shortcut, feature or command changes.
 - Done means: `nix fmt`, `nix flake check`, `nh darwin build`, committed, merged into main
-  (`wt merge`), main activated, the result checked on the machine, main pushed.
+  (`wt merge`), main activated, the result checked on the machine, main pushed. A structural
+  change also passes the `review` skill.
 
 ## Worktrees
 
-Work in a worktree, never in the main checkout (`~/dev/fleet`), which stays clean on main for
-`fleet-switch`. `wt` (worktrunk) makes them as siblings, `~/dev/fleet.<branch>`, with the devShell
+Work in a worktree, never in the main checkout (`~/dev/fleet`), which stays clean on main: an
+activation replaces the whole machine's configuration, so `fleet-switch` applies main only.
+`wt` (worktrunk) makes them as siblings, `~/dev/fleet.<branch>`, with the devShell
 ready (hooks in `features/worktrees.nix`). Stage only the paths you changed (`git add <paths>`), never `git add -A`.
 
 ## Agent files

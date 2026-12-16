@@ -1,4 +1,17 @@
+{ config, lib, ... }:
 {
+  flake.tests.owner = {
+    # A new owner edits this file only (README, Usage).
+    "test no other module names the owner's account" = {
+      expr = map (file: lib.removePrefix "${toString ../.}/" (toString file)) (
+        lib.filter (
+          file: file != ./owner.nix && lib.hasInfix config.flake.meta.owner.username (builtins.readFile file)
+        ) (lib.filesystem.listFilesRecursive ../.)
+      );
+      expected = [ ];
+    };
+  };
+
   flake.meta.owner = {
     username = "nemestos";
     uid = 501;

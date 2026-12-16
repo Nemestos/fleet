@@ -16,7 +16,6 @@ modules/
 ```
 
 Every file under `modules/` is a flake-parts module loaded by import-tree.
-Paths containing `/_` are ignored.
 
 ## How it works
 
@@ -32,12 +31,12 @@ A **feature** publishes a module for each class it touches, with flake-parts' `f
 
 A **host** lists the features it wants by name; each one brings its `darwin` module and its
 `homeManager` module (wired into home-manager), whichever it has. An unknown name fails the build.
-A host holds nothing else but its identity (hostname, platform, state versions): even a single
-cask is a feature.
+A host holds nothing else but its identity (hostname, platform, state versions) and, with two
+coding agents, the one it prefers: even a single cask is a feature.
 
 ```nix
 # modules/hosts/macbook.nix
-features = [ "base" "nix" "owner" "security" "home-manager" … "firefox" ];
+features = [ "nix" "fleet-switch" "owner" "security" "home-manager" … "firefox" ];
 ```
 
 Shared values (the owner) live in the flake-parts config and are read by closure
@@ -51,7 +50,9 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 - **I**: modules are published per class (`darwin`, `homeManager`), so each evaluation only gets what it uses.
 - **D**: features depend on upstream options (nix-darwin, home-manager): stable interfaces, never another feature's code.
   Custom options are only added for real shared abstractions. A feature that only works with another
-  one asserts it (`assertions`), rather than doing nothing silently.
+  one asserts it (`assertions`), rather than doing nothing silently; so does the host for casks
+  without Homebrew. A shared list is filled by each feature, never by one that knows the others
+  (each app pins its own Dock tile).
 
 ## Packages
 
@@ -113,8 +114,7 @@ Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flak
 | integration | `hosts/macbook-tests.nix` (nix-unit) | the host's evaluated configuration: what features add up to, nothing built |
 | end to end | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` | the machine after an activation: what evaluation cannot see |
 
-`nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin` runs the
-nix-unit tests alone, one line per test.
+AGENTS.md gives the commands that run them alone.
 
 The E2E workflow (`.github/workflows/e2e.yml`, on demand: `gh workflow run e2e.yml`) activates
 the configuration on a fresh macOS runner, for the runner's user instead of the owner, then runs
@@ -123,7 +123,7 @@ the configuration on a fresh macOS runner, for the runner's user instead of the 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by every agent, and
 `.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
 format: `activate`, `new-feature`, `nix-check` runs the checks and the build, `nix-lookup` reads the
-pinned sources). Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
+pinned sources, `review` audits the architecture against these rules). Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
 declares what any agent provides (the command `wsc`, `wtab` and `wsplit` open), and each agent's
 feature fills it in.
 
@@ -141,23 +141,17 @@ place of `claude-code` or beside it:
 Claude Code, the agent in use: [CLAUDE.md](CLAUDE.md) adds its specifics to AGENTS.md; `.claude/`
 links the skills and turns `nix-check` and `nix-lookup` into
 subagents that keep long output out of the session. User-wide (`features/claude-code.nix`):
-`Explore` on Haiku; plugins: `nixd-lsp` (Nix diagnostics after each edit, go-to-definition), and
-from Anthropic's marketplace, pinned by `flake.lock`, `claude-md-management` (`/revise-claude-md`,
-a CLAUDE.md audit), `hookify` (`/hookify`: a correction becomes an enforced rule) and
-`pr-review-toolkit` (review agents, `comment-analyzer` included); and none of the claude.ai
-account's connectors, skills or plugins, which every session would otherwise load. The two files
+`Explore` on Haiku, nixd as a plugin, Anthropic's plugins pinned by `flake.lock` (their commands,
+such as `/hookify`, are listed there), and none of the claude.ai account's connectors, skills or
+plugins, which every session would otherwise load. The two files
 Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).
 
 [Oh My Pi](https://omp.sh) (`omp`), beside it (`features/omp.nix`; from llm-agents.nix): it reads AGENTS.md
 and the skills as they are; `.omp/agents/` turns `nix-check` and `nix-lookup` into its subagents;
-nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings, a file in the
-store that the `omp` wrapper loads above `~/.omp/agent/config.yml` (`PI_CONFIG_FILES`), so
-`/settings` cannot change them: the gruvbox theme, Nerd Font icons, the GitHub tool, no update
-check (Nix provides it), and the model of each role, from OpenCode Go: Kimi K3.1 Pro leads and
-plans, DeepSeek V4.1 Flash does the subtasks, the small jobs and the `nix-check` and
-`nix-lookup` subagents, DeepSeek V4 Pro advises; subagents think at most `high`, and no
-prediction of the next message; the context compacts at 200k tokens, and DeepSeek V4 Pro takes
-over when Kimi fails. The host keeps Claude Code for the worktree shortcuts. Started in the main
+nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings (theme, the OpenCode Go
+model of each role, limits; the reasons beside each) are a file in the store that the `omp` wrapper
+loads above `~/.omp/agent/config.yml` (`PI_CONFIG_FILES`), so `/settings` cannot change them; its
+subagents pick their model in `.omp/agents/`. The host keeps Claude Code for the worktree shortcuts. Started in the main
 checkout, `omp` moves itself into a worktree of its own (`.omp/config.yml`; `~/.omp/wt`, branch
 `wt/<date>`), so its status line shows the task's branch, and removes it on exit
 (`.omp/rules/worktree.md` tells it how to merge from there).
@@ -176,7 +170,7 @@ git add -A && git commit -m "init"
 sudo nix run nix-darwin -- switch --flake .#macbook
 ```
 
-Afterwards, the fish shortcuts (`features/nix.nix`) run [nh](https://github.com/nix-community/nh), which
+Afterwards, the fish shortcuts (`features/fleet-switch.nix`, `features/nix.nix`) run [nh](https://github.com/nix-community/nh), which
 builds, shows the package diff, then activates with sudo (the host is picked from the hostname):
 
 | Shortcut | What it does |
@@ -184,15 +178,14 @@ builds, shows the package diff, then activates with sudo (the host is picked fro
 | `rebuild` | apply main as it is (`fleet-switch`: `nh darwin switch`, refused unless `~/dev/fleet` is clean on main), then `fleet-verify` |
 | `fleet-verify` | check the machine against what the features promise (apps installed, settings written, agents loaded) |
 | `rebuild-pull` | `git pull`, then `rebuild`: after merging the weekly `flake.lock` pull request |
-| `upgrade` | `git pull`, update every input, apply, commit `flake.lock`, `brew upgrade --cask` |
 | `nix-clean` | delete old generations (keeps 5 and the last 14 days), then garbage-collect the store; a launchd daemon also runs it every Sunday at 3:15 |
 | `nix-upgrade` | upgrade Determinate Nix itself |
 
 `rebuild`, `nix-clean` and `nix-upgrade` are abbreviations: they expand into the real command before running.
-Updates normally arrive through the weekly pull request (CI builds it first); `upgrade` is for when you want
-them now. Push afterwards, and the next weekly pull request starts from your lock.
+Updates arrive through the weekly pull request, which CI checks and builds before main: for them
+now, `gh workflow run update-flake-lock.yml`, merge its pull request, then `rebuild-pull`.
 
-The auto-hiding Dock pins Ghostty, Zed, Firefox, Claude, 1Password and Stremio, in that order.
+The Dock auto-hides (`features/macos-defaults.nix`); each app's feature pins its own tile.
 
 After the first activation:
 
@@ -236,9 +229,8 @@ One task per git worktree, each with its own coding agent, Claude Code for now (
 
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`).
 Ghostty asks once to allow automation. Claude Code's status line is
-[ccstatusline](https://github.com/sirmalloc/ccstatusline) (`features/claude-statusline.nix`), with
-Nerd Font icons (Hack Nerd Font, `features/fonts.nix`): folder, branch, model, effort, context
-used, then the 5-hour and weekly limits with the time to their reset.
+[ccstatusline](https://github.com/sirmalloc/ccstatusline) (`features/claude-statusline.nix`, which
+lists its segments), with Nerd Font icons (`features/fonts.nix`), the limits with their reset.
 
 Changes are made in worktrees, and the machine is applied from main only. An activation replaces
 the whole configuration: one made from a branch would revert what the others applied (and uninstall

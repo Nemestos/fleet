@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, ... }:
 let
   inherit (config.flake.meta) owner;
 in
@@ -14,14 +14,6 @@ in
         pull.rebase = true;
       };
       ignores = [ ".DS_Store" ];
-
-      # 1Password's agent signs.
-      signing = lib.mkIf (owner.sshPublicKey != null) {
-        format = "ssh";
-        key = owner.sshPublicKey;
-        signByDefault = true;
-        allowedSigners = ''${owner.email} namespaces="git" ${owner.sshPublicKey}'';
-      };
     };
 
     fish.shellAbbrs = {

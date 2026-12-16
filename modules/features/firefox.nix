@@ -23,7 +23,10 @@ let
   };
 in
 {
-  flake.modules.darwin.firefox.homebrew.casks = [ "firefox" ];
+  flake.modules.darwin.firefox = {
+    homebrew.casks = [ "firefox" ];
+    system.defaults.dock.persistent-apps = lib.mkOrder 300 [ "/Applications/Firefox.app" ];
+  };
 
   flake.modules.homeManager.firefox.programs.firefox = {
     enable = true;

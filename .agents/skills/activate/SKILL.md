@@ -5,10 +5,9 @@ description: Merge a finished fleet change into main, activate main on this Mac 
 
 # Activate the configuration
 
-The machine is applied from the main checkout (`~/dev/fleet`) only, clean and on `main`: an
-activation replaces the whole configuration, so one made from a worktree would revert what other
-branches merged or activated (and uninstall their casks). `fleet-switch` (`features/nix.nix`)
-enforces it and serializes activations with a lock.
+The machine is applied from the main checkout (`~/dev/fleet`) only, clean and on `main`
+(AGENTS.md, Worktrees). `fleet-switch` (`features/fleet-switch.nix`) enforces it and serializes
+activations with a lock.
 
 An agent's shell has no TTY, so `sudo` cannot prompt. Passwordless sudo was rejected
 (security). Use an askpass program instead: Touch ID (`pam_tid`, from the `security` feature)
