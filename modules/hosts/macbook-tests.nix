@@ -27,6 +27,34 @@ in
         keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
       };
     };
+    "test nh cleans weekly, as root, with nix-clean's retention and Determinate's Nix" = {
+      expr =
+        let
+          daemon = system.launchd.daemons.nh-clean or { };
+        in
+        {
+          command = lib.hasSuffix "/bin/nh clean all --keep 5 --keep-since 14d" (daemon.command or "");
+          path = lib.hasPrefix "/nix/var/nix/profiles/default/bin:" (
+            daemon.serviceConfig.EnvironmentVariables.PATH or ""
+          );
+          interval = map (lib.filterAttrs (_: v: v != null)) (
+            daemon.serviceConfig.StartCalendarInterval or [ ]
+          );
+          abbr = home.programs.fish.shellAbbrs.nix-clean;
+        };
+      expected = {
+        command = true;
+        path = true;
+        interval = [
+          {
+            Weekday = 7;
+            Hour = 3;
+            Minute = 15;
+          }
+        ];
+        abbr = "nh clean all --keep 5 --keep-since 14d";
+      };
+    };
     "test the casks are exactly the declared apps" = {
       expr = lib.sort lib.lessThan (map (cask: cask.name) system.homebrew.casks);
       expected = [
@@ -137,6 +165,7 @@ in
         "fonts-hack-installed"
         "homebrew-casks-installed"
         "macos-dock-apps"
+        "nix-clean-daemon-loaded"
         "omp-runs"
         "omp-settings"
       ];

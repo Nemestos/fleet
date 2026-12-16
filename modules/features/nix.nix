@@ -1,17 +1,44 @@
 { inputs, ... }:
+let
+  nh-clean = "clean all --keep 5 --keep-since 14d";
+in
 {
   # Determinate Nix manages Nix and /etc/nix/nix.conf; its module, nix.custom.conf.
-  flake.modules.darwin.nix = {
-    imports = [ inputs.determinate.darwinModules.default ];
-    determinateNix = {
-      enable = true;
-      # llm-agents.nix's packages (Claude Code, omp, ccstatusline), built against its own nixpkgs.
-      customSettings = {
-        extra-substituters = [ "https://cache.numtide.com" ];
-        extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+  flake.modules.darwin.nix =
+    { lib, pkgs, ... }:
+    {
+      imports = [ inputs.determinate.darwinModules.default ];
+      determinateNix = {
+        enable = true;
+        # llm-agents.nix's packages (Claude Code, omp, ccstatusline), built against its own nixpkgs.
+        customSettings = {
+          extra-substituters = [ "https://cache.numtide.com" ];
+          extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+        };
+      };
+
+      # nix-darwin's programs.nh.clean, which asserts nix.enable; home-manager's keeps system generations.
+      launchd.daemons.nh-clean = {
+        path = [
+          "/nix/var/nix/profiles/default/bin"
+          "/usr/bin"
+          "/bin"
+        ];
+        command = "${lib.getExe pkgs.nh} ${nh-clean}";
+        serviceConfig = {
+          StartCalendarInterval = [
+            {
+              Weekday = 7;
+              Hour = 3;
+              Minute = 15;
+            }
+          ];
+          WorkingDirectory = "/var/root";
+          LowPriorityIO = true;
+          ProcessType = "Background";
+        };
       };
     };
-  };
 
   flake.modules.homeManager.nix =
     { config, pkgs, ... }:
@@ -63,10 +90,14 @@
 
       home.packages = [ fleet-switch ];
 
+      fleet.checks.nix-clean-daemon-loaded = ''
+        /bin/launchctl print system/org.nixos.nh-clean > /dev/null
+      '';
+
       programs.fish = {
         shellAbbrs = {
           rebuild = "fleet-switch";
-          nix-clean = "nh clean all --keep 5 --keep-since 14d";
+          nix-clean = "nh ${nh-clean}";
           nix-upgrade = "sudo determinate-nixd upgrade";
         };
 

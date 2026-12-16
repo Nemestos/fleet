@@ -185,7 +185,7 @@ builds, shows the package diff, then activates with sudo (the host is picked fro
 | `fleet-verify` | check the machine against what the features promise (apps installed, settings written, agents loaded) |
 | `rebuild-pull` | `git pull`, then `rebuild`: after merging the weekly `flake.lock` pull request |
 | `upgrade` | `git pull`, update every input, apply, commit `flake.lock`, `brew upgrade --cask` |
-| `nix-clean` | delete old generations (keeps 5 and the last 14 days), then garbage-collect the store |
+| `nix-clean` | delete old generations (keeps 5 and the last 14 days), then garbage-collect the store; a launchd daemon also runs it every Sunday at 3:15 |
 | `nix-upgrade` | upgrade Determinate Nix itself |
 
 `rebuild`, `nix-clean` and `nix-upgrade` are abbreviations: they expand into the real command before running.
