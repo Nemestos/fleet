@@ -134,6 +134,7 @@ in
         "codexbar-agent-loaded"
         "codexbar-claude-source"
         "codexbar-opencodego-enabled"
+        "codexbar-opencodego-key"
         "fish-login-shell"
         "fonts-hack-installed"
         "homebrew-casks-installed"
@@ -142,9 +143,26 @@ in
         "nix-numtide-cache"
         "omp-runs"
         "omp-settings"
+        "secrets-decrypted"
         "security-sudo-cache"
       ];
     };
+    # Home-manager activates before sops-nix writes /run/secrets: a step there reads the previous value.
+    "test CodexBar takes the OpenCode key once sops has written it" =
+      let
+        activation = system.system.activationScripts.postActivation.text;
+        consumer = "set-api-key --provider opencodego";
+      in
+      {
+        expr = {
+          consumed = lib.hasInfix consumer activation;
+          afterSops = lib.hasInfix "sops-install-secrets" (lib.head (lib.splitString consumer activation));
+        };
+        expected = {
+          consumed = true;
+          afterSops = true;
+        };
+      };
     "test the menu bar apps start at login, without the bundle id macOS ignores" = {
       expr = lib.genAttrs [ "capso" "codexbar" ] (name: {
         inherit (home.launchd.agents.${name}) enable;

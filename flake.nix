@@ -35,6 +35,10 @@
       url = "github:numtide/llm-agents.nix";
       inputs.flake-parts.follows = "flake-parts";
     };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
       flake = false;

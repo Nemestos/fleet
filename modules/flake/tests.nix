@@ -22,6 +22,7 @@
             claude-plugins-official
             determinate
             llm-agents
+            sops-nix
             ;
           "nix-homebrew/brew-src" = inputs.nix-homebrew.inputs.brew-src;
           "determinate/nix" = inputs.determinate.inputs.nix;

@@ -87,9 +87,12 @@ An app's settings, in this order:
 
 ## Secrets
 
-None in the repo: SSH keys stay in 1Password, whose agent serves them and signs commits. Public data
-(host keys, the owner's public key) is declared in Nix. sops-nix comes with the first host that cannot
-unlock 1Password (a NixOS server).
+Static secrets (API keys) are encrypted in `secrets/secrets.yaml` with [sops](https://github.com/getsops/sops):
+`sops secrets/secrets.yaml` edits them. sops-nix decrypts them at activation into `/run/secrets`, and
+each feature declares the ones it reads (`features/secrets.nix`). One age key per machine does
+both (Usage, step 4). SSH keys stay in 1Password, whose agent serves them and signs commits; sign-ins
+that refresh themselves (OAuth: Claude Code, `gh`) stay with their app. Public data (host keys, the
+owner's public key) is declared in Nix.
 
 ## Tooling
 
@@ -163,7 +166,9 @@ checkout, `omp` moves itself into a worktree of its own (`.omp/config.yml`; `~/.
    Homebrew is installed by the configuration (nix-homebrew, pinned by `flake.lock`).
 2. Put the repo in `~/dev/fleet` (`NH_FLAKE`, used by the shortcuts below, points there).
 3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`, its uid of `id -u`).
-4. Lock, format, commit and activate (the first run uses nix-darwin from the registry, not the locked input):
+4. Restore the age key, backed up in 1Password (web or phone: the app comes with the activation), into
+   `~/Library/Application Support/sops/age/keys.txt`: sops-nix decrypts the secrets with it.
+5. Lock, format, commit and activate (the first run uses nix-darwin from the registry, not the locked input):
 
 ```sh
 nix flake lock && nix fmt
@@ -216,9 +221,9 @@ After the first activation:
   (window, scrolling, recording…), ⌘⇧2 OCR, ⌘⇧1 area to clipboard, ⌘⇧6 history.
 - CodexBar (Claude and OpenCode Go limits in the menu bar) starts at login (a launchd agent);
   leave its own **Launch at login** off. Claude uses Claude Code's sign-in; `codexbar usage
-  --provider claude` prints the same. OpenCode Go needs a credential: sign in to opencode.ai in
-  the browser, or store an API key (`codexbar config set-api-key --provider opencodego --stdin`);
-  `codexbar usage --provider opencodego` shows the 5-hour, weekly and monthly limits.
+  --provider claude` prints the same. OpenCode Go uses the API key from the secrets
+  (`opencode-api-key`); `codexbar usage --provider opencodego` shows the 5-hour, weekly and
+  monthly limits.
 - Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
   layout puts behind Option, such as `~` (Option+N).
 

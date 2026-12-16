@@ -3,6 +3,7 @@
   imports = [ inputs.treefmt-nix.flakeModule ];
 
   # Run by `nix fmt`, the pre-commit hook and `nix flake check` (offline, in the sandbox).
+  # The hook keeps the devShell's copy: after a change, `nix develop -c true` before committing.
   perSystem.treefmt.programs = {
     nixfmt.enable = true;
     deadnix.enable = true;
@@ -15,4 +16,9 @@
     actionlint.enable = true;
     typos.enable = true;
   };
+  # Ciphertext and age keys: typos "fixes" them into files sops can no longer read.
+  perSystem.treefmt.settings.excludes = [
+    ".sops.yaml"
+    "secrets/*"
+  ];
 }

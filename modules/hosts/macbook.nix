@@ -27,6 +27,7 @@ let
     "stremio"
     "obsidian"
     "one-password"
+    "secrets"
     "coding-agents"
     "claude-code"
     "omp"
