@@ -59,6 +59,7 @@ in
         "claude"
         "codexbar"
         "firefox"
+        "obsidian"
         "stremio"
       ];
     };
@@ -67,6 +68,7 @@ in
       expected = [
         "/Users/${owner.username}/Applications/Home Manager Apps/Ghostty.app"
         "/Users/${owner.username}/Applications/Home Manager Apps/Zed.app"
+        "/Applications/Obsidian.app"
         "/Applications/Firefox.app"
         "/Applications/Claude.app"
         "/Applications/1Password.app"

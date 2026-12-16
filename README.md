@@ -203,6 +203,9 @@ After the first activation:
     running `op`): **Data shared by 1Password**, or `op` finds no account
     (`op account list --debug`: `settings.json: operation not permitted`).
 - Firefox: check `about:policies` lists the extensions.
+- Obsidian: sign in, then Settings → Sync: pick the remote vault and its local folder. Under
+  **Vault configuration sync**, turn on the active and installed community plugin lists: the
+  vault, its settings and plugins come from Sync, not from Nix.
 - Claude Code: run `claude` once to sign in.
 - Oh My Pi: run `omp`, then `/login` to sign in to OpenCode Go. In the OpenCode Console, set the
   workspace's privacy so DeepSeek models are allowed (region Global, or training allowed).

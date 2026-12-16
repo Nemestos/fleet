@@ -25,6 +25,7 @@ let
     "firefox"
     "capso"
     "stremio"
+    "obsidian"
     "one-password"
     "coding-agents"
     "claude-code"
