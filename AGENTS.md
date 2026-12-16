@@ -8,7 +8,7 @@ the same commit.
 
 ## Commands
 
-- `nix fmt`: format and lint (nixfmt, deadnix, statix, nixf-diagnose, actionlint, typos); fixes what it can.
+- `nix fmt`: format and lint (`modules/flake/formatting.nix`); fixes what it can.
 - `nix flake check`: host build, tests, formatting; run before every commit.
 - Tests alone, one line each: `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin`
   (`.#tests` runs them twice: as written, and as the check copies them). One check:
@@ -31,7 +31,6 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 - The nix-unit check evaluates the flake offline in the sandbox: a new input must be added to
   `nix-unit.inputs` (`modules/flake/tests.nix`), nested ones included (`"nix-homebrew/brew-src"`).
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
-- Homebrew `cleanup = "uninstall"`: a cask removed from the config is uninstalled at activation.
 - Never change `system.stateVersion` or `home.stateVersion`.
 - `builtins.fromJSON` refuses text that names a store path: in a test,
   `builtins.unsafeDiscardStringContext` first.
@@ -48,11 +47,12 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
   trap evaluation hides, never a value one file writes as is; on the machine:
   `fleet.checks.<feature>-<what>`. A test of existing code is still seen failing once.
 - Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
-  only; an app, even a single cask, is a feature, and pins its own Dock tile. A feature that needs
+  only; an app, even a single cask, is a feature; an app in the Dock pins its own tile. A feature that needs
   another one asserts it when nothing else would fail (no option missing), tested with `failingWith`.
   No derivation of ours: the most current cached one (nixpkgs, a flake, a cask).
-- One fact, one place: elsewhere, a pointer. The README says what and in which file, not the
-  values (models, lists); the owner's account is named only in `meta/owner.nix` (tested).
+- One fact, one place: elsewhere, a pointer. The README gives what the user types or sees
+  (shortcuts, schedules), and for the rest what and in which file, not the values (models, lists).
+  The owner's account and repository are named only in `meta/owner.nix` (tested).
 - Comments only where the code cannot say it: a trap, a constraint, a magic value. Never one that
   restates the line or the name. One line; the rest goes in the commit body. English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.

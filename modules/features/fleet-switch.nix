@@ -5,7 +5,6 @@
     let
       inherit (config.programs.nh) flake;
 
-      # Main checkout only, clean: an activation from a worktree reverts what others activated.
       fleet-switch = pkgs.writeShellApplication {
         name = "fleet-switch";
         runtimeInputs = [
@@ -35,9 +34,10 @@
           fi
           /usr/bin/lockf -k "$lock" nh darwin switch "$flake" "$@"
 
-          verify=/etc/profiles/per-user/$USER/bin/fleet-verify
-          if [ -x "$verify" ]; then
-            "$verify"
+          if command -v fleet-verify >/dev/null; then
+            fleet-verify
+          else
+            echo "fleet-switch: no fleet-verify (the verify feature): the machine is not checked." >&2
           fi
         '';
       };

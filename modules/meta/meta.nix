@@ -24,6 +24,10 @@ in
           type = types.str;
           description = "Email, for git.";
         };
+        repo = mkOption {
+          type = types.str;
+          description = "The fleet's repository, as worktrunk names it (`github.com/<account>/fleet`).";
+        };
         sshPublicKey = mkOption {
           type = types.nullOr types.str;
           default = null;

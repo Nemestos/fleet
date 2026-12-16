@@ -18,8 +18,8 @@ it changed. Verify each finding in the code (`path:line`): no assumed finding.
    subject, or checks a name nothing defines any more, goes.
 4. **Responsibilities**: a file with several concerns splits; a feature too thin to stand alone
    joins its natural home.
-5. **Docs**: the README says what and in which file, no copied values; AGENTS.md fits its budget
-   (`modules/flake/agents.nix`) without repeats.
+5. **Docs**: the README follows AGENTS.md ("One fact, one place"); CLAUDE.md and AGENTS.md fit
+   their shared budget (`modules/flake/agents.nix`) without repeats.
 6. **Abstractions**: each one pays for itself now; over-engineering is a finding too.
 7. **CI and hooks**: a check only a local hook runs is skipped by outside changes (Dependabot).
 

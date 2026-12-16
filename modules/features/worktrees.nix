@@ -1,4 +1,8 @@
 # One worktree per task (worktrunk), each with its coding agent in its own Ghostty tab.
+{ config, ... }:
+let
+  inherit (config.flake.meta) owner;
+in
 {
   flake.modules.homeManager.worktrees =
     { config, pkgs, ... }:
@@ -49,7 +53,7 @@
         settings = {
           skip-shell-integration-prompt = true;
           # User hooks need no approval, which an agent's worktree hook cannot prompt for.
-          projects."github.com/Nemestos/fleet" = {
+          projects.${owner.repo} = {
             # Without the devShell's generated .pre-commit-config.yaml, `git commit` fails.
             pre-start.devshell = "direnv allow && direnv exec . true";
             pre-merge.check = "nix flake check";

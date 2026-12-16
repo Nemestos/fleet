@@ -29,7 +29,7 @@ jobs:
           use-flakehub: false
       - run: nix flake check -L
       # The pre-commit hook's, for changes that skip it: Dependabot's action bumps.
-      - run: nix run --inputs-from . nixpkgs#zizmor -- --offline .github/workflows
+      - run: nix develop -c pre-commit run zizmor --all-files
 
   # The weekly lock update dispatches CI manually; routine changes already build Darwin locally.
   build:

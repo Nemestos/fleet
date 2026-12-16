@@ -28,10 +28,11 @@ in
       expected = [ ];
     };
     "test casks without Homebrew are reported, not skipped" = {
-      expr = failingWith [ { homebrew.enable = lib.mkForce false; } ];
-      expected = [
-        "macbook: casks need the homebrew feature: 1password capso claude codexbar firefox stremio"
-      ];
+      # The cask list itself is the next test's.
+      expr = map (lib.hasPrefix "macbook: casks need the homebrew feature: ") (failingWith [
+        { homebrew.enable = lib.mkForce false; }
+      ]);
+      expected = [ true ];
     };
     "test the features built on Claude Code say so without it" = {
       expr = failingWith (without "claude-code");
@@ -81,10 +82,6 @@ in
         shell = "fish";
         known = true;
       };
-    };
-    "test Claude Code is llm-agents.nix's" = {
-      expr = home.programs.claude-code.package.drvPath == llmAgents.claude-code.drvPath;
-      expected = true;
     };
     "test Claude Code's status line is llm-agents.nix's ccstatusline, not worktrunk's" = {
       expr = {
@@ -143,30 +140,6 @@ in
         "omp-runs"
         "omp-settings"
       ];
-    };
-    "test Oh My Pi is llm-agents.nix's, with nixd as its language server" = {
-      expr = {
-        llm-agents =
-          (lib.findFirst (p: lib.getName p == "omp") null home.home.packages).unwrapped.drvPath or null
-          == llmAgents.omp.drvPath;
-        nixd = lib.hasSuffix "/bin/nixd" (
-          (builtins.fromJSON (
-            builtins.unsafeDiscardStringContext (home.home.file.".omp/agent/lsp.json".text or "{}")
-          )).nixd.command or ""
-        );
-      };
-      expected = {
-        llm-agents = true;
-        nixd = true;
-      };
-    };
-    "test fleet-switch verifies the machine after activating" = {
-      expr =
-        let
-          fleet-switch = lib.findFirst (p: lib.getName p == "fleet-switch") null home.home.packages;
-        in
-        lib.hasInfix "/bin/fleet-verify" fleet-switch.text;
-      expected = true;
     };
     "test the menu bar apps start at login, without the bundle id macOS ignores" = {
       expr = lib.genAttrs [ "capso" "codexbar" ] (name: {

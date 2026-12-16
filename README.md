@@ -31,8 +31,9 @@ A **feature** publishes a module for each class it touches, with flake-parts' `f
 
 A **host** lists the features it wants by name; each one brings its `darwin` module and its
 `homeManager` module (wired into home-manager), whichever it has. An unknown name fails the build.
-A host holds nothing else but its identity (hostname, platform, state versions) and, with two
-coding agents, the one it prefers: even a single cask is a feature.
+A host holds nothing else but its identity (hostname, platform, state versions), with two coding
+agents the one it prefers, and the assertions only the whole set can make (unknown features, casks
+without Homebrew): even a single cask is a feature.
 
 ```nix
 # modules/hosts/macbook.nix
@@ -95,8 +96,8 @@ unlock 1Password (a NixOS server).
 | Command | What it does |
 |---|---|
 | `nix develop` / direnv | installs the pre-commit hook, provides `treefmt` |
-| `nix fmt` | treefmt: **nixfmt**, **deadnix**, **statix**, **nixf-diagnose**, **actionlint**, **typos** |
-| `git commit` | the hook runs the same treefmt, plus **zizmor** (workflow security) and **flake-checker** |
+| `nix fmt` | treefmt: the formatters and linters of `flake/formatting.nix` |
+| `git commit` | the hooks of `flake/git-hooks.nix`: the same treefmt, plus workflow and lock checks |
 | `nix flake check` | builds the host, runs the tests, checks formatting and lints |
 
 CI runs `nix flake check` on Linux on every change (lints and tests only evaluate). Manual runs and
@@ -141,7 +142,7 @@ place of `claude-code` or beside it:
 Claude Code, the agent in use: [CLAUDE.md](CLAUDE.md) adds its specifics to AGENTS.md; `.claude/`
 links the skills and turns `nix-check` and `nix-lookup` into
 subagents that keep long output out of the session. User-wide (`features/claude-code.nix`):
-`Explore` on Haiku, nixd as a plugin, Anthropic's plugins pinned by `flake.lock` (their commands,
+`Explore` on a cheaper model, nixd as a plugin, Anthropic's plugins pinned by `flake.lock` (their commands,
 such as `/hookify`, are listed there), and none of the claude.ai account's connectors, skills or
 plugins, which every session would otherwise load. The two files
 Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).
@@ -158,7 +159,7 @@ checkout, `omp` moves itself into a worktree of its own (`.omp/config.yml`; `~/.
 
 ## Usage
 
-1. Install Nix with the Determinate installer (it manages Nix: `nix.enable = false` in `features/nix.nix`).
+1. Install Nix with the Determinate installer (it manages Nix: its module, imported by `features/nix.nix`, sets `nix.enable = false`).
    Homebrew is installed by the configuration (nix-homebrew, pinned by `flake.lock`).
 2. Put the repo in `~/dev/fleet` (`NH_FLAKE`, used by the shortcuts below, points there).
 3. Fill in `modules/meta/owner.nix` (your macOS account is the output of `whoami`, its uid of `id -u`).
