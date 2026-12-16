@@ -187,6 +187,7 @@ Updates arrive through the weekly pull request, which CI checks and builds befor
 now, `gh workflow run update-flake-lock.yml`, merge its pull request, then `rebuild-pull`.
 
 The Dock auto-hides (`features/macos-defaults.nix`); each app's feature pins its own tile.
+Touch ID authorizes `sudo` once per terminal session, until `sudo -k` or a reboot (`features/security.nix`).
 
 After the first activation:
 

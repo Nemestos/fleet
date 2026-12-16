@@ -141,6 +141,7 @@ in
         "nix-numtide-cache"
         "omp-runs"
         "omp-settings"
+        "security-sudo-cache"
       ];
     };
     "test the menu bar apps start at login, without the bundle id macOS ignores" = {
