@@ -80,6 +80,7 @@ in
       # Declared, unlike the app's own "Launch at login" toggle: its shortcuts work only while it runs.
       launchd.agents.capso = {
         enable = true;
+        # Listed as "sh" (wait4path wrapper): macOS ignores AssociatedBundleIdentifiers on Apple's /bin/sh.
         config = {
           ProgramArguments = [
             "/usr/bin/open"
@@ -88,7 +89,6 @@ in
             app
           ];
           RunAtLoad = true;
-          AssociatedBundleIdentifiers = [ "com.awesomemacapps.capso" ];
         };
       };
 

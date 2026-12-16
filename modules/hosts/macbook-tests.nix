@@ -176,26 +176,28 @@ in
         lib.hasInfix "/bin/fleet-verify" fleet-switch.text;
       expected = true;
     };
-    "test Capso starts at login, under its own name" = {
+    "test Capso starts at login, without the bundle id macOS ignores" = {
       expr = {
         inherit (home.launchd.agents.capso) enable;
-        inherit (home.launchd.agents.capso.config) RunAtLoad AssociatedBundleIdentifiers;
+        inherit (home.launchd.agents.capso.config) RunAtLoad;
+        bundle = home.launchd.agents.capso.config.AssociatedBundleIdentifiers or null;
       };
       expected = {
         enable = true;
         RunAtLoad = true;
-        AssociatedBundleIdentifiers = [ "com.awesomemacapps.capso" ];
+        bundle = null;
       };
     };
-    "test CodexBar starts at login, under its own name" = {
+    "test CodexBar starts at login, without the bundle id macOS ignores" = {
       expr = {
         inherit (home.launchd.agents.codexbar) enable;
-        inherit (home.launchd.agents.codexbar.config) RunAtLoad AssociatedBundleIdentifiers;
+        inherit (home.launchd.agents.codexbar.config) RunAtLoad;
+        bundle = home.launchd.agents.codexbar.config.AssociatedBundleIdentifiers or null;
       };
       expected = {
         enable = true;
         RunAtLoad = true;
-        AssociatedBundleIdentifiers = [ "com.steipete.codexbar" ];
+        bundle = null;
       };
     };
     "test Claude Code's plugins are exactly the declared ones" = {

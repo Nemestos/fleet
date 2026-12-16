@@ -12,6 +12,7 @@ in
       # Declared, unlike the app's own "Launch at login" toggle.
       launchd.agents.codexbar = {
         enable = true;
+        # Listed as "sh" (wait4path wrapper): macOS ignores AssociatedBundleIdentifiers on Apple's /bin/sh.
         config = {
           ProgramArguments = [
             "/usr/bin/open"
@@ -20,8 +21,6 @@ in
             app
           ];
           RunAtLoad = true;
-          # Shown as CodexBar in Login Items, not as "sh" (the wait4path wrapper).
-          AssociatedBundleIdentifiers = [ "com.steipete.codexbar" ];
         };
       };
 
