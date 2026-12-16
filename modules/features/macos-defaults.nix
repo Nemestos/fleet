@@ -73,9 +73,10 @@
         ${lib.concatImapStringsSep "\n" (index: app: ''
           actual=$(/usr/libexec/PlistBuddy -c ${lib.escapeShellArg "Print :persistent-apps:${toString (index - 1)}:tile-data:file-data:_CFURLString"} "$plist" 2>/dev/null || true)
           expected=${lib.escapeShellArg app}
-          expected_url=${lib.escapeShellArg "file://${builtins.replaceStrings [ " " ] [ "%20" ] app}/"}
-          if [ "$actual" != "$expected" ] && [ "$actual" != "$expected_url" ]; then
-            printf '%s\n' "Dock app ${toString index}: expected $expected or $expected_url, got $actual"
+          # No trailing slash when the tile is written before the app exists: its first activation.
+          expected_url=${lib.escapeShellArg "file://${builtins.replaceStrings [ " " ] [ "%20" ] app}"}
+          if [ "$actual" != "$expected" ] && [ "''${actual%/}" != "$expected_url" ]; then
+            printf '%s\n' "Dock app ${toString index}: expected $expected or $expected_url with or without a trailing slash, got $actual"
             exit 1
           fi
         '') dockApps}
