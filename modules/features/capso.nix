@@ -125,10 +125,21 @@ in
       expr = hotkeyParams 51 20 nsEventCmdShift;
       expected = "<integer>51</integer><integer>20</integer><integer>1179648</integer>";
     };
-    "test nsEventCtrlCmdShift: NSEvent's control, command and shift flags" = {
-      expr = nsEventCtrlCmdShift;
-      expected = 1441792;
-    };
+    "test nsEvent masks: the NSEventModifierFlag bits (1 << n) of AppKit's NSEvent.h" =
+      let
+        flag = lib.mapAttrs (_: bit: lib.foldl' (n: _: n * 2) 1 (lib.range 1 bit)) {
+          Shift = 17;
+          Control = 18;
+          Command = 20;
+        };
+      in
+      {
+        expr = { inherit nsEventCmdShift nsEventCtrlCmdShift; };
+        expected = {
+          nsEventCmdShift = flag.Command + flag.Shift;
+          nsEventCtrlCmdShift = flag.Control + flag.Command + flag.Shift;
+        };
+      };
     "test disable writes a boolean false, not the string 0" = {
       expr = lib.hasInfix "<key>enabled</key><false/>" (disable "28" "");
       expected = true;
