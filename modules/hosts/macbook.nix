@@ -26,6 +26,7 @@ let
     "capso"
     "stremio"
     "obsidian"
+    "claude-desktop"
     "one-password"
     "secrets"
     "coding-agents"
