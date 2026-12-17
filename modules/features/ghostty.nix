@@ -11,13 +11,14 @@
     };
 
   flake.modules.homeManager.ghostty =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.ghostty = {
         enable = true;
         package = pkgs.ghostty-bin;
         settings = {
-          theme = "light:Gruvbox Light,dark:Gruvbox Dark";
+          theme = { gruvbox = "light:Gruvbox Light,dark:Gruvbox Dark"; }.${config.fleet.style.theme};
+          font-family = config.fleet.style.font;
           font-size = 14;
           # The right one keeps typing ~ (Option+N) and accents.
           macos-option-as-alt = "left";

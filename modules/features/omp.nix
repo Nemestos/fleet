@@ -24,7 +24,11 @@ let
   strong = "opencode-go/kimi-k3.1-pro";
   cheap = "opencode-go/deepseek-v4.1-flash";
 
-  settings = {
+  themes.gruvbox = {
+    dark = "dark-gruvbox";
+    light = "light-gruvbox";
+  };
+  settingsFor = style: {
     modelRoles = {
       # Without a level, omp 19.7 starts it at `max` (as `slow`, the same model), not at defaultThinkingLevel.
       default = "${strong}:high";
@@ -48,10 +52,7 @@ let
     compaction.thresholdTokens = 200000;
     # For an outage or a rate limit: the Go allowance is shared, so no fallback outlasts it.
     retry.fallbackChains.${strong} = [ "opencode-go/deepseek-v4-pro" ];
-    theme = {
-      dark = "dark-gruvbox";
-      light = "light-gruvbox";
-    };
+    theme = themes.${style.theme};
     symbolPreset = "nerd";
     # Nix provides omp (llm-agents.nix): updates come through flake.lock, not omp.
     startup.checkUpdate = false;
@@ -75,6 +76,7 @@ in
     }:
     let
       package = llmAgents.omp;
+      settings = settingsFor config.fleet.style;
       # Read at each start, not stored: a rotated secret needs no rebuild.
       key = osConfig.sops.secrets.opencode-api-key.path;
       # An overlay above ~/.omp/agent/config.yml, which omp keeps for /settings and sign-ins:
@@ -152,7 +154,11 @@ in
 
   flake.tests.omp = {
     "test each key of the settings is one omp config get accepts" = {
-      expr = map (leaf: leaf.key) (leaves settings);
+      expr = map (leaf: leaf.key) (
+        leaves (settingsFor {
+          theme = "gruvbox";
+        })
+      );
       expected = [
         "compaction.thresholdTokens"
         "composer.predictions"

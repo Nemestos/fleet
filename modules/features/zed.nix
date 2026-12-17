@@ -11,7 +11,14 @@
     };
 
   flake.modules.homeManager.zed =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      inherit (config.fleet) style;
+      themes.gruvbox = {
+        light = "Gruvbox Light";
+        dark = "Gruvbox Dark";
+      };
+    in
     {
       # Not `extraPackages`: Zed.app is not wrapped, it reads the login shell's PATH.
       home.packages = with pkgs; [
@@ -28,11 +35,11 @@
             diagnostics = false;
             metrics = false;
           };
-          theme = {
+          theme = themes.${style.theme} // {
             mode = "system";
-            light = "Gruvbox Light";
-            dark = "Gruvbox Dark";
           };
+          buffer_font_family = style.font;
+          terminal.font_family = style.font;
           base_keymap = "VSCode";
           ui_font_size = 15;
           buffer_font_size = 14;

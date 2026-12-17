@@ -16,7 +16,7 @@ let
     "homebrew"
     "macos-defaults"
     "login-apps"
-    "fonts"
+    "style"
     "fish"
     "ghostty"
     "zed"

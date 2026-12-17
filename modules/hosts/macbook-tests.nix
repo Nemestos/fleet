@@ -179,7 +179,6 @@ in
         "codexbar-opencodego-enabled"
         "codexbar-opencodego-key"
         "fish-login-shell"
-        "fonts-hack-installed"
         "homebrew-casks-installed"
         "macos-dock-apps"
         "nix-clean-daemon-loaded"
@@ -194,6 +193,7 @@ in
         "security-sudo-cache"
         "security-sudo-touch-id"
         "ssh-github-strict-host-key"
+        "style-font-installed"
       ];
     };
     # Home-manager activates before sops-nix writes /run/secrets: a step there reads the previous value.
@@ -249,5 +249,24 @@ in
         true
       ];
     };
+    "test the style's font reaches the terminal and the editor" =
+      let
+        styled =
+          (config.flake.darwinConfigurations.macbook.extendModules {
+            modules = [ { home-manager.users.${owner.username}.fleet.style.font = "Fake Mono"; } ];
+          }).config.home-manager.users.${owner.username};
+      in
+      {
+        expr = {
+          ghostty = styled.programs.ghostty.settings.font-family;
+          zed = styled.programs.zed-editor.userSettings.buffer_font_family;
+          zedTerminal = styled.programs.zed-editor.userSettings.terminal.font_family;
+        };
+        expected = {
+          ghostty = [ "Fake Mono" ];
+          zed = "Fake Mono";
+          zedTerminal = "Fake Mono";
+        };
+      };
   };
 }

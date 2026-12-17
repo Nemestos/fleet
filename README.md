@@ -192,6 +192,7 @@ Updates arrive through the weekly pull request, which CI checks and builds befor
 now, `gh workflow run update-flake-lock.yml`, merge its pull request, then `rebuild-pull`.
 
 The Dock auto-hides (`features/macos-defaults.nix`); each app's feature pins its own tile.
+The theme and the font are chosen once, `fleet.style` (`features/style.nix`); each app spells them its own way.
 Touch ID authorizes `sudo` once per terminal session, until `sudo -k` or a reboot (`features/security.nix`).
 
 After the first activation:
@@ -243,7 +244,7 @@ One task per git worktree, each with its own coding agent, Claude Code for now (
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`).
 Ghostty asks once to allow automation. Claude Code's status line is
 [ccstatusline](https://github.com/sirmalloc/ccstatusline) (`features/claude-statusline.nix`, which
-lists its segments), with Nerd Font icons (`features/fonts.nix`), the limits with their reset.
+lists its segments), with Nerd Font icons (`features/style.nix`), the limits with their reset.
 
 Changes are made in worktrees, and the machine is applied from main only. An activation replaces
 the whole configuration: one made from a branch would revert what the others applied (and uninstall
