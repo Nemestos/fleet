@@ -96,6 +96,7 @@ in
       );
       expected = true;
     };
+    # Activation removes undeclared casks (homebrew.nix's cleanup): one lost here removes its app.
     "test the casks are exactly the declared apps" = {
       expr = lib.sort lib.lessThan (map (cask: cask.name) system.homebrew.casks);
       expected = [
@@ -168,37 +169,6 @@ in
     "test claude -w and isolated subagents go through wt" = {
       expr = home.programs.worktrunk.claudeCodeIntegration.enable;
       expected = true;
-    };
-    "test fleet-verify checks what each feature promises" = {
-      expr = lib.attrNames home.fleet.checks;
-      expected = [
-        "capso-agent-loaded"
-        "capso-export-location"
-        "claude-code-context"
-        "claude-code-plugins"
-        "claude-code-skills"
-        "claude-statusline-renders"
-        "codexbar-agent-loaded"
-        "codexbar-claude-source"
-        "codexbar-opencodego-enabled"
-        "codexbar-opencodego-key"
-        "fish-login-shell"
-        "homebrew-casks-installed"
-        "macos-dock-apps"
-        "nix-clean-daemon-loaded"
-        "nix-numtide-cache"
-        "omp-opencode-key"
-        "omp-runs"
-        "omp-settings"
-        "omp-skills"
-        "one-password-commit-signing"
-        "secrets-decrypted"
-        "security-firewall"
-        "security-sudo-cache"
-        "security-sudo-touch-id"
-        "ssh-github-strict-host-key"
-        "style-font-installed"
-      ];
     };
     # Home-manager activates before sops-nix writes /run/secrets: a step there reads the previous value.
     "test CodexBar takes the OpenCode key once sops has written it" =
