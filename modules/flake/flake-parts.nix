@@ -15,6 +15,7 @@
         "fleet-switch-selftest"
         "fleet-verify-selftest"
         "homebrew-casks-installed-selftest"
+        "macos-dock-apps-selftest"
         "nix-unit"
         "treefmt"
       ];

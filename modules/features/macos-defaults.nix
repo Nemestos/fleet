@@ -1,4 +1,10 @@
 { lib, ... }:
+let
+  # `urls` prints each tile's _CFURLString: a path, or macOS's file:// URL (ending in / once the app exists).
+  dockShows = urls: apps: ''
+    diff <(printf '%s\n' ${lib.escapeShellArgs apps}) <(${urls} | sed -e 's|^file://||' -e 's|/$||' -e 's|%20| |g')
+  '';
+in
 {
   flake.modules.darwin.macos-defaults.time.timeZone = "Europe/Paris";
 
@@ -70,22 +76,49 @@
     in
     {
       # Null: no feature pins an app, and nix-darwin leaves the Dock alone.
-      fleet.checks.macos-dock-apps = lib.mkIf (tiles != null) ''
-        plist=${lib.escapeShellArg "${config.home.homeDirectory}/Library/Preferences/com.apple.dock.plist"}
-        ${lib.concatImapStringsSep "\n" (index: app: ''
-          actual=$(/usr/libexec/PlistBuddy -c ${lib.escapeShellArg "Print :persistent-apps:${toString (index - 1)}:tile-data:file-data:_CFURLString"} "$plist" 2>/dev/null || true)
-          expected=${lib.escapeShellArg app}
-          # No trailing slash when the tile is written before the app exists: its first activation.
-          expected_url=${lib.escapeShellArg "file://${builtins.replaceStrings [ " " ] [ "%20" ] app}"}
-          if [ "$actual" != "$expected" ] && [ "''${actual%/}" != "$expected_url" ]; then
-            printf '%s\n' "Dock app ${toString index}: expected $expected or $expected_url with or without a trailing slash, got $actual"
+      fleet.checks.macos-dock-apps = lib.mkIf (tiles != null) (
+        ''
+          plist=${lib.escapeShellArg "${config.home.homeDirectory}/Library/Preferences/com.apple.dock.plist"}
+          urls() {
+            count=$(/usr/bin/plutil -extract persistent-apps raw "$plist")
+            for ((i = 0; i < count; i++)); do
+              /usr/bin/plutil -extract "persistent-apps.$i.tile-data.file-data._CFURLString" raw "$plist"
+            done
+          }
+        ''
+        + dockShows "urls" dockApps
+      );
+    };
+
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.macos-dock-apps-selftest =
+        let
+          check =
+            apps:
+            lib.getExe (
+              pkgs.writeShellApplication {
+                name = "check";
+                text = ''
+                  urls() { printf '%s\n' file:///Applications/Home%20Manager%20Apps/Ghostty.app/ /Applications/Zed.app; }
+                ''
+                + dockShows "urls" apps;
+              }
+            );
+          apps = [
+            "/Applications/Home Manager Apps/Ghostty.app"
+            "/Applications/Zed.app"
+          ];
+        in
+        pkgs.runCommand "macos-dock-apps-selftest" { } ''
+          ${check apps}
+          if ${check (lib.tail apps)} > report; then
+            echo "passed although the Dock has an app too many"
             exit 1
           fi
-        '') dockApps}
-        if /usr/libexec/PlistBuddy -c ${lib.escapeShellArg "Print :persistent-apps:${toString (lib.length dockApps)}:tile-data:file-data:_CFURLString"} "$plist" >/dev/null 2>&1; then
-          echo "Dock has unexpected extra apps"
-          exit 1
-        fi
-      '';
+          grep -qx '> /Applications/Home Manager Apps/Ghostty.app' report
+          touch $out
+        '';
     };
 }
