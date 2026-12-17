@@ -46,8 +46,12 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 ### SOLID, the Nix way
 
 - **S**: one feature per file; a feature holds everything about its concern, across classes.
-- **O**: adding a feature never modifies another one; a host opts in with one name.
-- **L**: a feature works on any host of its class.
+- **O**: adding a feature never modifies another one; a host opts in with one name. What several
+  features share is an option they read or fill: the look (`fleet.style`, `features/style.nix`), the
+  apps opened at login (`fleet.loginApps`, `features/login-apps.nix`).
+- **L**: a feature works on any host of its class. Today `homeManager` means home-manager on macOS:
+  features call `dscl`, `osascript`, launchd, `/usr/bin/lockf`, `nh darwin`. The class splits when
+  a Linux host arrives, not before.
 - **I**: modules are published per class (`darwin`, `homeManager`), so each evaluation only gets what it uses.
 - **D**: features depend on upstream options (nix-darwin, home-manager): stable interfaces, never another feature's code.
   Custom options are only added for real shared abstractions. A dependency between features is
@@ -255,4 +259,5 @@ flake and merges into main; `rebuild` then applies main.
 - **A feature**: a file in `modules/features/` publishing `flake.modules.<class>.<name>`, then its name in the host
   (Claude Code: the `new-feature` skill).
 - **A host**: a file in `modules/hosts/` with its feature list, its own module and its `darwinConfigurations` entry.
-- **Linux (NixOS)**: add `x86_64-linux` to `systems`, publish `flake.modules.nixos.*`, build with `nixpkgs.lib.nixosSystem`.
+- **Linux (NixOS)**: `x86_64-linux` is already in `systems` (CI's checks); publish `flake.modules.nixos.*`,
+  split the macOS-only part out of `homeManager` (SOLID, L), build with `nixpkgs.lib.nixosSystem`.
