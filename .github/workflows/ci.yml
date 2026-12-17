@@ -24,10 +24,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-        with:
-          # As on the Mac: the nix-unit check evaluates llm-agents.nix, which downloads at evaluation (numtide/llm-agents.nix#13800).
-          extra_nix_config: |
-            sandbox = false
       - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
         with:
           use-flakehub: false

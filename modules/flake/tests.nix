@@ -7,7 +7,9 @@
     {
       nix-unit = {
         package = pkgs.nix-unit; # from the binary cache
-        # Every input the check reads, passed from the store: a sandboxed builder cannot fetch them.
+        # llm-agents' `packages` evaluates every package's meta, and autolith's fetches at evaluation (numtide/llm-agents.nix#13800).
+        allowNetwork = true;
+        # Every input the check reads, passed from the store instead of fetched again.
         inputs = {
           inherit (inputs)
             nixpkgs

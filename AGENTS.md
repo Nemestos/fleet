@@ -29,8 +29,8 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
 - The nix-unit check evaluates the flake in a build, from `nix-unit.inputs` (`modules/flake/tests.nix`):
-  add a new input there, nested ones included (`"nix-homebrew/brew-src"`). The Mac and CI run it
-  unsandboxed (`sandbox = false`), so it is not offline: a fetch at evaluation passes there.
+  add a new input there, nested ones included (`"nix-homebrew/brew-src"`). It has the network
+  (`allowNetwork`), but the Mac's store may already hold a fetch that CI must download.
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
 - Never change `system.stateVersion` or `home.stateVersion`.
 - `builtins.fromJSON` refuses text that names a store path: in a test,
