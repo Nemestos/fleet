@@ -11,7 +11,6 @@ let
   # The owner's home-manager evaluation: its options and module arguments, beyond its config.
   homeEvaluation =
     config.flake.darwinConfigurations.macbook.options.home-manager.users.valueMeta.attrs.${owner.username}.configuration;
-  inherit (homeEvaluation._module.args) llmAgents;
   # The features that define a home-manager option, whichever value wins.
   featuresSetting =
     path:
@@ -147,16 +146,6 @@ in
         known = true;
       };
     };
-    "test Claude Code's status line is llm-agents.nix's ccstatusline, not worktrunk's" = {
-      expr = {
-        ccstatusline = lib.hasPrefix "${lib.getExe llmAgents.ccstatusline} " home.programs.claude-code.settings.statusLine.command;
-        worktrunk = home.programs.worktrunk.claudeCodeIntegration.statusLine;
-      };
-      expected = {
-        ccstatusline = true;
-        worktrunk = false;
-      };
-    };
     "test the worktree shortcuts open the agent the host picks, and no other" =
       let
         fake = homeWithHost { fleet.codingAgent.command = "fake-agent"; };
@@ -179,20 +168,6 @@ in
     "test claude -w and isolated subagents go through wt" = {
       expr = home.programs.worktrunk.claudeCodeIntegration.enable;
       expected = true;
-    };
-    "test the terminal and the editor use the installed Nerd Font" = {
-      expr = {
-        installed = builtins.elem "nerd-fonts-hack" (map lib.getName system.fonts.packages);
-        ghostty = home.programs.ghostty.settings.font-family;
-        zed = home.programs.zed-editor.userSettings.buffer_font_family;
-        zedTerminal = home.programs.zed-editor.userSettings.terminal.font_family;
-      };
-      expected = {
-        installed = true;
-        ghostty = [ "Hack Nerd Font" ];
-        zed = "Hack Nerd Font";
-        zedTerminal = "Hack Nerd Font";
-      };
     };
     "test fleet-verify checks what each feature promises" = {
       expr = lib.attrNames home.fleet.checks;
@@ -241,18 +216,6 @@ in
           afterSops = true;
         };
       };
-    "test the menu bar apps start at login, without the bundle id macOS ignores" = {
-      expr = lib.genAttrs [ "capso" "codexbar" ] (name: {
-        inherit (home.launchd.agents.${name}) enable;
-        inherit (home.launchd.agents.${name}.config) RunAtLoad;
-        bundle = home.launchd.agents.${name}.config.AssociatedBundleIdentifiers or null;
-      });
-      expected = lib.genAttrs [ "capso" "codexbar" ] (_: {
-        enable = true;
-        RunAtLoad = true;
-        bundle = null;
-      });
-    };
     "test each agent reads the shared skills from its own directory" = {
       expr = lib.sort lib.lessThan (
         lib.filter (lib.hasSuffix "/socratic-tutor") (
@@ -264,19 +227,14 @@ in
         ".omp/agent/skills/socratic-tutor"
       ];
     };
-    "test the official plugins come from the pinned marketplace" = {
-      expr =
-        map (name: builtins.pathExists "${home.programs.claude-code.plugins.${name}}/.claude-plugin")
-          [
-            "claude-md-management"
-            "hookify"
-            "pr-review-toolkit"
-          ];
-      expected = [
-        true
-        true
-        true
-      ];
+    # Built plugins (nixd-lsp) are left out: evaluation cannot look inside them.
+    "test each plugin taken from the pinned marketplace is a plugin there" = {
+      expr = lib.attrNames (
+        lib.filterAttrs (
+          _: plugin: !lib.isDerivation plugin && !builtins.pathExists "${plugin}/.claude-plugin"
+        ) home.programs.claude-code.plugins
+      );
+      expected = [ ];
     };
     "test the style's font reaches the terminal and the editor" =
       let

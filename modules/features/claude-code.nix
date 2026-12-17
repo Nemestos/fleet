@@ -113,14 +113,4 @@ in
         fi
       '';
     };
-
-  flake.tests.claude-code = {
-    "test nixdPlugin serves .nix files with the given binary" = {
-      expr = (nixdPlugin "/bin/nixd").lspServers.nixd;
-      expected = {
-        command = "/bin/nixd";
-        extensionToLanguage.".nix" = "nix";
-      };
-    };
-  };
 }

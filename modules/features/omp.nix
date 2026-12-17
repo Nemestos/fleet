@@ -153,7 +153,7 @@ in
     };
 
   flake.tests.omp = {
-    "test each key of the settings is one omp config get accepts" = {
+    "test the settings split into these omp config get keys" = {
       expr = map (leaf: leaf.key) (
         leaves (settingsFor {
           theme = "gruvbox";

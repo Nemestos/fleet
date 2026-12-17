@@ -85,7 +85,7 @@ in
   flake.checks.aarch64-darwin.macbook = config.flake.darwinConfigurations.macbook.system;
 
   flake.tests.macbook = {
-    "test a feature that does not exist is reported" = {
+    "test unknownIn keeps the names no feature publishes" = {
       expr = unknownIn [
         "nix"
         "bogus"
