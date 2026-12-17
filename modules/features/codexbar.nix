@@ -37,20 +37,7 @@ in
         }
       ];
 
-      # Declared, unlike the app's own "Launch at login" toggle.
-      launchd.agents.codexbar = {
-        enable = true;
-        # Listed as "sh" (wait4path wrapper): macOS ignores AssociatedBundleIdentifiers on Apple's /bin/sh.
-        config = {
-          ProgramArguments = [
-            "/usr/bin/open"
-            "-g"
-            "-a"
-            app
-          ];
-          RunAtLoad = true;
-        };
-      };
+      fleet.loginApps.codexbar = app;
 
       # The CLI source (`/usage`): OAuth's Keychain access breaks at Claude Code's next token write.
       home.activation.codexbarClaudeSource = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -60,9 +47,6 @@ in
       '';
 
       fleet.checks = {
-        codexbar-agent-loaded = ''
-          /bin/launchctl print "gui/$(id -u)/org.nix-community.home.codexbar" > /dev/null
-        '';
         codexbar-claude-source = ''
           source=$(${cli} config dump --format json \
             | ${lib.getExe pkgs.jq} -r '.providers[] | select(.id == "claude") | .source')

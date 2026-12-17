@@ -77,20 +77,7 @@ in
       };
     in
     {
-      # Declared, unlike the app's own "Launch at login" toggle: its shortcuts work only while it runs.
-      launchd.agents.capso = {
-        enable = true;
-        # Listed as "sh" (wait4path wrapper): macOS ignores AssociatedBundleIdentifiers on Apple's /bin/sh.
-        config = {
-          ProgramArguments = [
-            "/usr/bin/open"
-            "-g"
-            "-a"
-            app
-          ];
-          RunAtLoad = true;
-        };
-      };
+      fleet.loginApps.capso = app; # its shortcuts work only while it runs
 
       targets.darwin.defaults."com.awesomemacapps.capso" =
         lib.mapAttrs' (name: lib.nameValuePair "KeyboardShortcuts_${name}") capsoShortcuts
@@ -99,18 +86,13 @@ in
         };
       home.file."${screenshots}/.keep".text = ""; # Capso does not create the folder
 
-      fleet.checks = {
-        capso-agent-loaded = ''
-          /bin/launchctl print "gui/$(id -u)/org.nix-community.home.capso" > /dev/null
-        '';
-        capso-export-location = ''
-          location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
-          if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
-            echo "exportLocation is $location"
-            exit 1
-          fi
-        '';
-      };
+      fleet.checks.capso-export-location = ''
+        location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
+        if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
+          echo "exportLocation is $location"
+          exit 1
+        fi
+      '';
 
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}

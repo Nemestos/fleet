@@ -15,6 +15,7 @@ let
     "home-manager"
     "homebrew"
     "macos-defaults"
+    "login-apps"
     "fonts"
     "fish"
     "ghostty"
