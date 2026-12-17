@@ -8,6 +8,7 @@ let
     "uBlock0@raymondhill.net" = "ublock-origin";
     "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
   };
+  # A dark theme only: Firefox stays dark whatever macOS's appearance, unlike the other apps.
   themes.gruvbox = {
     id = "{eb8c4a94-e603-49ef-8e81-73d3c4cc04ff}";
     slug = "gruvbox-dark-theme";

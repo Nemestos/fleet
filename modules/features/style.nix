@@ -23,7 +23,7 @@ in
         theme = lib.mkOption {
           type = lib.types.enum [ "gruvbox" ];
           default = "gruvbox";
-          description = "Color theme, light or dark as macOS is; each app maps it to its own theme names.";
+          description = "Color theme; each app maps it to its own theme names, light or dark as macOS is where they have both.";
         };
       };
 
