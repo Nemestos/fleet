@@ -17,6 +17,7 @@
         # Undeclared casks are removed; `zap` would also delete their data.
         onActivation.cleanup = "uninstall";
         enableFishIntegration = true;
+        # Casks' commands on zsh's PATH too: Claude Code's Bash tool runs zsh, not fish.
         enableZshIntegration = true;
       };
     };
