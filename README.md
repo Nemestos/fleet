@@ -31,9 +31,10 @@ A **feature** publishes a module for each class it touches, with flake-parts' `f
 
 A **host** lists the features it wants by name; each one brings its `darwin` module and its
 `homeManager` module (wired into home-manager), whichever it has. An unknown name fails the build.
-A host holds nothing else but its identity (hostname, platform, state versions), with two coding
-agents the one it prefers, and the assertions only the whole set can make (unknown features, casks
-without Homebrew): even a single cask is a feature.
+Since everything else lives in features (the rule: AGENTS.md, Conventions), any app or setting is
+one name to add or remove. The host keeps its identity (hostname, platform, state versions) and
+what only the whole set can decide: with two coding agents, the one it prefers; the assertions
+across features (unknown features, casks without Homebrew).
 
 ```nix
 # modules/hosts/macbook.nix
@@ -62,8 +63,9 @@ which the `nix` feature sets beside their cache.
 
 ## Packages
 
-Never a package of ours: an existing, maintained one, configured through its module when there is
-one. A wrapper or a script (`omp`'s, `fleet-switch`) is not a package: it adds no software. No source is preferred; take the one that keeps the tool current, cached and configurable:
+No package of ours (the rule: AGENTS.md, Conventions): one of ours would be ours to update, and
+built here, uncached. No source is preferred; take the one that keeps the tool current, cached and
+configurable through its module:
 
 - **nixpkgs** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
   pinned by `flake.lock` and cached by cache.nixos.org (the `nix-lookup` skill checks). Example: the
@@ -121,7 +123,7 @@ Next to the code they test, and run by `nix flake check`:
 |---|---|
 | unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) |
 | integration | `hosts/macbook-tests.nix` (nix-unit), on the host's evaluated configuration |
-| script | `checks.<name>-selftest` beside the script (a machine check, a wrapper), built |
+| script | `checks.<name>-selftest`, beside the script |
 | on the machine | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` after an activation |
 
 What each level checks, TDD, and the commands that run them alone: AGENTS.md.
