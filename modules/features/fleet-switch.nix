@@ -78,6 +78,7 @@ in
     let
       logged = name: pkgs.writeShellScriptBin name ''echo ${name} "$@" >> "$LOG"'';
       lockf = pkgs.writeShellScriptBin "lockf" ''
+        echo lockf "$@" >> "$LOG"
         while [[ $1 == -* ]]; do
           if [[ $1 == -t ]]; then shift; fi
           shift
@@ -131,8 +132,15 @@ in
             grep -q 'has uncommitted changes' err
 
             git -C fleet checkout -q file
+            touch fleet/untracked
             fleet-switch --dry
-            printf 'nh darwin switch %s --dry\nfleet-verify\n' "$HOME/fleet" | diff - "$LOG"
+            lock=$HOME/.local/state/fleet/switch.lock
+            diff - "$LOG" <<EOF
+            lockf -k -s -t 0 $lock true
+            lockf -k $lock nh darwin switch $HOME/fleet --dry
+            nh darwin switch $HOME/fleet --dry
+            fleet-verify
+            EOF
             touch $out
           '';
     };
