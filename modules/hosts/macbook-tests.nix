@@ -63,6 +63,22 @@ in
         "stremio"
       ];
     };
+    # What `cleanup` does shows on the machine only once an undeclared cask is there.
+    "test activation uninstalls undeclared casks, without zapping their data" =
+      let
+        activation = system.system.activationScripts.homebrew.text;
+      in
+      {
+        expr = {
+          uninstalls =
+            lib.hasInfix "brew bundle --file=" activation && lib.hasInfix " --force-cleanup" activation;
+          zaps = lib.hasInfix " --zap" activation;
+        };
+        expected = {
+          uninstalls = true;
+          zaps = false;
+        };
+      };
     "test the Dock pins the everyday apps" = {
       expr = map (app: app.tile-data.file-data._CFURLString) system.system.defaults.dock.persistent-apps;
       expected = [
