@@ -15,16 +15,16 @@ let
   };
 
   # As sindresorhus/KeyboardShortcuts stores it: a JSON string.
-  cmdShift =
+  carbonCmdShift =
     n:
     builtins.toJSON {
       carbonKeyCode = digit.${n};
       carbonModifiers = 256 + 512; # cmdKey + shiftKey
     };
 
-  macCmdShift = 131072 + 1048576;
-  macCtrlCmdShift = 262144 + macCmdShift;
-  key =
+  nsEventCmdShift = 131072 + 1048576;
+  nsEventCtrlCmdShift = 262144 + nsEventCmdShift;
+  hotkeyParams =
     ascii: code: mods:
     lib.concatMapStrings (n: "<integer>${toString n}</integer>") [
       ascii
@@ -49,12 +49,12 @@ in
 
       # Names: App/Sources/Preferences/Tabs/ShortcutSettingsView.swift. A change in Capso lasts until the next activation.
       capsoShortcuts = {
-        captureAllInOne = cmdShift "5"; # area, fullscreen, window, scrolling, OCR, recording
-        captureArea = cmdShift "4";
-        captureFullscreen = cmdShift "3";
-        captureText = cmdShift "2"; # OCR
-        captureAreaToClipboard = cmdShift "1";
-        screenshotHistory = cmdShift "6";
+        captureAllInOne = carbonCmdShift "5"; # area, fullscreen, window, scrolling, OCR, recording
+        captureArea = carbonCmdShift "4";
+        captureFullscreen = carbonCmdShift "3";
+        captureText = carbonCmdShift "2"; # OCR
+        captureAreaToClipboard = carbonCmdShift "1";
+        screenshotHistory = carbonCmdShift "6";
         # Their defaults, ⌥⇧ keys, type characters on French layouts.
         captureWindow = false;
         recordScreen = false;
@@ -67,13 +67,13 @@ in
 
       # Edited one by one: writing AppleSymbolicHotKeys whole would reset every system shortcut.
       screenshotHotkeys = {
-        "28" = key 51 20 macCmdShift; # ⌘⇧3 screen to file
-        "29" = key 51 20 macCtrlCmdShift; # ⌃⌘⇧3 screen to clipboard
-        "30" = key 52 21 macCmdShift; # ⌘⇧4 area to file
-        "31" = key 52 21 macCtrlCmdShift; # ⌃⌘⇧4 area to clipboard
-        "184" = key 53 23 macCmdShift; # ⌘⇧5 screenshot and recording options
-        "181" = key 54 22 macCmdShift; # ⌘⇧6 Touch Bar to file
-        "182" = key 54 22 macCtrlCmdShift; # ⌃⌘⇧6 Touch Bar to clipboard
+        "28" = hotkeyParams 51 20 nsEventCmdShift; # ⌘⇧3 screen to file
+        "29" = hotkeyParams 51 20 nsEventCtrlCmdShift; # ⌃⌘⇧3 screen to clipboard
+        "30" = hotkeyParams 52 21 nsEventCmdShift; # ⌘⇧4 area to file
+        "31" = hotkeyParams 52 21 nsEventCtrlCmdShift; # ⌃⌘⇧4 area to clipboard
+        "184" = hotkeyParams 53 23 nsEventCmdShift; # ⌘⇧5 screenshot and recording options
+        "181" = hotkeyParams 54 22 nsEventCmdShift; # ⌘⇧6 Touch Bar to file
+        "182" = hotkeyParams 54 22 nsEventCtrlCmdShift; # ⌃⌘⇧6 Touch Bar to clipboard
       };
     in
     {
@@ -120,20 +120,31 @@ in
     };
 
   flake.tests.capso = {
-    "test cmdShift: Carbon key code of the physical digit, cmd and shift" = {
-      expr = builtins.fromJSON (cmdShift "4");
+    "test carbonCmdShift: Carbon key code of the physical digit, cmd and shift" = {
+      expr = builtins.fromJSON (carbonCmdShift "4");
       expected = {
         carbonKeyCode = 21;
         carbonModifiers = 768;
       };
     };
-    "test each digit is its own key" = {
-      expr = lib.length (lib.unique (lib.attrValues digit));
-      expected = lib.length (lib.attrNames digit);
+    "test digit: kVK_ANSI_1 to 6, as HIToolbox's Events.h writes them" = {
+      expr = digit;
+      expected = lib.mapAttrs' (name: lib.nameValuePair (lib.removePrefix "kVK_ANSI_" name)) (fromTOML ''
+        kVK_ANSI_1 = 0x12
+        kVK_ANSI_2 = 0x13
+        kVK_ANSI_3 = 0x14
+        kVK_ANSI_4 = 0x15
+        kVK_ANSI_6 = 0x16
+        kVK_ANSI_5 = 0x17
+      '');
     };
-    "test key: plist integers, in order" = {
-      expr = key 51 20 macCmdShift;
+    "test hotkeyParams: plist integers, in order" = {
+      expr = hotkeyParams 51 20 nsEventCmdShift;
       expected = "<integer>51</integer><integer>20</integer><integer>1179648</integer>";
+    };
+    "test nsEventCtrlCmdShift: NSEvent's control, command and shift flags" = {
+      expr = nsEventCtrlCmdShift;
+      expected = 1441792;
     };
     "test disable writes a boolean false, not the string 0" = {
       expr = lib.hasInfix "<key>enabled</key><false/>" (disable "28" "");
