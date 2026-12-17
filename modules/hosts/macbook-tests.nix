@@ -163,7 +163,9 @@ in
         "omp-settings"
         "omp-skills"
         "secrets-decrypted"
+        "security-firewall"
         "security-sudo-cache"
+        "security-sudo-touch-id"
       ];
     };
     # Home-manager activates before sops-nix writes /run/secrets: a step there reads the previous value.
