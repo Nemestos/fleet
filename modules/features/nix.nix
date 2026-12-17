@@ -44,29 +44,34 @@ in
       };
     };
 
-  flake.modules.homeManager.nix = {
-    programs.nh.enable = true;
+  flake.modules.homeManager.nix =
+    { pkgs, ... }:
+    {
+      # Taken from here, beside the cache that serves them: without it, a feature using them fails to evaluate.
+      _module.args.llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
-    fleet.checks = {
-      nix-clean-daemon-loaded = ''
-        /bin/launchctl print system/org.nixos.nh-clean > /dev/null
-      '';
-      nix-numtide-cache = ''
-        nix=/nix/var/nix/profiles/default/bin/nix
-        if ! $nix config show substituters | grep -qF ${numtide.substituter}; then
-          echo "not a substituter: ${numtide.substituter}"
-          exit 1
-        fi
-        if ! $nix config show trusted-public-keys | grep -qF ${numtide.key}; then
-          echo "not a trusted key: ${numtide.key}"
-          exit 1
-        fi
-      '';
-    };
+      programs.nh.enable = true;
 
-    programs.fish.shellAbbrs = {
-      nix-clean = "nh ${nh-clean}";
-      nix-upgrade = "sudo determinate-nixd upgrade";
+      fleet.checks = {
+        nix-clean-daemon-loaded = ''
+          /bin/launchctl print system/org.nixos.nh-clean > /dev/null
+        '';
+        nix-numtide-cache = ''
+          nix=/nix/var/nix/profiles/default/bin/nix
+          if ! $nix config show substituters | grep -qF ${numtide.substituter}; then
+            echo "not a substituter: ${numtide.substituter}"
+            exit 1
+          fi
+          if ! $nix config show trusted-public-keys | grep -qF ${numtide.key}; then
+            echo "not a trusted key: ${numtide.key}"
+            exit 1
+          fi
+        '';
+      };
+
+      programs.fish.shellAbbrs = {
+        nix-clean = "nh ${nh-clean}";
+        nix-upgrade = "sudo determinate-nixd upgrade";
+      };
     };
-  };
 }

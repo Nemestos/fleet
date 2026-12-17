@@ -1,7 +1,6 @@
 # What features add up to, from the evaluated configuration; unit tests stay beside each feature.
 {
   config,
-  inputs,
   lib,
   ...
 }:
@@ -9,14 +8,16 @@ let
   inherit (config.flake.meta) owner;
   system = config.flake.darwinConfigurations.macbook.config;
   home = system.home-manager.users.${owner.username};
-  llmAgents = inputs.llm-agents.packages.${system.nixpkgs.hostPlatform.system};
+  # The owner's home-manager evaluation: its options and module arguments, beyond its config.
+  homeEvaluation =
+    config.flake.darwinConfigurations.macbook.options.home-manager.users.valueMeta.attrs.${owner.username}.configuration;
+  inherit (homeEvaluation._module.args) llmAgents;
   # The features that define a home-manager option, whichever value wins.
   featuresSetting =
     path:
-    map (definition: lib.last (lib.splitString "." definition.file))
-      (lib.getAttrFromPath path
-        config.flake.darwinConfigurations.macbook.options.home-manager.users.valueMeta.attrs.${owner.username}.configuration.options
-      ).definitionsWithLocations;
+    map (
+      definition: lib.last (lib.splitString "." definition.file)
+    ) (lib.getAttrFromPath path homeEvaluation.options).definitionsWithLocations;
   # The assertions that fail once `modules` take something away from the host.
   failingWith =
     modules:

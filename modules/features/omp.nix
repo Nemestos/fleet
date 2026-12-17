@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ lib, ... }:
 let
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
   records = [
@@ -68,12 +68,13 @@ in
   flake.modules.homeManager.omp =
     {
       config,
+      llmAgents,
       osConfig,
       pkgs,
       ...
     }:
     let
-      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp;
+      package = llmAgents.omp;
       # Read at each start, not stored: a rotated secret needs no rebuild.
       key = osConfig.sops.secrets.opencode-api-key.path;
       # An overlay above ~/.omp/agent/config.yml, which omp keeps for /settings and sign-ins:

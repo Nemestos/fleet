@@ -15,7 +15,12 @@ let
 in
 {
   flake.modules.homeManager.claude-code =
-    { config, pkgs, ... }:
+    {
+      config,
+      llmAgents,
+      pkgs,
+      ...
+    }:
     {
       fleet.codingAgent.command = lib.mkDefault "claude";
 
@@ -24,7 +29,7 @@ in
 
       programs.claude-code = {
         enable = true;
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+        package = llmAgents.claude-code;
         # Merged, not owned: /config and /effort keep working.
         mutableSettings = true;
         settings = {
