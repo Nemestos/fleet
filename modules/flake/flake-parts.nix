@@ -14,6 +14,7 @@
       expected = [
         "fleet-switch-selftest"
         "fleet-verify-selftest"
+        "homebrew-casks-installed-selftest"
         "nix-unit"
         "treefmt"
       ];
