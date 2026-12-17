@@ -87,10 +87,6 @@ in
           wrapProgram $out/bin/omp --prefix PI_CONFIG_FILES : ${pkgs.writeText "omp-settings.json" (builtins.toJSON settings)} \
             --run 'export OPENCODE_API_KEY="$(<${key})"'
         '';
-        passthru = {
-          unwrapped = package;
-          inherit settings;
-        };
         inherit (package) meta;
       };
     in
