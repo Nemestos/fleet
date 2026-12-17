@@ -1,12 +1,8 @@
-{ config, ... }:
-let
-  inherit (config.flake.meta) owner;
-in
 {
   flake.modules.darwin.zed =
     { config, lib, ... }:
     let
-      home = config.home-manager.users.${owner.username};
+      home = config.home-manager.users.${config.system.primaryUser};
     in
     {
       system.defaults.dock.persistent-apps = lib.mkOrder 200 [

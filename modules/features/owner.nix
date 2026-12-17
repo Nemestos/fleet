@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   inherit (config.flake.meta) owner;
 in
@@ -12,6 +12,6 @@ in
         home = "/Users/${owner.username}";
       };
     };
-    system.primaryUser = owner.username;
+    system.primaryUser = lib.mkDefault owner.username;
   };
 }

@@ -1,11 +1,5 @@
-{
-  config,
-  inputs,
-  lib,
-  ...
-}:
+{ inputs, lib, ... }:
 let
-  inherit (config.flake.meta) owner;
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
   records = [
     "modelRoles"
@@ -65,7 +59,11 @@ let
   };
 in
 {
-  flake.modules.darwin.omp.sops.secrets.opencode-api-key.owner = owner.username;
+  flake.modules.darwin.omp =
+    { config, ... }:
+    {
+      sops.secrets.opencode-api-key.owner = config.system.primaryUser;
+    };
 
   flake.modules.homeManager.omp =
     {

@@ -1,17 +1,16 @@
-{ config, inputs, ... }:
-let
-  inherit (config.flake.meta) owner;
-in
+{ inputs, ... }:
 {
-  flake.modules.darwin.home-manager = {
-    imports = [ inputs.home-manager.darwinModules.home-manager ];
+  flake.modules.darwin.home-manager =
+    { config, ... }:
+    {
+      imports = [ inputs.home-manager.darwinModules.home-manager ];
 
-    home-manager = {
-      useGlobalPkgs = true;
-      useUserPackages = true;
-      backupFileExtension = "backup";
-      overwriteBackup = true;
-      users.${owner.username} = { };
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        backupFileExtension = "backup";
+        overwriteBackup = true;
+        users.${config.system.primaryUser} = { };
+      };
     };
-  };
 }

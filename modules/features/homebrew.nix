@@ -1,26 +1,25 @@
-{ config, inputs, ... }:
-let
-  inherit (config.flake.meta) owner;
-in
+{ inputs, ... }:
 {
-  flake.modules.darwin.homebrew = {
-    imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
+  flake.modules.darwin.homebrew =
+    { config, ... }:
+    {
+      imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
 
-    # Homebrew itself, pinned by flake.lock; takes over an existing install, keeping its packages.
-    nix-homebrew = {
-      enable = true;
-      user = owner.username;
-      autoMigrate = true;
-    };
+      # Homebrew itself, pinned by flake.lock; takes over an existing install, keeping its packages.
+      nix-homebrew = {
+        enable = true;
+        user = config.system.primaryUser;
+        autoMigrate = true;
+      };
 
-    homebrew = {
-      enable = true;
-      # Undeclared casks are removed; `zap` would also delete their data.
-      onActivation.cleanup = "uninstall";
-      enableFishIntegration = true;
-      enableZshIntegration = true;
+      homebrew = {
+        enable = true;
+        # Undeclared casks are removed; `zap` would also delete their data.
+        onActivation.cleanup = "uninstall";
+        enableFishIntegration = true;
+        enableZshIntegration = true;
+      };
     };
-  };
 
   # Activation runs `brew bundle`, whose failure for one cask does not stop the others.
   flake.modules.homeManager.homebrew =

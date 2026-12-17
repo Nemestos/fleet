@@ -1,7 +1,4 @@
-{ config, inputs, ... }:
-let
-  inherit (config.flake.meta) owner;
-in
+{ inputs, ... }:
 {
   flake.modules.darwin.secrets =
     { config, ... }:
@@ -12,7 +9,7 @@ in
         defaultSopsFile = ../../secrets/secrets.yaml;
         # Where `sops` looks on macOS: one key edits and decrypts.
         age.keyFile = "${
-          config.users.users.${owner.username}.home
+          config.users.users.${config.system.primaryUser}.home
         }/Library/Application Support/sops/age/keys.txt";
       };
     };

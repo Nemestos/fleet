@@ -1,18 +1,17 @@
-{ config, ... }:
-let
-  inherit (config.flake.meta) owner;
-in
 {
   flake.modules.darwin.fish =
     { config, pkgs, ... }:
+    let
+      user = config.system.primaryUser;
+    in
     {
       programs.fish.enable = true;
-      users.users.${owner.username}.shell = pkgs.fish;
+      users.users.${user}.shell = pkgs.fish;
       # nix-darwin only applies a shell to the users it manages: without this, nothing happens.
       assertions = [
         {
-          assertion = builtins.elem owner.username config.users.knownUsers;
-          message = "fish: ${owner.username} must be in users.knownUsers (the owner feature) for its login shell to be set.";
+          assertion = builtins.elem user config.users.knownUsers;
+          message = "fish: ${user} must be in users.knownUsers (the owner feature) for its login shell to be set.";
         }
       ];
     };

@@ -1,8 +1,6 @@
 # Menu bar: Claude and OpenCode Go usage limits and cost. https://github.com/steipete/CodexBar
 # A cask: nixpkgs lags behind, and a store copy cannot update itself.
-{ config, ... }:
 let
-  inherit (config.flake.meta) owner;
   app = "/Applications/CodexBar.app";
   cli = "${app}/Contents/Helpers/CodexBarCLI";
 in
@@ -12,12 +10,12 @@ in
     {
       homebrew.casks = [ "codexbar" ];
 
-      sops.secrets.opencode-api-key.owner = owner.username;
+      sops.secrets.opencode-api-key.owner = config.system.primaryUser;
       # After sops-nix's own postActivation (mkAfter): home-manager's would read the previous key.
       system.activationScripts.postActivation.text = lib.mkOrder 1600 ''
         if [ -x ${cli} ]; then
           # shellcheck disable=SC2024 # root reads the secret; the user's CLI gets it on stdin.
-          /usr/bin/sudo --set-home -u ${owner.username} ${cli} config set-api-key --provider opencodego \
+          /usr/bin/sudo --set-home -u ${config.system.primaryUser} ${cli} config set-api-key --provider opencodego \
             --stdin < ${config.sops.secrets.opencode-api-key.path} >/dev/null
         fi
       '';
