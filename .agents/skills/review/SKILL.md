@@ -9,13 +9,12 @@ Report; change nothing. Read the README ("SOLID, the Nix way", "Packages", "Test
 AGENTS.md, then the whole tree, or after a change its diff and every file that reads or sets what
 it changed. Verify each finding in the code (`path:line`): no assumed finding.
 
-1. **Dependencies**: a feature that works only beside another asserts it when nothing else would
-   fail, and a test sees the assertion fire (`failingWith`, `modules/hosts/macbook-tests.nix`).
-   A feature that knows another's paths or names lets that one contribute instead (the Dock tiles).
+1. **Dependencies**: AGENTS.md's structure rules: assertions seen firing (`failingWith`), shared
+   lists each feature fills.
 2. **Duplication**: one value, list or rule in two places (code, tests, README, AGENTS.md, skills,
    CI): keep it where it applies, a pointer elsewhere. A pattern seen twice waits for the third.
-3. **Tests**: integration tests check what features add up to, or a trap; one that copies its
-   subject, or checks a name nothing defines any more, goes.
+3. **Tests**: each at the level AGENTS.md gives; one that copies its subject, or checks a name
+   nothing defines any more, goes.
 4. **Responsibilities**: a file with several concerns splits; a feature too thin to stand alone
    joins its natural home.
 5. **Docs**: the README follows AGENTS.md ("One fact, one place"); CLAUDE.md and AGENTS.md fit

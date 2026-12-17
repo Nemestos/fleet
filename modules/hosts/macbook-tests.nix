@@ -1,4 +1,4 @@
-# What features add up to, from the evaluated configuration; unit tests stay beside each feature.
+# The host's integration tests, on its evaluated configuration (what belongs here: AGENTS.md).
 {
   config,
   lib,

@@ -50,10 +50,8 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 - **L**: a feature works on any host of its class.
 - **I**: modules are published per class (`darwin`, `homeManager`), so each evaluation only gets what it uses.
 - **D**: features depend on upstream options (nix-darwin, home-manager): stable interfaces, never another feature's code.
-  Custom options are only added for real shared abstractions. A feature that only works with another
-  one asserts it (`assertions`), rather than doing nothing silently; so does the host for casks
-  without Homebrew. A shared list is filled by each feature, never by one that knows the others
-  (each app pins its own Dock tile).
+  Custom options are only added for real shared abstractions. A dependency between features is
+  explicit, never a silent no-op: an assertion, or a shared list each feature fills (AGENTS.md, Conventions).
 
 ## Packages
 
@@ -110,15 +108,15 @@ bumps them (after a 7-day cooldown).
 
 ## Tests
 
-Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flake check`:
+Next to the code they test, and run by `nix flake check`:
 
-| Level | Where | What it checks |
-|---|---|---|
-| unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) | a feature's helpers, pure functions of the file's own `let` |
-| integration | `hosts/macbook-tests.nix` (nix-unit) | the host's evaluated configuration: what features add up to, nothing built |
-| on the machine | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` | the machine after an activation: what evaluation cannot see |
+| Level | Where |
+|---|---|
+| unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) |
+| integration | `hosts/macbook-tests.nix` (nix-unit), on the host's evaluated configuration |
+| on the machine | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` after an activation |
 
-AGENTS.md gives the commands that run them alone.
+What each level checks, TDD, and the commands that run them alone: AGENTS.md.
 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by every agent, and
 `.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
@@ -191,7 +189,7 @@ builds, shows the package diff, then activates with sudo (the host is picked fro
 Updates arrive through the weekly pull request, which CI checks and builds before main: for them
 now, `gh workflow run update-flake-lock.yml`, merge its pull request, then `rebuild-pull`.
 
-The Dock auto-hides (`features/macos-defaults.nix`); each app's feature pins its own tile.
+The Dock auto-hides (`features/macos-defaults.nix`) and shows the apps their features pin.
 The theme and the font are chosen once, `fleet.style` (`features/style.nix`); each app spells them its own way.
 Touch ID authorizes `sudo` once per terminal session, until `sudo -k` or a reboot (`features/security.nix`).
 
@@ -249,8 +247,7 @@ lists its segments), with Nerd Font icons (`features/style.nix`), the limits wit
 Changes are made in worktrees, and the machine is applied from main only. An activation replaces
 the whole configuration: one made from a branch would revert what the others applied (and uninstall
 their casks). In a worktree, `nh darwin build .` builds and shows the package diff; `wm` checks the
-flake and merges into main; `rebuild` then applies main. The main checkout (`~/dev/fleet`) stays
-clean on main, or `rebuild` refuses.
+flake and merges into main; `rebuild` then applies main.
 
 ## Extending
 

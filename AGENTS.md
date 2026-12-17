@@ -47,10 +47,11 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
   top-level `let`; integration (`modules/hosts/macbook-tests.nix`): what features add up to, or a
   trap evaluation hides, never a value one file writes as is; on the machine:
   `fleet.checks.<feature>-<what>`. A test of existing code is still seen failing once.
-- Structure and package sources: README ("SOLID, the Nix way", "Packages"). A host lists features
-  only; an app, even a single cask, is a feature; an app in the Dock pins its own tile. A feature that needs
-  another one asserts it when nothing else would fail (no option missing), tested with `failingWith`.
-  No derivation of ours: the most current cached one (nixpkgs, a flake, a cask).
+- Structure (why: README, "SOLID, the Nix way"): a host lists features only; an app, even a single
+  cask, is a feature. A shared list (Dock tiles, `fleet.loginApps`) is filled by each feature, never
+  by one that knows the others. A feature that needs another asserts it when nothing else would
+  fail (no option missing), tested with `failingWith`.
+- No derivation of ours: the most current cached one (nixpkgs, a flake, a cask: README, "Packages").
 - One fact, one place: elsewhere, a pointer. The README gives what the user types or sees
   (shortcuts, schedules), and for the rest what and in which file, not the values (models, lists).
   The owner's account and repository are named only in `meta/owner.nix` (tested).
@@ -64,8 +65,8 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 
 ## Worktrees
 
-Work in a worktree, never in the main checkout (`~/dev/fleet`), which stays clean on main: an
-activation replaces the whole machine's configuration, so `fleet-switch` applies main only.
+Work in a worktree, never in the main checkout (`~/dev/fleet`): `fleet-switch` applies it, clean
+and on main only (README, "Worktrees").
 `wt` (worktrunk) makes them as siblings, `~/dev/fleet.<branch>`, with the devShell
 ready (hooks in `features/worktrees.nix`). Stage only the paths you changed (`git add <paths>`), never `git add -A`.
 

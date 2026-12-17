@@ -46,7 +46,7 @@ in
       autohide = true;
       show-recents = false;
       mru-spaces = false;
-      # Each app's feature pins its own tile: `persistent-apps = lib.mkOrder <position> [ app ]`.
+      # persistent-apps: from each app's feature.
       persistent-others = [ ];
       tilesize = 48;
       minimize-to-application = true;
