@@ -37,8 +37,9 @@ the same commit.
 
 ## Conventions
 
-- TDD: write the failing test first and run it (red: it must fail for the expected reason), then
-  the code (green), then refactor. A test of existing code is still seen failing once.
+- TDD: write the failing test first and run it (red: it fails for the expected reason), then the
+  code (green), then refactor. Red holds when mutating each line you add fails a test: a name added
+  to a snapshot tests the name, not what it names. A test of existing code is still seen failing once.
 - Tests. Unit: `flake.tests.<feature>`, on helpers in the file's top-level `let`; a script's logic
   (machine check, wrapper): a `<name>-selftest` check, built. Integration
   (`modules/hosts/macbook-tests.nix`): what features add up to, or a trap evaluation hides, never a
