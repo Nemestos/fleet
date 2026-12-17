@@ -9,18 +9,17 @@ the same commit.
 ## Commands
 
 - `nix fmt`: format and lint (`modules/flake/formatting.nix`); fixes what it can.
-- `nix flake check`: host build, tests, formatting; run before every commit.
+- `nix flake check`: host build, tests, formatting.
 - Tests alone, one line each: `nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin`
   (`.#tests` runs them twice: as written, and as the check copies them). One check:
   `nix build .#checks.aarch64-darwin.<name> -L`.
-- Build without activating: `nh darwin build .` (shows the package diff against the running system).
+- Build without activating: `nh darwin build .` (the package diff against the running system).
 - Options, versions, flags, the cache, values: the `nix-lookup` skill reads the pinned inputs; never
   from memory (nixpkgs-unstable and home-manager master move names). Activate: the `activate` skill.
 
 ## Gotchas
 
 - Flakes only see files git knows about: `git add -N` a new file before building it.
-- macOS `nix flake check` omits Linux: add `--all-systems --no-build`.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
 - The nix-unit check gets the top-level inputs from the store, not nested ones: add a new nested
