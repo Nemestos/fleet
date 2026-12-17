@@ -14,6 +14,17 @@ in
   flake.modules.homeManager.one-password =
     { config, ... }:
     {
+      assertions = [
+        {
+          assertion = config.programs.ssh.enable;
+          message = "one-password: needs the ssh feature (its SSH agent).";
+        }
+        {
+          assertion = owner.sshPublicKey == null || config.programs.git.enable;
+          message = "one-password: needs the git feature (commit signing).";
+        }
+      ];
+
       # SSH agent socket at a path without spaces, as 1Password recommends.
       home.file.".1password/agent.sock".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";

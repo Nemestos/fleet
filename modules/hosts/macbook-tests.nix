@@ -52,6 +52,16 @@ in
       expr = failingWith (without "ghostty");
       expected = [ "${owner.username} profile: worktrees: needs the ghostty feature (wtab, wsplit)." ];
     };
+    "test 1Password's SSH agent and commit signing say so without ssh and git" = {
+      expr = {
+        ssh = failingWith (without "ssh");
+        git = failingWith (without "git");
+      };
+      expected = {
+        ssh = [ "${owner.username} profile: one-password: needs the ssh feature (its SSH agent)." ];
+        git = [ "${owner.username} profile: one-password: needs the git feature (commit signing)." ];
+      };
+    };
     "test the worktrees feature enables the direnv its devShell hook runs, without fish's" = {
       expr = builtins.elem "worktrees" (featuresSetting [
         "programs"
