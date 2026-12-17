@@ -86,8 +86,8 @@ in
       '';
     in
     {
-      checks.fleet-switch =
-        pkgs.runCommand "fleet-switch-test"
+      checks.fleet-switch-selftest =
+        pkgs.runCommand "fleet-switch-selftest"
           {
             nativeBuildInputs = [
               pkgs.git
