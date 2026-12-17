@@ -7,7 +7,7 @@
     {
       nix-unit = {
         package = pkgs.nix-unit; # from the binary cache
-        # The check evaluates offline, in the sandbox: every input it reads.
+        # Every input the check reads, passed from the store: a sandboxed builder cannot fetch them.
         inputs = {
           inherit (inputs)
             nixpkgs

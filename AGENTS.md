@@ -28,8 +28,9 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 - macOS `nix flake check` omits Linux: add `--all-systems --no-build`.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
-- The nix-unit check evaluates the flake offline in the sandbox: a new input must be added to
-  `nix-unit.inputs` (`modules/flake/tests.nix`), nested ones included (`"nix-homebrew/brew-src"`).
+- The nix-unit check evaluates the flake in a build, from `nix-unit.inputs` (`modules/flake/tests.nix`):
+  add a new input there, nested ones included (`"nix-homebrew/brew-src"`). The Mac and CI run it
+  unsandboxed (`sandbox = false`), so it is not offline: a fetch at evaluation passes there.
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
 - Never change `system.stateVersion` or `home.stateVersion`.
 - `builtins.fromJSON` refuses text that names a store path: in a test,
@@ -58,8 +59,8 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
 - Update README.md when a user-facing shortcut, feature or command changes.
 - Done means: `nix fmt`, `nix flake check`, `nh darwin build`, committed, merged into main
-  (`wt merge`), main activated, the result checked on the machine, main pushed. A structural
-  change also passes the `review` skill.
+  (`wt merge`), main activated, the result checked on the machine, main pushed and its CI green. A
+  structural change also passes the `review` skill.
 
 ## Worktrees
 

@@ -39,6 +39,10 @@ normally approves; the password dialog is the fallback. The user approves each r
    `home.sessionVariables` gotcha in AGENTS.md): the package is on the PATH, the setting is
    written, the app is installed. If it is wrong, fix it in a new worktree and go round again;
    `sudo darwin-rebuild --rollback` puts the previous generation back meanwhile.
-6. Once verified, push main: `git -C ~/dev/fleet push`. CI, the E2E workflow and the weekly
-   `flake.lock` pull request start from origin. A rejected push means origin moved: pull, then
-   activate again before pushing.
+6. Once verified, push main: `git -C ~/dev/fleet push`. CI and the weekly `flake.lock` pull
+   request start from origin. A rejected push means origin moved: pull, then activate again before
+   pushing.
+7. Watch the CI run of the pushed commit until it ends, from `~/dev/fleet`:
+   `gh run watch --exit-status "$(gh run list -c "$(git rev-parse main)" -w CI -L1 --json databaseId -q '.[0].databaseId')"`
+   (an empty id means the run has not registered yet: list again). Red is not done: fix it in a
+   new worktree and go round again.

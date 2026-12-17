@@ -103,9 +103,9 @@ owner's public key) is declared in Nix.
 | `git commit` | the hooks of `flake/git-hooks.nix`: the same treefmt, plus workflow and lock checks |
 | `nix flake check` | builds the host, runs the tests, checks formatting and lints |
 
-CI runs `nix flake check` on Linux on every change (lints and tests only evaluate). Manual runs and
-the weekly `flake.lock` update also build the host on Apple Silicon; routine changes rely on the
-local `nh darwin build`. Superseded runs are cancelled. Actions are pinned to a commit; Dependabot
+CI runs `nix flake check` on Linux on every change (lints and tests only evaluate), then evaluates
+the host without building it. Manual runs and the weekly `flake.lock` update also build the host on
+Apple Silicon; routine changes rely on the local `nh darwin build`. Superseded runs are cancelled. Actions are pinned to a commit; Dependabot
 bumps them (after a 7-day cooldown).
 
 ## Tests
@@ -116,13 +116,9 @@ Written first (TDD: AGENTS.md), next to the code they test, and run by `nix flak
 |---|---|---|
 | unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) | a feature's helpers, pure functions of the file's own `let` |
 | integration | `hosts/macbook-tests.nix` (nix-unit) | the host's evaluated configuration: what features add up to, nothing built |
-| end to end | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` | the machine after an activation: what evaluation cannot see |
+| on the machine | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` | the machine after an activation: what evaluation cannot see |
 
 AGENTS.md gives the commands that run them alone.
-
-The E2E workflow (`.github/workflows/e2e.yml`, on demand: `gh workflow run e2e.yml`) activates
-the configuration on a fresh macOS runner, for the runner's user instead of the owner, then runs
-`fleet-verify`.
 
 Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by every agent, and
 `.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
