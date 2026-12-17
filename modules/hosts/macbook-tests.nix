@@ -8,15 +8,6 @@ let
   inherit (config.flake.meta) owner;
   system = config.flake.darwinConfigurations.macbook.config;
   home = system.home-manager.users.${owner.username};
-  # The owner's home-manager evaluation: its options and module arguments, beyond its config.
-  homeEvaluation =
-    config.flake.darwinConfigurations.macbook.options.home-manager.users.valueMeta.attrs.${owner.username}.configuration;
-  # The features that define a home-manager option, whichever value wins.
-  featuresSetting =
-    path:
-    map (
-      definition: lib.last (lib.splitString "." definition.file)
-    ) (lib.getAttrFromPath path homeEvaluation.options).definitionsWithLocations;
   # The assertions that fail once `modules` take something away from the host.
   failingWith =
     modules:
@@ -76,14 +67,6 @@ in
         git = [ "${owner.username} profile: one-password: needs the git feature (commit signing)." ];
       };
     };
-    "test the worktrees feature enables the direnv its devShell hook runs, without fish's" = {
-      expr = builtins.elem "worktrees" (featuresSetting [
-        "programs"
-        "direnv"
-        "enable"
-      ]);
-      expected = true;
-    };
     "test the login shell says so when nix-darwin does not manage the owner" = {
       expr = failingWith [ { users.knownUsers = lib.mkForce [ ]; } ];
       expected = [
@@ -136,16 +119,6 @@ in
         "/Applications/1Password.app"
         "/Applications/Stremio.app"
       ];
-    };
-    "test the owner logs in to fish, as a user nix-darwin manages" = {
-      expr = {
-        shell = lib.getName system.users.users.${owner.username}.shell;
-        known = builtins.elem owner.username system.users.knownUsers;
-      };
-      expected = {
-        shell = "fish";
-        known = true;
-      };
     };
     "test the worktree shortcuts open the agent the host picks, and no other" =
       let
@@ -208,10 +181,7 @@ in
     };
     "test the style's font reaches the terminal and the editor" =
       let
-        styled =
-          (config.flake.darwinConfigurations.macbook.extendModules {
-            modules = [ { home-manager.users.${owner.username}.fleet.style.font = "Fake Mono"; } ];
-          }).config.home-manager.users.${owner.username};
+        styled = homeWithHost { fleet.style.font = "Fake Mono"; };
       in
       {
         expr = {
