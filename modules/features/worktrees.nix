@@ -48,6 +48,9 @@ in
 
       home.packages = [ ghostty-tab ];
 
+      # The devShell hook below runs it.
+      programs.direnv.enable = true;
+
       programs.worktrunk = {
         enable = true;
         settings = {

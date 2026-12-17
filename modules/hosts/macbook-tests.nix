@@ -10,6 +10,13 @@ let
   system = config.flake.darwinConfigurations.macbook.config;
   home = system.home-manager.users.${owner.username};
   llmAgents = inputs.llm-agents.packages.${system.nixpkgs.hostPlatform.system};
+  # The features that define a home-manager option, whichever value wins.
+  featuresSetting =
+    path:
+    map (definition: lib.last (lib.splitString "." definition.file))
+      (lib.getAttrFromPath path
+        config.flake.darwinConfigurations.macbook.options.home-manager.users.valueMeta.attrs.${owner.username}.configuration.options
+      ).definitionsWithLocations;
   # The assertions that fail once `modules` take something away from the host.
   failingWith =
     modules:
@@ -44,6 +51,14 @@ in
     "test the worktree shortcuts say so without Ghostty" = {
       expr = failingWith (without "ghostty");
       expected = [ "${owner.username} profile: worktrees: needs the ghostty feature (wtab, wsplit)." ];
+    };
+    "test the worktrees feature enables the direnv its devShell hook runs, without fish's" = {
+      expr = builtins.elem "worktrees" (featuresSetting [
+        "programs"
+        "direnv"
+        "enable"
+      ]);
+      expected = true;
     };
     "test nh's cleaning daemon finds Determinate's Nix" = {
       expr = lib.hasPrefix "/nix/var/nix/profiles/default/bin:" (
