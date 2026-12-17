@@ -23,9 +23,8 @@ the same commit.
 - macOS `nix flake check` omits Linux: add `--all-systems --no-build`.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
-- The nix-unit check evaluates the flake in a build, from `nix-unit.inputs` (`modules/flake/tests.nix`):
-  add a new input there, nested ones included (`"nix-homebrew/brew-src"`). It has the network
-  (`allowNetwork`), but the Mac's store may already hold a fetch that CI must download.
+- The nix-unit check gets the top-level inputs from the store, not nested ones: add a new nested
+  input by hand (`modules/flake/tests.nix`, as `"nix-homebrew/brew-src"`), or the check fetches it.
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
 - Never change `system.stateVersion` or `home.stateVersion`.
 - `builtins.fromJSON` refuses text that names a store path: in a test,
