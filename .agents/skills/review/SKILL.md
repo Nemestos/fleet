@@ -5,9 +5,9 @@ description: Review fleet's architecture against its own rules (SOLID as the REA
 
 # Review the architecture
 
-Report; change nothing but the mutations below, each restored. Read the README ("SOLID, the Nix way", "Packages", "Tests") and
-AGENTS.md, then the whole tree, or after a change its diff and every file that reads or sets what
-it changed. Verify each finding in the code (`path:line`): no assumed finding.
+Report; change nothing but the mutations below, each restored. Read the README ("SOLID, the Nix
+way", "Packages", "Tests") and AGENTS.md, then the whole tree, or after a change its diff and every
+file that reads or sets what it changed. Verify each finding in the code (`path:line`): no assumed finding.
 
 1. **Dependencies**: AGENTS.md's structure rules: assertions seen firing (`failingWith`), shared
    lists each feature fills.
