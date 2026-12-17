@@ -28,7 +28,7 @@ jobs:
         with:
           use-flakehub: false
       - run: nix flake check -L
-      # Instantiates the Darwin host, which the Linux check skips (the nix-check skill's step 3).
+      # Instantiates the Darwin host, which the Linux check skips (as the nix-check skill does).
       - run: nix flake check --all-systems --no-build
       # The pre-commit hook's, for changes that skip it: Dependabot's action bumps.
       - run: nix develop -c pre-commit run zizmor --all-files

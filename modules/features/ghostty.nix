@@ -12,12 +12,15 @@
 
   flake.modules.homeManager.ghostty =
     { config, pkgs, ... }:
+    let
+      themes.gruvbox = "light:Gruvbox Light,dark:Gruvbox Dark";
+    in
     {
       programs.ghostty = {
         enable = true;
         package = pkgs.ghostty-bin;
         settings = {
-          theme = { gruvbox = "light:Gruvbox Light,dark:Gruvbox Dark"; }.${config.fleet.style.theme};
+          theme = themes.${config.fleet.style.theme};
           font-family = config.fleet.style.font;
           font-size = 14;
           # The right one keeps typing ~ (Option+N) and accents.
