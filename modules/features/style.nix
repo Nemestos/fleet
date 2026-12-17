@@ -12,7 +12,7 @@ in
     };
 
   flake.modules.homeManager.style =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       options.fleet.style = {
         font = lib.mkOption {
@@ -27,12 +27,22 @@ in
         };
       };
 
-      # The very build the system installs: home-manager shares the system's pkgs.
-      config.fleet.checks.style-font-installed = ''
-        if [ ! -e "/Library/Fonts/Nix Fonts/${baseNameOf (font pkgs)}" ]; then
-          echo "not in /Library/Fonts/Nix Fonts: ${baseNameOf (font pkgs)}"
-          exit 1
-        fi
-      '';
+      config.fleet.checks = {
+        # The very build the system installs: home-manager shares the system's pkgs.
+        style-font-installed = ''
+          if [ ! -e "/Library/Fonts/Nix Fonts/${baseNameOf (font pkgs)}" ]; then
+            echo "not in /Library/Fonts/Nix Fonts: ${baseNameOf (font pkgs)}"
+            exit 1
+          fi
+        '';
+        # Relies on Spotlight's index: the family is named inside the font files, not by their paths.
+        style-font-family = ''
+          query=${lib.escapeShellArg "kMDItemFonts == '${config.fleet.style.font}'"}
+          if [ -z "$(/usr/bin/mdfind -onlyin "/Library/Fonts/Nix Fonts" "$query")" ]; then
+            echo "no font of the family ${config.fleet.style.font} in /Library/Fonts/Nix Fonts"
+            exit 1
+          fi
+        '';
+      };
     };
 }
