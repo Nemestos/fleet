@@ -83,16 +83,25 @@ in
         lib.mapAttrs' (name: lib.nameValuePair "KeyboardShortcuts_${name}") capsoShortcuts
         // {
           exportLocation = "${config.home.homeDirectory}/${screenshots}";
+          SUAutomaticallyUpdate = true; # Sparkle installs updates without asking: brew skips this cask (auto_updates)
         };
       home.file."${screenshots}/.keep".text = ""; # Capso does not create the folder
 
-      fleet.checks.capso-export-location = ''
-        location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
-        if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
-          echo "exportLocation is $location"
-          exit 1
-        fi
-      '';
+      fleet.checks = {
+        capso-export-location = ''
+          location=$(/usr/bin/defaults read com.awesomemacapps.capso exportLocation)
+          if [ "$location" != "${config.home.homeDirectory}/${screenshots}" ]; then
+            echo "exportLocation is $location"
+            exit 1
+          fi
+        '';
+        capso-auto-update = ''
+          if [ "$(/usr/bin/defaults read com.awesomemacapps.capso SUAutomaticallyUpdate 2>&1)" != 1 ]; then
+            echo "Capso asks before installing its updates"
+            exit 1
+          fi
+        '';
+      };
 
       # Not undone by removing the feature: re-enable them in System Settings > Keyboard > Keyboard Shortcuts.
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
