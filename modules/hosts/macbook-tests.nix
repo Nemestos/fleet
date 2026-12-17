@@ -85,6 +85,12 @@ in
       ]);
       expected = true;
     };
+    "test the login shell says so when nix-darwin does not manage the owner" = {
+      expr = failingWith [ { users.knownUsers = lib.mkForce [ ]; } ];
+      expected = [
+        "fish: ${owner.username} must be in users.knownUsers (the owner feature) for its login shell to be set."
+      ];
+    };
     "test nh's cleaning daemon finds Determinate's Nix" = {
       expr = lib.hasPrefix "/nix/var/nix/profiles/default/bin:" (
         system.launchd.daemons.nh-clean.serviceConfig.EnvironmentVariables.PATH or ""
