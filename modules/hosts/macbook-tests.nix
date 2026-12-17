@@ -28,6 +28,20 @@ let
   without = hmOption: [
     { home-manager.users.${owner.username}.programs.${hmOption}.enable = lib.mkForce false; }
   ];
+  # The host choosing otherwise, at its own priority: mkForce would hide a feature without mkDefault.
+  homeWithHost =
+    choices:
+    (config.flake.darwinConfigurations.macbook.extendModules {
+      modules = [
+        {
+          home-manager.sharedModules = lib.mkForce (
+            map (
+              module: if lib.isAttrs module && module ? fleet then lib.recursiveUpdate module choices else module
+            ) system.home-manager.sharedModules
+          );
+        }
+      ];
+    }).config.home-manager.users.${owner.username};
 in
 {
   flake.tests.macbook-integration = {
@@ -137,19 +151,28 @@ in
         worktrunk = false;
       };
     };
-    "test worktrees open the coding agent the agent's feature names, Claude Code here" = {
-      expr = {
-        inherit (home.fleet.codingAgent) command;
-        inherit (home.programs.fish.shellAbbrs) wsc;
-        wtab = lib.hasInfix "set -l cmd claude\n" home.programs.fish.functions.wtab.body;
-        worktrunkHooks = home.programs.worktrunk.claudeCodeIntegration.enable;
+    "test the worktree shortcuts open the agent the host picks, and no other" =
+      let
+        fake = homeWithHost { fleet.codingAgent.command = "fake-agent"; };
+      in
+      {
+        expr = {
+          inherit (fake.programs.fish.shellAbbrs) wsc;
+          functions = lib.mapAttrs (
+            _: function: lib.hasInfix "fake-agent" function.body && !lib.hasInfix "claude" function.body
+          ) { inherit (fake.programs.fish.functions) wtab wsplit; };
+        };
+        expected = {
+          wsc = "wt switch --create -x fake-agent";
+          functions = {
+            wtab = true;
+            wsplit = true;
+          };
+        };
       };
-      expected = {
-        command = "claude";
-        wsc = "wt switch --create -x claude";
-        wtab = true;
-        worktrunkHooks = true;
-      };
+    "test claude -w and isolated subagents go through wt" = {
+      expr = home.programs.worktrunk.claudeCodeIntegration.enable;
+      expected = true;
     };
     "test the terminal and the editor use the installed Nerd Font" = {
       expr = {
