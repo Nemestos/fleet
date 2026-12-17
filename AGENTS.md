@@ -38,10 +38,13 @@ the same commit.
 ## Conventions
 
 - TDD: write the failing test first and run it (red: it must fail for the expected reason), then
-  the code (green), then refactor. Unit: `flake.tests.<feature>`, on helpers in the file's
-  top-level `let`; integration (`modules/hosts/macbook-tests.nix`): what features add up to, or a
-  trap evaluation hides, never a value one file writes as is; on the machine:
-  `fleet.checks.<feature>-<what>`. A test of existing code is still seen failing once.
+  the code (green), then refactor. A test of existing code is still seen failing once.
+- Tests. Unit: `flake.tests.<feature>`, on helpers in the file's top-level `let`; a script's logic
+  (machine check, wrapper): a `<name>-selftest` check, built. Integration
+  (`modules/hosts/macbook-tests.nix`): what features add up to, or a trap evaluation hides, never a
+  value one file writes as is. On the machine, `fleet.checks.<feature>-<what>`: what evaluation
+  cannot see. A setting whose loss would go unnoticed (guard-rail, security, destructive mode) gets
+  a check of its effect there, else the nearest build or evaluation test (homebrew's cleanup).
 - Structure (why: README, "SOLID, the Nix way"): a host lists features only; an app, even a single
   cask, is a feature. A shared list (Dock tiles, `fleet.loginApps`) is filled by each feature, never
   by one that knows the others. A feature that needs another asserts it when nothing else would

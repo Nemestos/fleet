@@ -114,6 +114,7 @@ Next to the code they test, and run by `nix flake check`:
 |---|---|
 | unit | `flake.tests.<feature>` in the feature's file ([nix-unit](https://github.com/nix-community/nix-unit)) |
 | integration | `hosts/macbook-tests.nix` (nix-unit), on the host's evaluated configuration |
+| script | `checks.<name>-selftest` beside the script (a machine check, a wrapper), built |
 | on the machine | `fleet.checks.<feature>-<what>` (`features/verify.nix`), run by `fleet-verify` after an activation |
 
 What each level checks, TDD, and the commands that run them alone: AGENTS.md.
