@@ -162,6 +162,7 @@ in
         "omp-runs"
         "omp-settings"
         "omp-skills"
+        "one-password-commit-signing"
         "secrets-decrypted"
         "security-firewall"
         "security-sudo-cache"

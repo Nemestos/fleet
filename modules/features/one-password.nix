@@ -27,5 +27,15 @@ in
         signByDefault = true;
         allowedSigners = ''${owner.email} namespaces="git" ${owner.sshPublicKey}'';
       };
+      # --global: the user's default, whatever repository the check runs in.
+      fleet.checks.one-password-commit-signing = lib.mkIf (owner.sshPublicKey != null) ''
+        git=${lib.getExe config.programs.git.package}
+        sign=$($git config --global --get commit.gpgsign || true)
+        format=$($git config --global --get gpg.format || true)
+        if [ "$sign" != true ] || [ "$format" != ssh ]; then
+          echo "commit.gpgsign=$sign gpg.format=$format"
+          exit 1
+        fi
+      '';
     };
 }
