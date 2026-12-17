@@ -40,8 +40,10 @@ without Homebrew): even a single cask is a feature.
 features = [ "nix" "fleet-switch" "owner" "security" "home-manager" … "firefox" ];
 ```
 
-Shared values (the owner) live in the flake-parts config and are read by closure
-(`config.flake.meta.owner`), not passed through `specialArgs`.
+Shared values never go through `specialArgs`. The owner's identity is read by closure from the
+flake-parts config (`config.flake.meta.owner`); the macOS account, from `system.primaryUser`, which
+the `owner` feature sets; llm-agents.nix's packages come in as the `llmAgents` module argument,
+which the `nix` feature sets beside their cache.
 
 ### SOLID, the Nix way
 
@@ -55,7 +57,8 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 - **I**: modules are published per class (`darwin`, `homeManager`), so each evaluation only gets what it uses.
 - **D**: features depend on upstream options (nix-darwin, home-manager): stable interfaces, never another feature's code.
   Custom options are only added for real shared abstractions. A dependency between features is
-  explicit, never a silent no-op: an assertion, or a shared list each feature fills (AGENTS.md, Conventions).
+  explicit, never a silent no-op: an assertion, a shared list each feature fills (AGENTS.md,
+  Conventions), or a module argument (`llmAgents`), whose absence fails evaluation.
 
 ## Packages
 
