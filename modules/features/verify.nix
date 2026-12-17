@@ -52,8 +52,8 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      checks.fleet-verify =
-        pkgs.runCommand "fleet-verify-test"
+      checks.fleet-verify-selftest =
+        pkgs.runCommand "fleet-verify-selftest"
           {
             nativeBuildInputs = [
               (verifier pkgs {

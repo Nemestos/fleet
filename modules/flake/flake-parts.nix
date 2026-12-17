@@ -12,8 +12,8 @@
     "test Linux checks everything but the host's build" = {
       expr = builtins.attrNames config.flake.checks.x86_64-linux or { };
       expected = [
-        "fleet-switch"
-        "fleet-verify"
+        "fleet-switch-selftest"
+        "fleet-verify-selftest"
         "nix-unit"
         "treefmt"
       ];
