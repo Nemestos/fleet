@@ -29,6 +29,12 @@ in
       pkgs,
       ...
     }:
+    let
+      # Secrets included: the key check compares them, nothing prints them.
+      providerField =
+        id: field:
+        "${cli} config dump --show-secrets --format json | ${lib.getExe pkgs.jq} -r '.providers[] | select(.id == \"${id}\") | .${field}'";
+    in
     {
       assertions = [
         {
@@ -48,20 +54,21 @@ in
 
       fleet.checks = {
         codexbar-claude-source = ''
-          source=$(${cli} config dump --format json \
-            | ${lib.getExe pkgs.jq} -r '.providers[] | select(.id == "claude") | .source')
+          source=$(${providerField "claude" "source"})
           if [ "$source" != cli ]; then
             echo "Claude source is $source"
             exit 1
           fi
         '';
         codexbar-opencodego-enabled = ''
-          ${cli} config dump --format json \
-            | ${lib.getExe pkgs.jq} -e '.providers[] | select(.id == "opencodego") | .enabled' >/dev/null
+          enabled=$(${providerField "opencodego" "enabled"})
+          if [ "$enabled" != true ]; then
+            echo "OpenCode Go is not enabled"
+            exit 1
+          fi
         '';
         codexbar-opencodego-key = ''
-          stored=$(${cli} config dump --show-secrets --format json \
-            | ${lib.getExe pkgs.jq} -r '.providers[] | select(.id == "opencodego") | .apiKey')
+          stored=$(${providerField "opencodego" "apiKey"})
           if [ "$stored" != "$(cat ${osConfig.sops.secrets.opencode-api-key.path})" ]; then
             echo "CodexBar's OpenCode Go key is not the one in secrets/secrets.yaml"
             exit 1
