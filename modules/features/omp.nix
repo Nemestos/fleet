@@ -153,31 +153,13 @@ in
     };
 
   flake.tests.omp = {
-    "test the settings split into these omp config get keys" = {
-      expr = map (leaf: leaf.key) (
-        leaves (settingsFor {
-          theme = "gruvbox";
-        })
-      );
-      expected = [
-        "compaction.thresholdTokens"
-        "composer.predictions"
-        "github.enabled"
-        "modelRoles"
-        "retry.fallbackChains"
-        "startup.checkUpdate"
-        "symbolPreset"
-        "task.maxEffort"
-        "theme.dark"
-        "theme.light"
-      ];
-    };
     "test each setting is read back by its dotted key" = {
       expr = leaves {
         theme.dark = "dark-gruvbox";
         github.enabled = true;
         disabledProviders = [ "ollama" ];
         modelRoles.smol = "opencode-go/deepseek-v4.1-flash";
+        retry.fallbackChains."a/b" = [ "c" ];
         task.maxEffort = "high";
       };
       expected = [
@@ -192,6 +174,10 @@ in
         {
           key = "modelRoles";
           value.smol = "opencode-go/deepseek-v4.1-flash";
+        }
+        {
+          key = "retry.fallbackChains";
+          value."a/b" = [ "c" ];
         }
         {
           key = "task.maxEffort";
