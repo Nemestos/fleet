@@ -22,8 +22,6 @@ the same commit.
 - Flakes only see files git knows about: `git add -N` a new file before building it.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
-- The nix-unit check gets the top-level inputs from the store, not nested ones: add a new nested
-  input by hand (`modules/flake/tests.nix`, as `"nix-homebrew/brew-src"`), or the check fetches it.
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
 - Never change `system.stateVersion` or `home.stateVersion`.
 - `builtins.fromJSON` refuses text that names a store path: in a test,

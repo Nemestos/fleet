@@ -9,14 +9,8 @@
         package = pkgs.nix-unit; # from the binary cache
         # llm-agents' `packages` evaluates every package's meta, and autolith's fetches at evaluation (numtide/llm-agents.nix#13800).
         allowNetwork = true;
-        # Every input the check reads, passed from the store instead of fetched again; nested ones by hand.
-        inputs = removeAttrs inputs [ "self" ] // {
-          "nix-homebrew/brew-src" = inputs.nix-homebrew.inputs.brew-src;
-          "determinate/nix" = inputs.determinate.inputs.nix;
-          "llm-agents/nixpkgs" = inputs.llm-agents.inputs.nixpkgs;
-          "llm-agents/systems" = inputs.llm-agents.inputs.systems;
-          "llm-agents/bun2nix" = inputs.llm-agents.inputs.bun2nix;
-        };
+        # The top-level inputs from the store, not fetched again; nested ones are fetched (allowNetwork).
+        inputs = removeAttrs inputs [ "self" ];
       };
     };
 }
