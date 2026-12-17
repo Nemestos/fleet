@@ -2,18 +2,24 @@
 {
   flake.tests.owner = {
     # A new owner edits this file only (README, Usage).
-    "test no other module names the owner's account" = {
-      expr = map (file: lib.removePrefix "${toString ../.}/" (toString file)) (
-        lib.filter (
+    "test no other file names the owner's account" =
+      let
+        root = ../..;
+        # Links are left out (their targets are read); secrets/ is ciphertext.
+        files = lib.fileset.difference (lib.fileset.fileFilter (file: file.type == "regular") root) (
+          lib.fileset.unions [
+            ./owner.nix
+            (root + "/secrets")
+          ]
+        );
+        namesOwner =
           file:
-          file != ./owner.nix
-          && lib.hasInfix (lib.toLower config.flake.meta.owner.username) (
-            lib.toLower (builtins.readFile file)
-          )
-        ) (lib.filesystem.listFilesRecursive ../.)
-      );
-      expected = [ ];
-    };
+          lib.hasInfix (lib.toLower config.flake.meta.owner.username) (lib.toLower (builtins.readFile file));
+      in
+      {
+        expr = map (lib.path.removePrefix root) (lib.filter namesOwner (lib.fileset.toList files));
+        expected = [ ];
+      };
   };
 
   flake.meta.owner = {
