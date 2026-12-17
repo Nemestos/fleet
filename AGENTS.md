@@ -14,13 +14,8 @@ the same commit.
   (`.#tests` runs them twice: as written, and as the check copies them). One check:
   `nix build .#checks.aarch64-darwin.<name> -L`.
 - Build without activating: `nh darwin build .` (shows the package diff against the running system).
-- Read options and values: the `nix-lookup` skill. Activate: the `activate` skill (`fleet-switch`,
-  then `fleet-verify`).
-
-## Look things up in the pinned sources, not from memory
-
-Inputs follow nixpkgs-unstable and home-manager master: option names move. The `nix-lookup`
-skill reads options, versions, flags and the binary cache from the pinned inputs.
+- Options, versions, flags, the cache, values: the `nix-lookup` skill reads the pinned inputs; never
+  from memory (nixpkgs-unstable and home-manager master move names). Activate: the `activate` skill.
 
 ## Gotchas
 
@@ -53,15 +48,13 @@ skill reads options, versions, flags and the binary cache from the pinned inputs
   fail (no option missing), tested with `failingWith`.
 - No derivation of ours: the most current cached one (nixpkgs, a flake, a cask: README, "Packages").
 - One fact, one place: elsewhere, a pointer. The README gives what the user types or sees
-  (shortcuts, schedules), and for the rest what and in which file, not the values (models, lists).
+  (shortcuts, schedules), updated with it, and for the rest what and in which file, not the values.
   The owner's account and repository are named only in `meta/owner.nix` (tested).
 - Comments only where the code cannot say it: a trap, a constraint, a magic value. Never one that
   restates the line or the name. One line; the rest goes in the commit body. English.
 - Commit messages: `<feature or area>: <what changed>`, lowercase, body explaining why.
-- Update README.md when a user-facing shortcut, feature or command changes.
-- Done means: `nix fmt`, `nix flake check`, `nh darwin build`, committed, merged into main
-  (`wt merge`), main activated, the result checked on the machine, main pushed and its CI green. A
-  structural change also passes the `review` skill.
+- Done means: the `nix-check` skill passes, committed, then the `activate` skill to its end (main
+  merged, activated, checked on the machine, pushed, CI green). A structural change also passes `review`.
 
 ## Worktrees
 
@@ -75,4 +68,4 @@ ready (hooks in `features/worktrees.nix`). Stage only the paths you changed (`gi
 For any coding agent, in `.agents/`: the skills (`skills/<name>/SKILL.md`, Agent Skills
 format). An agent's own files (`.claude/`) only adapt them, as its feature adapts
 `features/coding-agents.nix`. `git commit` formats and lints (pre-commit): on failure, fix and
-commit again, never `--no-verify`. Without subagents, run the `nix-check` skill in the session.
+commit again, never `--no-verify`.

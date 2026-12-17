@@ -2,8 +2,7 @@
 
 ## Claude Code
 
-- `.claude/` adapts `.agents/`: skills are links, each subagent preloads the skill of its name.
-  Write the substance in `.agents/`.
+- `.claude/` links the skills; each subagent preloads the skill of its name.
 - Work in your own worktree (`claude -w` and `isolation: "worktree"` go through `wt`); leave it with
   `ExitWorktree` (`keep`) before merging. Run everything yourself, activation included: don't hand
   commands back to the user.
