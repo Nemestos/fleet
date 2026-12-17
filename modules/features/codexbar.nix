@@ -11,6 +11,7 @@ in
       homebrew.casks = [ "codexbar" ];
 
       sops.secrets.opencode-api-key.owner = config.system.primaryUser;
+      # Not undone by removing the feature: `codexbar config clear-credential --provider opencodego --api-key`.
       # After sops-nix's own postActivation (mkAfter): home-manager's would read the previous key.
       system.activationScripts.postActivation.text = lib.mkOrder 1600 ''
         if [ -x ${cli} ]; then
@@ -46,6 +47,7 @@ in
       fleet.loginApps.codexbar = app;
 
       # The CLI source (`/usage`): OAuth's Keychain access breaks at Claude Code's next token write.
+      # Not undone by removing the feature: `codexbar config set-source --provider claude --source auto`.
       home.activation.codexbarClaudeSource = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [ -x ${cli} ]; then
           run ${cli} config set-source --provider claude --source cli >/dev/null

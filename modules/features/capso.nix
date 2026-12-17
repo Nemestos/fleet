@@ -94,6 +94,7 @@ in
         fi
       '';
 
+      # Not undone by removing the feature: re-enable them in System Settings > Keyboard > Keyboard Shortcuts.
       home.activation.disableScreenshotHotkeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList disable screenshotHotkeys)}
         # Applies it without logging out.
