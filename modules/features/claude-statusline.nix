@@ -5,7 +5,12 @@ let
   glyph = escape: builtins.fromJSON ''"${escape}"'';
 
   segment =
-    name: background: icon: widgets:
+    {
+      name,
+      background,
+      icon,
+      widgets,
+    }:
     lib.imap0
       (
         i: attrs:
@@ -66,18 +71,53 @@ in
           };
           lines = [
             (lib.concatLists [
-              (segment "dir" "bgBlue" "\\uf07c" [
-                {
-                  type = "current-working-dir";
-                  metadata.fishStyle = "true";
-                }
-              ])
-              (segment "git" "bgGreen" "\\ue725" [ { type = "git-branch"; } ])
-              (segment "model" "bgMagenta" "\\udb81\\udea9" [ { type = "model"; } ])
-              (segment "effort" "bgYellow" "\\uf0e7" [ { type = "thinking-effort"; } ])
-              (segment "context" "bgCyan" "\\udb82\\uddd1" [ { type = "context-percentage"; } ])
-              (segment "block" "bgWhite" "\\udb80\\udd50" (withReset "session-usage" "reset-timer"))
-              (segment "week" "bgBrightBlack" "\\udb80\\udced" (withReset "weekly-usage" "weekly-reset-timer"))
+              (segment {
+                name = "dir";
+                background = "bgBlue";
+                icon = "\\uf07c";
+                widgets = [
+                  {
+                    type = "current-working-dir";
+                    metadata.fishStyle = "true";
+                  }
+                ];
+              })
+              (segment {
+                name = "git";
+                background = "bgGreen";
+                icon = "\\ue725";
+                widgets = [ { type = "git-branch"; } ];
+              })
+              (segment {
+                name = "model";
+                background = "bgMagenta";
+                icon = "\\udb81\\udea9";
+                widgets = [ { type = "model"; } ];
+              })
+              (segment {
+                name = "effort";
+                background = "bgYellow";
+                icon = "\\uf0e7";
+                widgets = [ { type = "thinking-effort"; } ];
+              })
+              (segment {
+                name = "context";
+                background = "bgCyan";
+                icon = "\\udb82\\uddd1";
+                widgets = [ { type = "context-percentage"; } ];
+              })
+              (segment {
+                name = "block";
+                background = "bgWhite";
+                icon = "\\udb80\\udd50";
+                widgets = withReset "session-usage" "reset-timer";
+              })
+              (segment {
+                name = "week";
+                background = "bgBrightBlack";
+                icon = "\\udb80\\udced";
+                widgets = withReset "weekly-usage" "weekly-reset-timer";
+              })
             ])
           ];
         }
@@ -120,7 +160,12 @@ in
       expected = 4;
     };
     "test segment: icon first, unpadded, then raw widgets, one background, numbered ids" = {
-      expr = segment "git" "bgGreen" "\\ue725" [ { type = "git-branch"; } ];
+      expr = segment {
+        name = "git";
+        background = "bgGreen";
+        icon = "\\ue725";
+        widgets = [ { type = "git-branch"; } ];
+      };
       expected = [
         {
           id = "git-0";
@@ -138,7 +183,13 @@ in
       ];
     };
     "test segment: a widget's own attributes win" = {
-      expr = (lib.last (segment "s" "bgBlue" "\\uf07c" [ { rawValue = false; } ])).rawValue;
+      expr =
+        (lib.last (segment {
+          name = "s";
+          background = "bgBlue";
+          icon = "\\uf07c";
+          widgets = [ { rawValue = false; } ];
+        })).rawValue;
       expected = false;
     };
     "test withReset: usage, separator, then reset timer" = {
