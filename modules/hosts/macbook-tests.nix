@@ -166,6 +166,7 @@ in
         "security-firewall"
         "security-sudo-cache"
         "security-sudo-touch-id"
+        "ssh-github-strict-host-key"
       ];
     };
     # Home-manager activates before sops-nix writes /run/secrets: a step there reads the previous value.

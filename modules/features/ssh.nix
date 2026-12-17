@@ -8,6 +8,15 @@
   };
 
   flake.modules.homeManager.ssh = {
+    # `ssh -G` prints the options in effect, `yes` as `true`.
+    fleet.checks.ssh-github-strict-host-key = ''
+      options=$(/usr/bin/ssh -G github.com)
+      if ! /usr/bin/grep -qix 'stricthostkeychecking true' <<< "$options"; then
+        /usr/bin/grep -i '^stricthostkeychecking ' <<< "$options"
+        exit 1
+      fi
+    '';
+
     # ssh does not create the ControlPath folder.
     home.file.".ssh/control/.keep".text = "";
 
