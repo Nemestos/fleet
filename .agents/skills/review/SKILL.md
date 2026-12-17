@@ -16,7 +16,10 @@ file that reads or sets what it changed. Verify each finding in the code (`path:
    a fact or a comment does not: one fact, one place wins.
 3. **Tests**: each at the level AGENTS.md gives; one that copies its subject, or checks a name
    nothing defines any more, goes. Mutate 5 changed lines (in an audit, the guard-rails): a value,
-   a condition, a line removed; each must fail a test or a check, else the line is untested.
+   a condition, a line removed; each must fail a test or a check, else the line is untested. A
+   mutation only a `fleet.checks` kills: evaluate its text,
+   `nix eval --raw .#darwinConfigurations.macbook.config.home-manager.users.<user>.fleet.checks.<name>`,
+   run it read-only on the machine (it must pass), and confirm its condition reads the mutated setting.
 4. **Responsibilities**: a file with several concerns splits; a feature too thin to stand alone
    joins its natural home.
 5. **Docs**: the README follows AGENTS.md ("One fact, one place"); CLAUDE.md and AGENTS.md fit

@@ -13,8 +13,8 @@ An agent's shell has no TTY, so `sudo` cannot prompt. Passwordless sudo was reje
 (security). Use an askpass program instead: Touch ID (`pam_tid`, from the `security` feature)
 normally approves; the password dialog is the fallback. The user approves each run.
 
-1. In the worktree: `nix fmt` and `nix flake check` pass, `nh darwin build` builds and its package
-   diff shows what you expect, and the change is committed (AGENTS.md, Conventions).
+1. In the worktree: the `nix-check` skill passed and the change is committed (AGENTS.md,
+   Conventions).
 2. Leave the worktree first (the merge deletes it: the session must not be working in it), then
    merge into main: `wt -C <worktree path> merge --no-squash --yes`. It rebases on main, runs
    `nix flake check`, fast-forwards main (the main checkout follows), then removes the worktree
