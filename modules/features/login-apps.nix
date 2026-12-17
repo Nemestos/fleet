@@ -31,7 +31,7 @@
 
         fleet.checks = lib.mapAttrs' (
           name: _:
-          lib.nameValuePair "${name}-agent-loaded" ''
+          lib.nameValuePair "login-apps-${name}" ''
             agent=$(/bin/launchctl print "gui/$(id -u)/org.nix-community.home.${name}")
             if ! /usr/bin/grep -Eq '^[[:space:]]+properties = .*runatload' <<<"$agent"; then
               echo "${name}'s agent is loaded but does not run at load"
