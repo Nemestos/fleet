@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, ... }:
 let
   inherit (config.flake.meta) owner;
 in
@@ -12,6 +12,7 @@ in
         home = "/Users/${owner.username}";
       };
     };
-    system.primaryUser = lib.mkDefault owner.username;
+    # The account the other features act on: one host, one user, the owner.
+    system.primaryUser = owner.username;
   };
 }
