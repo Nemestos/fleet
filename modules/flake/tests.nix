@@ -20,6 +20,7 @@
             git-hooks
             nix-unit
             claude-plugins-official
+            janestreet-agent-skills
             determinate
             llm-agents
             sops-nix

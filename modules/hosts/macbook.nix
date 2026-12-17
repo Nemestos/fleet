@@ -31,6 +31,7 @@ let
     "coding-agents"
     "claude-code"
     "omp"
+    "socratic-tutor"
     "claude-statusline"
     "codexbar"
     "worktrees"

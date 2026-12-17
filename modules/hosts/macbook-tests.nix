@@ -130,6 +130,7 @@ in
         "capso-export-location"
         "claude-code-context"
         "claude-code-plugins"
+        "claude-code-skills"
         "claude-statusline-renders"
         "codexbar-agent-loaded"
         "codexbar-claude-source"
@@ -144,6 +145,7 @@ in
         "omp-opencode-key"
         "omp-runs"
         "omp-settings"
+        "omp-skills"
         "secrets-decrypted"
         "security-sudo-cache"
       ];
@@ -175,6 +177,17 @@ in
         RunAtLoad = true;
         bundle = null;
       });
+    };
+    "test each agent reads the shared skills from its own directory" = {
+      expr = lib.sort lib.lessThan (
+        lib.filter (lib.hasSuffix "/socratic-tutor") (
+          lib.mapAttrsToList (_: file: file.target) home.home.file
+        )
+      );
+      expected = [
+        ".claude/skills/socratic-tutor"
+        ".omp/agent/skills/socratic-tutor"
+      ];
     };
     "test the official plugins come from the pinned marketplace" = {
       expr =

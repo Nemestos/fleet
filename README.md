@@ -128,7 +128,9 @@ Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by 
 `.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
 format: `activate`, `new-feature`, `nix-check` runs the checks and the build, `nix-lookup` reads the
 pinned sources, `review` audits the architecture against these rules). Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
-declares what any agent provides (the command `wsc`, `wtab` and `wsplit` open), and each agent's
+declares what any agent provides (the command `wsc`, `wtab` and `wsplit` open) and the user-wide
+skills every agent gets, each one a feature taken from its upstream repository, pinned by
+`flake.lock` (`features/socratic-tutor.nix`: "teach me", "quiz me", "drill me"); each agent's
 feature fills it in.
 
 To use another agent, write its feature (`features/<agent>.nix`) and list it in the host, in
@@ -138,6 +140,7 @@ place of `claude-code` or beside it:
   With two agents, the host sets the option to the one it prefers;
 - AGENTS.md and `.agents/skills/` need nothing if it reads them, as OpenCode, Oh My Pi and pi
   do; otherwise link the skills from its own directory, as `.claude/skills/` does;
+- install `fleet.codingAgent.skills` in its user skills directory (`~/.omp/agent/skills/` for omp);
 - if it has subagents, add one per skill that keeps long output out of the session (`nix-check`,
   `nix-lookup`) in its own directory, each loading the skill of its name (see `.claude/agents/`);
   add nixd as its language server if it does not detect nixd on its own.

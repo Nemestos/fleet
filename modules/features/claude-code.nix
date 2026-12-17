@@ -52,6 +52,8 @@ in
           );
         };
 
+        inherit (config.fleet.codingAgent) skills;
+
         # The built-in Explore runs on the main model since v2.1.198: searching needs no Opus.
         agents.Explore = ''
           ---
@@ -82,6 +84,13 @@ in
           fi
         done
       '';
+
+      fleet.checks.claude-code-skills = lib.concatMapStrings (name: ''
+        if [ ! -f "$HOME/.claude/skills/${name}/SKILL.md" ]; then
+          echo "skill ${name} not in ~/.claude/skills"
+          exit 1
+        fi
+      '') (lib.attrNames config.fleet.codingAgent.skills);
 
       fleet.checks.claude-code-context = ''
         settings="$HOME/.claude/settings.json"

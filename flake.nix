@@ -43,6 +43,10 @@
       url = "github:anthropics/claude-plugins-official";
       flake = false;
     };
+    janestreet-agent-skills = {
+      url = "github:janestreet/agent_skills";
+      flake = false;
+    };
     nix-unit = {
       url = "github:nix-community/nix-unit";
       inputs = {

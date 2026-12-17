@@ -68,7 +68,12 @@ in
   flake.modules.darwin.omp.sops.secrets.opencode-api-key.owner = owner.username;
 
   flake.modules.homeManager.omp =
-    { osConfig, pkgs, ... }:
+    {
+      config,
+      osConfig,
+      pkgs,
+      ...
+    }:
     let
       package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp;
       # Read at each start, not stored: a rotated secret needs no rebuild.
@@ -95,10 +100,32 @@ in
 
       home.packages = [ omp ];
 
-      # omp finds nixd only on PATH: an override of its built-in server, not a new one.
-      home.file.".omp/agent/lsp.json".text = builtins.toJSON {
-        nixd.command = lib.getExe pkgs.nixd;
-      };
+      home.file = {
+        # omp finds nixd only on PATH: an override of its built-in server, not a new one.
+        ".omp/agent/lsp.json".text = builtins.toJSON {
+          nixd.command = lib.getExe pkgs.nixd;
+        };
+      }
+      # omp reads ~/.claude/skills only as a project's, from a directory under $HOME outside a repo.
+      // lib.mapAttrs' (
+        name: source:
+        lib.nameValuePair ".omp/agent/skills/${name}" {
+          inherit source;
+          recursive = true;
+        }
+      ) config.fleet.codingAgent.skills;
+
+      # native:user: from $HOME, omp also lists ~/.claude/skills, as claude:project.
+      fleet.checks.omp-skills = ''
+        found=$(cd "$HOME" && ${lib.getExe omp} skill list --json \
+          | ${lib.getExe pkgs.jq} -r '.skills[] | select(.source == "native:user") | .name')
+      ''
+      + lib.concatMapStrings (name: ''
+        if ! grep -qx ${name} <<<"$found"; then
+          echo "omp does not list the skill ${name} from ~/.omp/agent/skills"
+          exit 1
+        fi
+      '') (lib.attrNames config.fleet.codingAgent.skills);
 
       # A key stored by `/login` wins over the environment.
       fleet.checks.omp-opencode-key = ''
