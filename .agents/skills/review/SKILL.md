@@ -5,22 +5,25 @@ description: Review fleet's architecture against its own rules (SOLID as the REA
 
 # Review the architecture
 
-Report; change nothing. Read the README ("SOLID, the Nix way", "Packages", "Tests") and
+Report; change nothing but the mutations below, each restored. Read the README ("SOLID, the Nix way", "Packages", "Tests") and
 AGENTS.md, then the whole tree, or after a change its diff and every file that reads or sets what
 it changed. Verify each finding in the code (`path:line`): no assumed finding.
 
 1. **Dependencies**: AGENTS.md's structure rules: assertions seen firing (`failingWith`), shared
    lists each feature fills.
 2. **Duplication**: one value, list or rule in two places (code, tests, README, AGENTS.md, skills,
-   CI): keep it where it applies, a pointer elsewhere. A pattern seen twice waits for the third.
+   CI): keep it where it applies, a pointer elsewhere. Code repeated twice waits for the third;
+   a fact or a comment does not: one fact, one place wins.
 3. **Tests**: each at the level AGENTS.md gives; one that copies its subject, or checks a name
-   nothing defines any more, goes.
+   nothing defines any more, goes. Mutate 5 changed lines (in an audit, the guard-rails): a value,
+   a condition, a line removed; each must fail a test or a check, else the line is untested.
 4. **Responsibilities**: a file with several concerns splits; a feature too thin to stand alone
    joins its natural home.
 5. **Docs**: the README follows AGENTS.md ("One fact, one place"); CLAUDE.md and AGENTS.md fit
    their shared budget (`modules/flake/agents.nix`) without repeats.
 6. **Abstractions**: each one pays for itself now; over-engineering is a finding too.
-7. **CI and hooks**: a check only a local hook runs is skipped by outside changes (Dependabot).
+7. **CI and hooks**: main's CI is green and recent (`gh run list -b main -L1`); a check only a
+   local hook runs is skipped by outside changes (Dependabot).
 
 Report findings ranked by impact, each with `path:line`, the problem, why it matters and a
 concrete fix; "to do" (clear wins) apart from "to discuss" (trade-offs); then what is already
