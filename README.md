@@ -56,7 +56,7 @@ Shared values (the owner) live in the flake-parts config and are read by closure
 ## Packages
 
 Never a package of ours: an existing, maintained one, configured through its module when there is
-one. No source is preferred; take the one that keeps the tool current, cached and configurable:
+one. A wrapper or a script (`omp`'s, `fleet-switch`) is not a package: it adds no software. No source is preferred; take the one that keeps the tool current, cached and configurable:
 
 - **nixpkgs** (`environment.systemPackages`, `home.packages`, or a nix-darwin/home-manager module),
   pinned by `flake.lock` and cached by cache.nixos.org (the `nix-lookup` skill checks). Example: the

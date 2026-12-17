@@ -50,7 +50,8 @@ the same commit.
   cask, is a feature. A shared list (Dock tiles, `fleet.loginApps`) is filled by each feature, never
   by one that knows the others. A feature that needs another asserts it when nothing else would
   fail (no option missing), tested with `failingWith`.
-- No derivation of ours: the most current cached one (nixpkgs, a flake, a cask: README, "Packages").
+- No package of our own (a wrapper or a script is not one): the most current cached one (nixpkgs,
+  a flake, a cask: README, "Packages").
 - One fact, one place: elsewhere, a pointer. The README gives what the user types or sees
   (shortcuts, schedules), updated with it, and for the rest what and in which file, not the values.
   The owner's account and repository are named only in `meta/owner.nix` (tested).
