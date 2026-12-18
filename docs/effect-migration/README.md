@@ -47,5 +47,4 @@ Relire ce README, puis le document de l'étape en cours. Les stories S0 à S9 so
 [04-user-stories.md](04-user-stories.md). Toute la discussion est en français, mais le code et
 les commits restent en anglais (AGENTS.md).
 
-Ces fichiers sont sur la branche `docs/effect-migration` (worktree
-`~/dev/fleet.docs-effect-migration`), commités, pas mergés dans main.
+Ces fichiers sont dans main, sous `docs/effect-migration/`.
