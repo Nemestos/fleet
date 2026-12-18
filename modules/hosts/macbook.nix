@@ -36,6 +36,7 @@ let
     "socratic-tutor"
     "claude-statusline"
     "codexbar"
+    "herdr"
     "worktrees"
     "verify"
   ];

@@ -235,6 +235,9 @@ After the first activation:
   --provider claude` prints the same. OpenCode Go uses the API key from the secrets
   (`opencode-api-key`); `codexbar usage --provider opencodego` shows the 5-hour, weekly and
   monthly limits.
+- herdr (`features/herdr.nix`), a terminal multiplexer for coding agents: `herdr` in a project
+  opens or reattaches its session; prefix `ctrl+b`, `prefix+q` detaches, `herdr server stop`
+  ends it. Its updates come with the weekly lock update, not `herdr update`.
 - Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
   layout puts behind Option, such as `~` (Option+N).
 
