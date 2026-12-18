@@ -203,6 +203,8 @@ in
         expected = {
           present = [
             ".claude/skills/herdr-core"
+            ".config/herdr-app/themes/gruvbox-dark.json"
+            ".config/herdr-app/themes/gruvbox-light.json"
             ".config/herdr-core/templates/implementer.md"
             ".config/herdr-core/templates/reviewer.md"
           ];
@@ -218,12 +220,24 @@ in
           ghostty = styled.programs.ghostty.settings.font-family;
           zed = styled.programs.zed-editor.userSettings.buffer_font_family;
           zedTerminal = styled.programs.zed-editor.userSettings.terminal.font_family;
+          herdr = styled.programs.herdr.desktop.settings.font;
         };
         expected = {
           ghostty = [ "Fake Mono" ];
           zed = "Fake Mono";
           zedTerminal = "Fake Mono";
+          herdr = "Fake Mono";
         };
       };
+    # Herdr knows no gruvbox: a theme it is not given a file for is none of its own.
+    "test herdr's light and dark themes are files it is given" = {
+      expr = lib.mapAttrs (
+        _: name: home.xdg.configFile ? "herdr-app/themes/${name}.json"
+      ) home.programs.herdr.desktop.settings.theme;
+      expected = {
+        light = true;
+        dark = true;
+      };
+    };
   };
 }

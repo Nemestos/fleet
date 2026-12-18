@@ -242,7 +242,8 @@ After the first activation:
   their state themselves. Claude Code drives the others when asked ("with Herdr, have a reviewer
   look at…": `hc run --bg reviewer …`); the roles, `reviewer` and `implementer` on OpenCode, are
   herdr-core templates (`features/opencode.nix`). Make worktrees with `wtab`, not the app's New
-  worktree, which skips worktrunk's hooks (the devShell).
+  worktree, which skips worktrunk's hooks (the devShell). Its look follows `fleet.style`, with
+  Ghostty's colors; a theme picked in the app wins over it.
 - Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
   layout puts behind Option, such as `~` (Option+N).
 

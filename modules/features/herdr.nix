@@ -18,6 +18,38 @@ in
 
   flake.modules.homeManager.herdr =
     { config, pkgs, ... }:
+    let
+      inherit (config.fleet) style;
+      # Herdr ships no gruvbox: its themes are Ghostty's, from Ghostty's own files.
+      themes.gruvbox = {
+        light = "Gruvbox Light";
+        dark = "Gruvbox Dark";
+      };
+      themeName = ghosttyName: lib.toLower (lib.replaceStrings [ " " ] [ "-" ] ghosttyName);
+      herdrTheme =
+        ghosttyName:
+        pkgs.runCommand "herdr-theme-${themeName ghosttyName}.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
+          jq -Rs '
+            def byte: ascii_downcase | explode | reduce .[] as $c (0; . * 16 + if $c >= 97 then $c - 87 else $c - 48 end);
+            def hex: [(. / 16 | floor), (. % 16)] | map(if . < 10 then . + 48 else . + 87 end) | implode;
+            def halfway($a; $b): "#" + ([range(0; 3) | . * 2 + 1 | (($a[.:. + 2] | byte) + ($b[.:. + 2] | byte)) / 2 | floor | hex] | add);
+            [splits("\n") | capture("^(?<key>[a-z-]+) = (?<value>.+)$")] as $lines
+            | ($lines | map(select(.key != "palette")) | from_entries) as $colors
+            | {
+                background: $colors.background,
+                foreground: $colors.foreground,
+                # Herdr only paints behind a selection: one Ghostty inverts would hide its text.
+                selection: (if $colors["selection-background"] == $colors.foreground
+                  then halfway($colors.background; $colors.foreground)
+                  else $colors["selection-background"] end),
+                cursor: $colors["cursor-color"],
+                ansi: [$lines[] | select(.key == "palette") | .value | capture("^(?<i>[0-9]+)=(?<color>.+)$")]
+                  | sort_by(.i | tonumber) | map(.color)
+              }
+          ' ${lib.escapeShellArg "${pkgs.ghostty-bin}/Applications/Ghostty.app/Contents/Resources/ghostty/themes/${ghosttyName}"} > $out
+          jq -e '(.ansi | length) == 16 and .selection != .foreground and ([.background, .foreground, .selection, .cursor, .ansi[]] | all(test("^#[0-9a-f]{6}$")))' $out
+        '';
+    in
     {
       options.fleet.herdr.skill = lib.mkOption {
         type = lib.types.path;
@@ -31,7 +63,20 @@ in
           enable = true;
           # Merged, not owned: the app writes its settings from its Settings.
           mutableSettings = true;
+          settings = {
+            theme = lib.mapAttrs (_: themeName) themes.${style.theme};
+            inherit (style) font;
+          };
         };
+
+        xdg.configFile = lib.mkIf config.programs.herdr.desktop.enable (
+          lib.mapAttrs' (
+            _: ghosttyName:
+            lib.nameValuePair "herdr-app/themes/${themeName ghosttyName}.json" {
+              source = herdrTheme ghosttyName;
+            }
+          ) themes.${style.theme}
+        );
 
         fleet.herdr.skill = pkgs.runCommand "herdr-core-skill" { } ''
           mkdir $out
