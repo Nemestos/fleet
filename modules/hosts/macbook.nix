@@ -32,7 +32,6 @@ let
     "secrets"
     "coding-agents"
     "claude-code"
-    "omp"
     "opencode"
     "socratic-tutor"
     "claude-statusline"

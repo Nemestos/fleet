@@ -171,7 +171,6 @@ in
       expected = [
         ".claude/skills/socratic-tutor"
         ".config/opencode/skills/socratic-tutor"
-        ".omp/agent/skills/socratic-tutor"
       ];
     };
     # Built plugins (nixd-lsp) are left out: evaluation cannot look inside them.

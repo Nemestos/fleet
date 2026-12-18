@@ -71,7 +71,7 @@ configurable through its module:
   pinned by `flake.lock` and cached by cache.nixos.org (the `nix-lookup` skill checks). Example: the
   1Password CLI via `programs._1password`.
 - **A maintained flake with a binary cache**, as an input: coding agents and their tools from
-  [llm-agents.nix](https://github.com/numtide/llm-agents.nix) (Claude Code, `omp`, `ccstatusline`),
+  [llm-agents.nix](https://github.com/numtide/llm-agents.nix) (Claude Code, OpenCode, `ccstatusline`),
   updated daily where nixpkgs lags, its cache declared in `features/nix.nix`. Its nixpkgs is not
   made to follow ours, or the cache misses. A home-manager module still configures the tool:
   `programs.claude-code.package` takes the flake's package.
@@ -89,7 +89,7 @@ An app's settings, in this order:
 1. its home-manager or nix-darwin module (`programs.<name>.settings`);
 2. a file in the store (`home.file`, `xdg.configFile`), when the app only reads it;
 3. the app's own way of loading settings from elsewhere (an overlay file, a variable or a flag,
-   set by a wrapper, as `features/omp.nix` does), when it rewrites its own file;
+   set by a wrapper), when it rewrites its own file;
 4. last, an activation script that merges into the app's file, with the reason in the commit.
 
 ## Secrets
@@ -142,9 +142,10 @@ place of `claude-code` or beside it:
 
 - install it and set `fleet.codingAgent.command` with `mkDefault`: the worktree shortcuts open it.
   With two agents, the host sets the option to the one it prefers;
-- AGENTS.md and `.agents/skills/` need nothing if it reads them, as OpenCode, Oh My Pi and pi
-  do; otherwise link the skills from its own directory, as `.claude/skills/` does;
-- install `fleet.codingAgent.skills` in its user skills directory (`~/.omp/agent/skills/` for omp);
+- AGENTS.md and `.agents/skills/` need nothing if it reads them, as OpenCode does; otherwise link
+  the skills from its own directory, as `.claude/skills/` does;
+- install `fleet.codingAgent.skills` in its user skills directory (`~/.config/opencode/skills/`
+  for OpenCode);
 - if it has subagents, add one per skill that keeps long output out of the session (`nix-check`,
   `nix-lookup`) in its own directory, each loading the skill of its name (see `.claude/agents/`);
   add nixd as its language server if it does not detect nixd on its own.
@@ -159,16 +160,6 @@ and for git's irreversible commands, auto mode told what fleet is, `Explore` on 
 such as `/hookify`, are listed there), and none of the claude.ai account's connectors, skills or
 plugins, which every session would otherwise load. The two files
 Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).
-
-[Oh My Pi](https://omp.sh) (`omp`), beside it (`features/omp.nix`; from llm-agents.nix): it reads AGENTS.md
-and the skills as they are; `.omp/agents/` turns `nix-check` and `nix-lookup` into its subagents;
-nixd is its Nix language server (`~/.omp/agent/lsp.json`). Its settings (theme, the OpenCode Go
-model of each role, limits; the reasons beside each) are a file in the store that the `omp` wrapper
-loads above `~/.omp/agent/config.yml` (`PI_CONFIG_FILES`), so `/settings` cannot change them; its
-subagents pick their model in `.omp/agents/`. The host keeps Claude Code for the worktree shortcuts. Started in the main
-checkout, `omp` moves itself into a worktree of its own (`.omp/config.yml`; `~/.omp/wt`, branch
-`wt/<date>`), so its status line shows the task's branch, and removes it on exit
-(`.omp/rules/worktree.md` tells it how to merge from there).
 
 ## Usage
 
@@ -226,11 +217,9 @@ After the first activation:
   vault, its settings and plugins come from Sync, not from Nix.
 - Claude Code: run `claude` once to sign in. The Claude desktop app, pinned in the Dock, is its own
   feature (`features/claude-desktop.nix`) and signs in apart.
-- Oh My Pi: its OpenCode Go key comes from the secrets (`opencode-api-key`); a key stored by
-  `/login` would win over it. In the OpenCode Console, set the workspace's privacy so DeepSeek
-  models are allowed (region Global, or training allowed).
 - OpenCode (`opencode`): no `/connect`, its OpenCode Go key comes from the secrets
-  (`opencode-api-key`). Its models, as omp's: `modules/meta/opencode-go.nix`.
+  (`opencode-api-key`). Its models: `modules/meta/opencode-go.nix`. In the OpenCode Console, set
+  the workspace's privacy so DeepSeek models are allowed (region Global, or training allowed).
 - Capso (screenshots) starts at login (`fleet.loginApps`, `features/login-apps.nix`); leave its own **Launch at login** off.
   Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one
@@ -241,8 +230,8 @@ After the first activation:
   (`opencode-api-key`); `codexbar usage --provider opencodego` shows the 5-hour, weekly and
   monthly limits.
 - Herdr (`features/herdr.nix`), the agents' desktop app, pinned in the Dock: its terminals live in
-  herdr-core (`hc`), so closing the window leaves them running. Claude, OpenCode and omp report
-  their state themselves. Claude Code drives the others when asked ("with Herdr, have a reviewer
+  herdr-core (`hc`), so closing the window leaves them running. Claude and OpenCode report their
+  state themselves. Claude Code drives the others when asked ("with Herdr, have a reviewer
   look at…": `hc run --bg reviewer …`); the roles, `reviewer` and `implementer` on OpenCode, are
   herdr-core templates (`features/opencode.nix`). Make worktrees with `wtab`, not the app's New
   worktree, which skips worktrunk's hooks (the devShell). Its look follows `fleet.style`, with

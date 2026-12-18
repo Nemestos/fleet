@@ -24,5 +24,5 @@ holds the rules (TDD, structure, done); this holds what the repo does not show.
 - **Wiring**: `git add -N` the file, and its name in `features` (`modules/hosts/macbook.nix`):
   without it the feature does nothing, and every test still passes.
 - **On the machine**: its `fleet.checks.<name>-<what>`, seen failing once (remove the setting, run
-  `fleet-verify`, restore); make sure nothing else supplies the value (see `fleet.checks.omp-settings`).
+  `fleet-verify`, restore); make sure nothing else supplies the value.
 - **README**: a new shortcut, app or command; first-run steps under "After the first activation".

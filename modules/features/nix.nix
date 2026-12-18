@@ -1,7 +1,7 @@
 { inputs, ... }:
 let
   nh-clean = "clean all --keep 5 --keep-since 14d";
-  # llm-agents.nix's packages (Claude Code, omp, ccstatusline), built against its own nixpkgs.
+  # llm-agents.nix's packages (Claude Code, OpenCode, ccstatusline), built against its own nixpkgs.
   numtide = {
     substituter = "https://cache.numtide.com";
     key = "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=";
