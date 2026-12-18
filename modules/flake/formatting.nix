@@ -14,7 +14,11 @@
       autoFix = false;
     };
     actionlint.enable = true;
-    typos.enable = true;
+    typos = {
+      enable = true;
+      # Notes in French: typos rewrites French words into English ones.
+      excludes = [ "docs/effect-migration/*" ];
+    };
   };
   # Ciphertext and age keys: typos "fixes" them into files sops can no longer read.
   perSystem.treefmt.settings.excludes = [
