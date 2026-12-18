@@ -132,7 +132,7 @@ Coding agents: [AGENTS.md](AGENTS.md) (commands, gotchas, conventions), read by 
 `.agents/`, for any agent too: the skills (`.agents/skills/`, the [Agent Skills](https://agentskills.io)
 format: `activate`, `new-feature`, `nix-check` runs the checks and the build, `nix-lookup` reads the
 pinned sources, `review` audits the architecture against these rules). Each agent adapts them, never the reverse; on the machine, `features/coding-agents.nix`
-declares what any agent provides (the command `wsc`, `wtab` and `wsplit` open) and the user-wide
+declares what any agent provides (the command `wsc` and `wtab` open) and the user-wide
 skills every agent gets, each one a feature taken from its upstream repository, pinned by
 `flake.lock` (`features/socratic-tutor.nix`: "teach me", "quiz me", "drill me"); each agent's
 feature fills it in.
@@ -237,26 +237,25 @@ After the first activation:
   --provider claude` prints the same. OpenCode Go uses the API key from the secrets
   (`opencode-api-key`); `codexbar usage --provider opencodego` shows the 5-hour, weekly and
   monthly limits.
-- herdr (`features/herdr.nix`), the agents' terminal workspace: `herdr` in Ghostty opens or
-  reattaches its session; prefix `ctrl+b`, `prefix+q` detaches, `herdr server stop` ends it. Its
-  sidebar shows each agent's state; Claude Code drives the others in it when asked ("with herdr,
-  have opencode review…": its skill). Each agent's feature links herdr's integration (state,
-  resume after a restart): no `herdr integration install`, no `herdr update`.
+- Herdr (`features/herdr.nix`), the agents' desktop app, pinned in the Dock: its terminals live in
+  herdr-core (`hc`), so closing the window leaves them running. Claude, OpenCode and omp report
+  their state themselves. Claude Code drives the others when asked ("with Herdr, have a reviewer
+  look at…": `hc run --bg reviewer …`); the roles, `reviewer` and `implementer` on OpenCode, are
+  herdr-core templates (`features/opencode.nix`). Make worktrees with `wtab`, not the app's New
+  worktree, which skips worktrunk's hooks (the devShell).
 - Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
   layout puts behind Option, such as `~` (Option+N).
 
 ## Worktrees
 
 One task per git worktree, each with its own coding agent, Claude Code for now (`features/worktrees.nix`),
-from a herdr pane:
+in the Herdr app (open):
 
 | Shortcut | What it does |
 |---|---|
-| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new herdr tab, the agent started there |
-| `wsplit BRANCH [PROMPT…]` | the same in a split to the right |
+| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new Herdr tab, the agent started there |
 | `wsc BRANCH -- PROMPT` | the same in the current tab (`wt switch --create -x <agent>`) |
 | `wl` / `wr` / `wm` | `wt list` (🤖 working, 💬 waiting) / `wt remove` / `wt merge` |
-| `herdr-tab [--split] DIR [CMD]` | the herdr helper behind `wtab`, for any directory and command |
 
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`).
 Claude Code's status line is

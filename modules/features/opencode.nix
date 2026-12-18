@@ -16,7 +16,6 @@ in
       lib,
       llmAgents,
       osConfig,
-      pkgs,
       ...
     }:
     let
@@ -25,25 +24,25 @@ in
     {
       fleet.codingAgent.command = lib.mkDefault "opencode";
 
-      # herdr's TUI plugin reports each pane's state and session; its server plugin is OpenCode 1's.
-      xdg.configFile = lib.mkIf config.programs.herdr.enable (
-        lib.genAttrs [ "opencode/herdr-opencode/tui.js" "opencode/herdr-tui-session.js" ] (file: {
-          source = "${config.fleet.herdr.integration "opencode"}/.config/${file}";
-        })
-      );
-      # Layered over cli.json, which OpenCode rewrites from its settings: the pane's TUI reads it.
-      home.sessionVariables.OPENCODE_CLI_CONFIG_CONTENT = lib.mkIf config.programs.herdr.enable (
-        lib.escape [ "\\" "\"" "$" "`" ] (builtins.toJSON { plugins = [ "./herdr-opencode" ]; })
-      );
-      # What a herdr pane's login shell gives the TUI.
-      fleet.checks.opencode-herdr-plugin = lib.mkIf config.programs.herdr.enable ''
-        shell=$(/usr/bin/dscl . -read "/Users/$USER" UserShell | cut -d' ' -f2)
-        content=$(env -i HOME="$HOME" USER="$USER" "$shell" -l -c 'printenv OPENCODE_CLI_CONFIG_CONTENT' || true)
-        if ! ${lib.getExe pkgs.jq} -e '.plugins | index("./herdr-opencode")' <<<"$content" >/dev/null 2>&1; then
-          echo "a login shell's OPENCODE_CLI_CONFIG_CONTENT: $content"
-          exit 1
-        fi
-      '';
+      # The roles herdr-core's skill offers the orchestrator: `hc run --bg reviewer "<scope>"`.
+      xdg.configFile = lib.mkIf config.programs.herdr.desktop.enable {
+        "herdr-core/templates/reviewer.md".text = ''
+          ---
+          description: Read-only review of the scope given; findings only, most severe first.
+          command: opencode
+          ---
+          Review only the scope in the task, reading the code before any finding. Change no file and
+          start no agent. Report each finding with its path:line, the problem and a fix.
+        '';
+        "herdr-core/templates/implementer.md".text = ''
+          ---
+          description: Makes one scoped change, in the files the task names only.
+          command: opencode
+          ---
+          Make only the change in the task, in the files it names, and start no agent. Then run the
+          project's checks and report what changed and their result.
+        '';
+      };
 
       programs.opencode = {
         enable = true;

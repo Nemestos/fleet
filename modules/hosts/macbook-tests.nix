@@ -18,6 +18,9 @@ let
   without = hmOption: [
     { home-manager.users.${owner.username}.programs.${hmOption}.enable = lib.mkForce false; }
   ];
+  withoutHerdr = [
+    { home-manager.users.${owner.username}.programs.herdr.desktop.enable = lib.mkForce false; }
+  ];
   # The host choosing otherwise, at its own priority: mkForce would hide a feature without mkDefault.
   homeWithHost =
     choices:
@@ -54,8 +57,8 @@ in
       ];
     };
     "test the worktree shortcuts say so without herdr" = {
-      expr = failingWith (without "herdr");
-      expected = [ "${owner.username} profile: worktrees: needs the herdr feature (wtab, wsplit)." ];
+      expr = failingWith withoutHerdr;
+      expected = [ "${owner.username} profile: worktrees: needs the herdr feature (wtab)." ];
     };
     "test 1Password's SSH agent and commit signing say so without ssh and git" = {
       expr = {
@@ -112,6 +115,7 @@ in
       expr = map (app: app.tile-data.file-data._CFURLString) system.system.defaults.dock.persistent-apps;
       expected = [
         "/Users/${owner.username}/Applications/Home Manager Apps/Ghostty.app"
+        "/Users/${owner.username}/Applications/Home Manager Apps/Herdr.app"
         "/Users/${owner.username}/Applications/Home Manager Apps/Zed.app"
         "/Applications/Obsidian.app"
         "/Applications/Firefox.app"
@@ -129,13 +133,12 @@ in
           inherit (fake.programs.fish.shellAbbrs) wsc;
           functions = lib.mapAttrs (
             _: function: lib.hasInfix "fake-agent" function.body && !lib.hasInfix "claude" function.body
-          ) { inherit (fake.programs.fish.functions) wtab wsplit; };
+          ) { inherit (fake.programs.fish.functions) wtab; };
         };
         expected = {
           wsc = "wt switch --create -x fake-agent";
           functions = {
             wtab = true;
-            wsplit = true;
           };
         };
       };
@@ -180,33 +183,28 @@ in
       );
       expected = [ ];
     };
-    # Each agent links what `herdr integration install` would write, and only beside herdr.
-    "test each agent takes herdr's integration, only with herdr" =
+    # The orchestrator alone pays herdr-core's skill in context; its workers' roles are herdr-core templates.
+    "test Claude gets herdr-core's skill and the workers their roles, only with herdr" =
       let
         herdrFiles =
           user:
           lib.sort lib.lessThan (
-            lib.filter (target: lib.hasInfix "herdr" target && !lib.hasPrefix ".config/herdr/" target) (
-              lib.mapAttrsToList (_: file: file.target) user.home.file
-            )
+            lib.filter (lib.hasInfix "herdr") (lib.mapAttrsToList (_: file: file.target) user.home.file)
           );
-        withoutHerdr =
-          (config.flake.darwinConfigurations.macbook.extendModules {
-            modules = without "herdr";
-          }).config.home-manager.users.${owner.username};
+        withoutHerdrSystem = config.flake.darwinConfigurations.macbook.extendModules {
+          modules = withoutHerdr;
+        };
       in
       {
         expr = {
           present = herdrFiles home;
-          absent = herdrFiles withoutHerdr;
+          absent = herdrFiles withoutHerdrSystem.config.home-manager.users.${owner.username};
         };
         expected = {
           present = [
-            ".claude/hooks/herdr-agent-state.sh"
-            ".claude/skills/herdr"
-            ".config/opencode/herdr-opencode/tui.js"
-            ".config/opencode/herdr-tui-session.js"
-            ".omp/agent/extensions/herdr-omp-agent-state.ts"
+            ".claude/skills/herdr-core"
+            ".config/herdr-core/templates/implementer.md"
+            ".config/herdr-core/templates/reviewer.md"
           ];
           absent = [ ];
         };

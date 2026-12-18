@@ -1,4 +1,4 @@
-# One worktree per task (worktrunk), each with its coding agent in its own herdr tab.
+# One worktree per task (worktrunk), each with its coding agent in its own Herdr tab.
 { config, ... }:
 let
   inherit (config.flake.meta) owner;
@@ -12,8 +12,8 @@ in
     {
       assertions = [
         {
-          assertion = config.programs.herdr.enable;
-          message = "worktrees: needs the herdr feature (wtab, wsplit).";
+          assertion = config.programs.herdr.desktop.enable;
+          message = "worktrees: needs the herdr feature (wtab).";
         }
       ];
 
@@ -41,31 +41,29 @@ in
           wm = "wt merge";
         };
 
-        functions =
-          let
-            # The remaining arguments are the agent's first prompt.
-            open = flag: ''
-              if not set -q argv[1]
-                  echo "usage: $(status function) BRANCH [PROMPT...]" >&2
-                  return 2
-              end
-              set -l create --create
-              git show-ref --quiet --verify refs/heads/$argv[1]; and set create
-              set -l cmd ${agent}
-              set -q argv[2]; and set cmd "${agent} $(string escape -- "$argv[2..]")"
-              wt switch $create $argv[1] --no-cd -x herdr-tab -- ${flag} '{{ worktree_path }}' $cmd
-            '';
-          in
-          {
-            wtab = {
-              description = "Worktree in a new herdr tab, with the coding agent: wtab BRANCH [PROMPT...]";
-              body = open "";
-            };
-            wsplit = {
-              description = "Worktree in a herdr split, with the coding agent: wsplit BRANCH [PROMPT...]";
-              body = open "--split";
-            };
-          };
+        # The remaining arguments are the agent's first message. direnv exec: the worktree's devShell.
+        functions.wtab = {
+          description = "Worktree in a new Herdr tab, with the coding agent: wtab BRANCH [PROMPT...]";
+          body = ''
+            if not set -q argv[1]
+                echo "usage: wtab BRANCH [PROMPT...]" >&2
+                return 2
+            end
+            set -l create --create
+            git show-ref --quiet --verify refs/heads/$argv[1]; and set create
+            set -l task
+            set -q argv[2]; and set task --task "$argv[2..]"
+            wt switch $create $argv[1] --no-cd -x herdr-app -- do tab.new --name $argv[1] \
+                --folder '{{ worktree_path }}' --argv '${
+                  builtins.toJSON [
+                    "direnv"
+                    "exec"
+                    "."
+                    agent
+                  ]
+                }' $task
+          '';
+        };
       };
     };
 }
