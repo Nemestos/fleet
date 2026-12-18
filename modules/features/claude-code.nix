@@ -30,7 +30,7 @@ in
       programs.claude-code = {
         enable = true;
         package = llmAgents.claude-code;
-        # Merged, not owned: /config and /effort keep working.
+        # Merged, not owned: /config and /effort keep working; a key removed here stays in the file.
         mutableSettings = true;
         settings = {
           theme = "dark-ansi"; # follows Ghostty's palette
