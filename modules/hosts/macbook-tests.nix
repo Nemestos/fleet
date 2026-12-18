@@ -239,5 +239,16 @@ in
         dark = true;
       };
     };
+    # Pinned like the casks: changing one migrates state that cannot be migrated back.
+    "test the state versions stay those of the first activation" = {
+      expr = [
+        system.system.stateVersion
+        home.home.stateVersion
+      ];
+      expected = [
+        6
+        "26.11"
+      ];
+    };
   };
 }

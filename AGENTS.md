@@ -23,7 +23,6 @@ the same commit.
 - A file's top-level `lib` (flake-parts) is nixpkgs' lib: `lib.hm` exists only in the `lib` a
   home-manager module receives. Helpers moved to the top-level `let` for tests must not use it.
 - Determinate Nix owns Nix (`nix.enable = false`): nix-darwin's `nix.*` options do not apply.
-- Never change `system.stateVersion` or `home.stateVersion`.
 - `builtins.fromJSON` refuses text that names a store path: in a test,
   `builtins.unsafeDiscardStringContext` first.
 - `targets.darwin.defaults` silently writes nothing for a sandboxed app (`app-sandbox` in
