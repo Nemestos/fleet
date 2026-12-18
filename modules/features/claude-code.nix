@@ -36,6 +36,12 @@ in
           herdr integration status | grep '^claude:'
           exit 1
         fi
+        # Merged into a file Claude Code also writes: an activation could lose it.
+        if ! ${lib.getExe pkgs.jq} -e '[.hooks.SessionStart[]?.hooks[]?.command] | any(contains("herdr-agent-state.sh"))' \
+          "$HOME/.claude/settings.json" >/dev/null; then
+          echo "no herdr SessionStart hook in ~/.claude/settings.json"
+          exit 1
+        fi
       '';
 
       programs.claude-code = {

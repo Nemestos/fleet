@@ -199,8 +199,6 @@ in
         expr = {
           present = herdrFiles home;
           absent = herdrFiles withoutHerdr;
-          claudeHook = map (hook: hook.matcher) home.programs.claude-code.settings.hooks.SessionStart;
-          opencodePlugins = builtins.fromJSON home.home.sessionVariables.OPENCODE_CLI_CONFIG_CONTENT;
         };
         expected = {
           present = [
@@ -211,8 +209,6 @@ in
             ".omp/agent/extensions/herdr-omp-agent-state.ts"
           ];
           absent = [ ];
-          claudeHook = [ "^(startup|resume|clear|compact|fork)$" ];
-          opencodePlugins.plugins = [ "./herdr-opencode" ];
         };
       };
     "test the style's font reaches the terminal and the editor" =

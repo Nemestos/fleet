@@ -16,6 +16,7 @@ in
       lib,
       llmAgents,
       osConfig,
+      pkgs,
       ...
     }:
     let
@@ -32,8 +33,17 @@ in
       );
       # Layered over cli.json, which OpenCode rewrites from its settings: the pane's TUI reads it.
       home.sessionVariables.OPENCODE_CLI_CONFIG_CONTENT = lib.mkIf config.programs.herdr.enable (
-        builtins.toJSON { plugins = [ "./herdr-opencode" ]; }
+        lib.escape [ "\\" "\"" "$" "`" ] (builtins.toJSON { plugins = [ "./herdr-opencode" ]; })
       );
+      # What a herdr pane's login shell gives the TUI.
+      fleet.checks.opencode-herdr-plugin = lib.mkIf config.programs.herdr.enable ''
+        shell=$(/usr/bin/dscl . -read "/Users/$USER" UserShell | cut -d' ' -f2)
+        content=$(env -i HOME="$HOME" USER="$USER" "$shell" -l -c 'printenv OPENCODE_CLI_CONFIG_CONTENT' || true)
+        if ! ${lib.getExe pkgs.jq} -e '.plugins | index("./herdr-opencode")' <<<"$content" >/dev/null 2>&1; then
+          echo "a login shell's OPENCODE_CLI_CONFIG_CONTENT: $content"
+          exit 1
+        fi
+      '';
 
       programs.opencode = {
         enable = true;

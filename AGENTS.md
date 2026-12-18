@@ -28,7 +28,8 @@ the same commit.
   `builtins.unsafeDiscardStringContext` first.
 - `targets.darwin.defaults` silently writes nothing for a sandboxed app (`app-sandbox` in
   `codesign -d --entitlements - <app>`): read the value back after activating.
-- New `home.sessionVariables` show only in a clean login shell (see `fleet.checks.claude-code-context`).
+- New `home.sessionVariables` show only in a clean login shell (see `fleet.checks.claude-code-context`);
+  a value goes as is into a double-quoted export: `lib.escape` its quotes, `$`, `\` and backticks.
 - Inside the devShell (direnv), `sed` is GNU sed; outside, BSD sed. Prefer the edit tools.
 
 ## Conventions
