@@ -34,6 +34,10 @@ normally approves; the password dialog is the fallback. The user approves each r
    `SUDO_ASKPASS="$TMPDIR/fleet-askpass.sh" NH_SUDOOPTS=-A fleet-switch`
    It refuses if `~/dev/fleet` is not on main or has uncommitted changes: report that, don't
    clean up someone else's work there.
+   `checkAppManagementPermission` denied: macOS asks the app the session runs in for App
+   Management. In a Herdr terminal that is the bare herdr-core binary, by its store path (each
+   update changes it), not Herdr.app: the user adds that path with + in Privacy & Security → App
+   Management (`open "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles"`).
 5. Verify the result on the machine, in a clean login shell for anything shell-related (see the
    `home.sessionVariables` gotcha in AGENTS.md): the package is on the PATH, the setting is
    written, the app is installed. If it is wrong, fix it in a new worktree and go round again;
