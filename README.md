@@ -151,8 +151,11 @@ place of `claude-code` or beside it:
 
 Claude Code, the agent in use: [CLAUDE.md](CLAUDE.md) adds its specifics to AGENTS.md; `.claude/`
 links the skills and turns `nix-check` and `nix-lookup` into
-subagents that keep long output out of the session. User-wide (`features/claude-code.nix`):
-`Explore` on a cheaper model, nixd as a plugin, Anthropic's plugins pinned by `flake.lock` (their commands,
+subagents that keep long output out of the session; its settings refuse `git add -A` and
+`--no-verify`, ask before an edit of themselves or of the CI, and a Stop hook sends Claude back
+while formatting or the unit tests fail on a change to a `.nix` file. User-wide
+(`features/claude-code.nix`): a CLAUDE.md for every repository, deny rules for the SSH and age keys
+and for git's irreversible commands, auto mode told what fleet is, `Explore` on a cheaper model, nixd as a plugin, Anthropic's plugins pinned by `flake.lock` (their commands,
 such as `/hookify`, are listed there), and none of the claude.ai account's connectors, skills or
 plugins, which every session would otherwise load. The two files
 Claude reads at every session have a size budget, tested (`modules/flake/agents.nix`).

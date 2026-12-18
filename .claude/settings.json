@@ -2,18 +2,42 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(nix fmt)",
-      "Bash(nix fmt:*)",
-      "Bash(nix flake check:*)",
-      "Bash(nix flake archive:*)",
-      "Bash(nix flake metadata:*)",
-      "Bash(nix build:*)",
-      "Bash(nix eval:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git show:*)",
-      "Bash(wt list:*)"
+      "Bash(nix fmt *)",
+      "Bash(nix flake check *)",
+      "Bash(nix flake archive *)",
+      "Bash(nix flake metadata *)",
+      "Bash(nix build *)",
+      "Bash(nix eval *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(wt list *)"
+    ],
+    "deny": [
+      "Bash(git add -A*)",
+      "Bash(git add --all*)",
+      "Bash(git add .)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n*)"
+    ],
+    "ask": ["Edit(/.claude/settings.json)", "Edit(/.github/**)"]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "-c",
+              "git diff --quiet main -- '*.nix' && exit 0; out=$(nix fmt -- --ci 2>&1 && nix run --inputs-from . nixpkgs#nix-unit -- --flake .#tests.systems.aarch64-darwin 2>&1) && exit 0; printf '%s\\n' \"$out\" | grep -v -e '^✅' -e '^warning:' | tail -40 >&2; echo 'Formatting or unit tests fail: fix them before stopping.' >&2; exit 2"
+            ],
+            "timeout": 300
+          }
+        ]
+      }
     ]
   }
 }
