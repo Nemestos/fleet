@@ -237,26 +237,29 @@ After the first activation:
   --provider claude` prints the same. OpenCode Go uses the API key from the secrets
   (`opencode-api-key`); `codexbar usage --provider opencodego` shows the 5-hour, weekly and
   monthly limits.
-- herdr (`features/herdr.nix`), a terminal multiplexer for coding agents: `herdr` in a project
-  opens or reattaches its session; prefix `ctrl+b`, `prefix+q` detaches, `herdr server stop`
-  ends it. Its updates come with the weekly lock update, not `herdr update`.
+- herdr (`features/herdr.nix`), the agents' terminal workspace: `herdr` in Ghostty opens or
+  reattaches its session; prefix `ctrl+b`, `prefix+q` detaches, `herdr server stop` ends it. Its
+  sidebar shows each agent's state; Claude Code drives the others in it when asked ("with herdr,
+  have opencode review…": its skill). Each agent's feature links herdr's integration (state,
+  resume after a restart): no `herdr integration install`, no `herdr update`.
 - Ghostty: the left Option key is Alt (word moves, shell shortcuts); the right one types what the
   layout puts behind Option, such as `~` (Option+N).
 
 ## Worktrees
 
-One task per git worktree, each with its own coding agent, Claude Code for now (`features/worktrees.nix`):
+One task per git worktree, each with its own coding agent, Claude Code for now (`features/worktrees.nix`),
+from a herdr pane:
 
 | Shortcut | What it does |
 |---|---|
-| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new Ghostty tab, the agent started there |
+| `wtab BRANCH [PROMPT…]` | worktree (and branch if new) in a new herdr tab, the agent started there |
 | `wsplit BRANCH [PROMPT…]` | the same in a split to the right |
 | `wsc BRANCH -- PROMPT` | the same in the current tab (`wt switch --create -x <agent>`) |
 | `wl` / `wr` / `wm` | `wt list` (🤖 working, 💬 waiting) / `wt remove` / `wt merge` |
-| `ghostty-tab [--split] DIR [CMD]` | the Ghostty helper behind `wtab`, for any directory and command |
+| `herdr-tab [--split] DIR [CMD]` | the herdr helper behind `wtab`, for any directory and command |
 
 [Worktrunk](https://worktrunk.dev) also creates Claude Code's own worktrees (`claude -w`).
-Ghostty asks once to allow automation. Claude Code's status line is
+Claude Code's status line is
 [ccstatusline](https://github.com/sirmalloc/ccstatusline) (`features/claude-statusline.nix`, which
 lists its segments), with Nerd Font icons (`features/style.nix`), the limits with their reset.
 

@@ -24,6 +24,17 @@ in
     {
       fleet.codingAgent.command = lib.mkDefault "opencode";
 
+      # herdr's TUI plugin reports each pane's state and session; its server plugin is OpenCode 1's.
+      xdg.configFile = lib.mkIf config.programs.herdr.enable (
+        lib.genAttrs [ "opencode/herdr-opencode/tui.js" "opencode/herdr-tui-session.js" ] (file: {
+          source = "${config.fleet.herdr.integration "opencode"}/.config/${file}";
+        })
+      );
+      # Layered over cli.json, which OpenCode rewrites from its settings: the pane's TUI reads it.
+      home.sessionVariables.OPENCODE_CLI_CONFIG_CONTENT = lib.mkIf config.programs.herdr.enable (
+        builtins.toJSON { plugins = [ "./herdr-opencode" ]; }
+      );
+
       programs.opencode = {
         enable = true;
         package = llmAgents.opencode;

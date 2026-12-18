@@ -27,6 +27,17 @@ in
       # `claude -w` and subagents' `isolation: worktree` go through `wt`.
       programs.worktrunk.claudeCodeIntegration.enable = config.programs.worktrunk.enable;
 
+      # Its session identity, for herdr to resume it after a restart.
+      home.file.".claude/hooks/herdr-agent-state.sh" = lib.mkIf config.programs.herdr.enable {
+        source = "${config.fleet.herdr.integration "claude"}/.claude/hooks/herdr-agent-state.sh";
+      };
+      fleet.checks.claude-code-herdr-integration = lib.mkIf config.programs.herdr.enable ''
+        if ! herdr integration status | grep -q '^claude: current'; then
+          herdr integration status | grep '^claude:'
+          exit 1
+        fi
+      '';
+
       programs.claude-code = {
         enable = true;
         package = llmAgents.claude-code;
@@ -38,6 +49,19 @@ in
           # The claude.ai account's skills and plugins cost context and serve nothing here.
           syncClaudeAiSkills = false;
           syncClaudeAiPlugins = false;
+          # What `herdr integration install claude` adds.
+          hooks.SessionStart = lib.mkIf config.programs.herdr.enable [
+            {
+              matcher = "^(startup|resume|clear|compact|fork)$";
+              hooks = [
+                {
+                  type = "command";
+                  command = "bash '${config.home.homeDirectory}/.claude/hooks/herdr-agent-state.sh' session";
+                  timeout = 10;
+                }
+              ];
+            }
+          ];
         };
 
         plugins = {
@@ -51,7 +75,10 @@ in
           );
         };
 
-        inherit (config.fleet.codingAgent) skills;
+        # Claude alone drives the other agents in herdr: the others do without its skill's context.
+        skills =
+          config.fleet.codingAgent.skills
+          // lib.optionalAttrs config.programs.herdr.enable { herdr = config.fleet.herdr.skill; };
 
         # The built-in Explore runs on the main model since v2.1.198: searching needs no Opus.
         agents.Explore = ''

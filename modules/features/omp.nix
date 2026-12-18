@@ -99,6 +99,10 @@ in
         ".omp/agent/lsp.json".text = builtins.toJSON {
           nixd.command = lib.getExe pkgs.nixd;
         };
+        # Its state and session for herdr, which reads no omp screen.
+        ".omp/agent/extensions/herdr-omp-agent-state.ts" = lib.mkIf config.programs.herdr.enable {
+          source = "${config.fleet.herdr.integration "omp"}/.omp/agent/extensions/herdr-omp-agent-state.ts";
+        };
       }
       # omp reads ~/.claude/skills only as a project's, from a directory under $HOME outside a repo.
       // lib.mapAttrs' (
@@ -125,6 +129,13 @@ in
       fleet.checks.omp-opencode-key = ''
         if [ "$(${lib.getExe omp} token opencode-go)" != "$(cat ${key})" ]; then
           echo "omp's OpenCode Go key is not the secret's: /logout opencode-go in omp"
+          exit 1
+        fi
+      '';
+
+      fleet.checks.omp-herdr-integration = lib.mkIf config.programs.herdr.enable ''
+        if ! herdr integration status | grep -q '^omp: current'; then
+          herdr integration status | grep '^omp:'
           exit 1
         fi
       '';

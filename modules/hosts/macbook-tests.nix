@@ -53,9 +53,9 @@ in
         "${owner.username} profile: claude-statusline: needs the claude-code feature."
       ];
     };
-    "test the worktree shortcuts say so without Ghostty" = {
-      expr = failingWith (without "ghostty");
-      expected = [ "${owner.username} profile: worktrees: needs the ghostty feature (wtab, wsplit)." ];
+    "test the worktree shortcuts say so without herdr" = {
+      expr = failingWith (without "herdr");
+      expected = [ "${owner.username} profile: worktrees: needs the herdr feature (wtab, wsplit)." ];
     };
     "test 1Password's SSH agent and commit signing say so without ssh and git" = {
       expr = {
@@ -180,6 +180,41 @@ in
       );
       expected = [ ];
     };
+    # Each agent links what `herdr integration install` would write, and only beside herdr.
+    "test each agent takes herdr's integration, only with herdr" =
+      let
+        herdrFiles =
+          user:
+          lib.sort lib.lessThan (
+            lib.filter (target: lib.hasInfix "herdr" target && !lib.hasPrefix ".config/herdr/" target) (
+              lib.mapAttrsToList (_: file: file.target) user.home.file
+            )
+          );
+        withoutHerdr =
+          (config.flake.darwinConfigurations.macbook.extendModules {
+            modules = without "herdr";
+          }).config.home-manager.users.${owner.username};
+      in
+      {
+        expr = {
+          present = herdrFiles home;
+          absent = herdrFiles withoutHerdr;
+          claudeHook = map (hook: hook.matcher) home.programs.claude-code.settings.hooks.SessionStart;
+          opencodePlugins = builtins.fromJSON home.home.sessionVariables.OPENCODE_CLI_CONFIG_CONTENT;
+        };
+        expected = {
+          present = [
+            ".claude/hooks/herdr-agent-state.sh"
+            ".claude/skills/herdr"
+            ".config/opencode/herdr-opencode/tui.js"
+            ".config/opencode/herdr-tui-session.js"
+            ".omp/agent/extensions/herdr-omp-agent-state.ts"
+          ];
+          absent = [ ];
+          claudeHook = [ "^(startup|resume|clear|compact|fork)$" ];
+          opencodePlugins.plugins = [ "./herdr-opencode" ];
+        };
+      };
     "test the style's font reaches the terminal and the editor" =
       let
         styled = homeWithHost { fleet.style.font = "Fake Mono"; };
