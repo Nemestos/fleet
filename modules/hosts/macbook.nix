@@ -33,6 +33,7 @@ let
     "coding-agents"
     "claude-code"
     "omp"
+    "opencode"
     "socratic-tutor"
     "claude-statusline"
     "codexbar"

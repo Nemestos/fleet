@@ -226,6 +226,8 @@ After the first activation:
 - Oh My Pi: its OpenCode Go key comes from the secrets (`opencode-api-key`); a key stored by
   `/login` would win over it. In the OpenCode Console, set the workspace's privacy so DeepSeek
   models are allowed (region Global, or training allowed).
+- OpenCode (`opencode`): no `/connect`, its OpenCode Go key comes from the secrets
+  (`opencode-api-key`). Its models, as omp's: `modules/meta/opencode-go.nix`.
 - Capso (screenshots) starts at login (`fleet.loginApps`, `features/login-apps.nix`); leave its own **Launch at login** off.
   Allow **Screen Recording** at the first capture. Its shortcuts come from
   the configuration (macOS's own are turned off): ⌘⇧4 area, ⌘⇧3 full screen, ⌘⇧5 all-in-one

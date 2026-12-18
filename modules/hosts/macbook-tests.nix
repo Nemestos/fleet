@@ -167,6 +167,7 @@ in
       );
       expected = [
         ".claude/skills/socratic-tutor"
+        ".config/opencode/skills/socratic-tutor"
         ".omp/agent/skills/socratic-tutor"
       ];
     };

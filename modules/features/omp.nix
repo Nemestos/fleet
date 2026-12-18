@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 let
   # `omp config get` takes a dotted key; the files nest them. It refuses a key inside a record.
   records = [
@@ -19,10 +19,7 @@ let
     in
     go [ ];
 
-  # OpenCode Go: Kimi K3.1 Pro has the best open-model score and a $60 Go limit;
-  # DeepSeek V4.1 Flash ties GLM-5.3 at ~16x its requests per 5 h.
-  strong = "opencode-go/kimi-k3.1-pro";
-  cheap = "opencode-go/deepseek-v4.1-flash";
+  inherit (config.flake.meta.opencodeGo.models) strong cheap;
 
   themes.gruvbox = {
     dark = "dark-gruvbox";
