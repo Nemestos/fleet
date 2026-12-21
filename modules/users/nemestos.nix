@@ -10,6 +10,7 @@
   den.aspects.nemestos = {
     includes = [
       den.batteries.primary-user
+      den.aspects.claude-code
       den.aspects.fish
       den.aspects.git
     ];
