@@ -15,6 +15,7 @@
       den.aspects.ghostty
       den.aspects.git
       den.aspects.theme
+      den.aspects.zed
     ];
 
     homeManager.home.sessionPath = [ "$HOME/.local/bin" ];
