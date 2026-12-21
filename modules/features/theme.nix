@@ -29,7 +29,9 @@
             package = pkgs.nerd-fonts.hack;
             name = "Hack Nerd Font";
           };
-          sizes.terminal = 11;
+          # A multiple of 3: Stylix scales it by 4/3 on Darwin, and Ghostty's
+          # text config warns on fractional values (stylix#1965).
+          sizes.terminal = 12;
         };
       };
     };
