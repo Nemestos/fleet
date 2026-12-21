@@ -22,6 +22,11 @@ in
             description = "Public handle. The login name is `userName`.";
           };
           email = mkOption { type = types.str; };
+          uid = mkOption {
+            type = types.nullOr types.int;
+            default = null;
+            description = "Set on Darwin so nix-darwin manages the existing account, login shell included.";
+          };
         };
       }
     )

@@ -1,8 +1,6 @@
 { den, ... }:
 {
   den.aspects.fish = {
-    # nix-darwin cannot change the login shell of an account it did not create:
-    # run `chsh -s /run/current-system/sw/bin/fish` once on a Mac.
     includes = [ (den.batteries.user-shell "fish") ];
 
     provides.to-hosts = {
