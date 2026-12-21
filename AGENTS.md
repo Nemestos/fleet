@@ -21,7 +21,7 @@ modules/             every .nix file is auto-imported, except paths containing `
   hosts/<host>.nix   den.aspects.<host>: feature includes, state versions, hardware
   users/<user>.nix   den.users.<user>: identity; den.aspects.<user>: the user's own environment
   features/<x>.nix   den.aspects.<x>: one feature per file, all platforms together
-  flake/             inputs and dev tooling (treefmt, devshell, nh)
+  flake/             inputs and dev tooling (treefmt, git hooks, devshell, nh)
 ```
 
 Files under `modules/` are flake-parts modules, not NixOS or nix-darwin modules. Put a plain NixOS module, such as `hardware-configuration.nix`, under a `_`-prefixed directory and import it from the host aspect's `nixos` key.
@@ -32,9 +32,9 @@ Files under `modules/` are flake-parts modules, not NixOS or nix-darwin modules.
 nix fmt                              # format (nixfmt) and lint (deadnix, statix), fixes in place
 nix flake check                      # formatting, lint, flake.nix in sync
 nix run .#macbook                    # build the host, changes nothing on the machine
-nix run .#macbook -- switch          # activate; needs sudo
+nix run .#macbook -- switch          # activate; sudo asks the user for Touch ID
 nix run .#write-flake                # regenerate flake.nix from flake-file.inputs
-nix develop                          # shell with the formatters, linters, nixd and nh
+nix develop                          # dev tools; also installs the git hooks
 nix flake update <input>             # update one input
 nix eval --json .#darwinConfigurations.macbook.config.<option>
 ```
@@ -45,9 +45,22 @@ nix eval --json .#darwinConfigurations.macbook.config.<option>
 2. Make the change, then run `nix fmt`, `nix flake check` and a build of each affected host. `nix flake check` does not build the hosts.
 3. When it matters where a setting lands, confirm the final value with `nix eval`: Den drops misplaced config silently (see below).
 
-Never run `switch`, `nix flake update` or `nix-collect-garbage` unless asked. Leave activation to the user.
+4. Commit (see below), then activate if the built system differs from `/run/current-system`.
 
-Stage files by name, not with `git add -A`.
+You may run `switch` for the `macbook` host yourself, once the checks and the build pass. Say what will change first: the user approves with Touch ID. If the prompt is refused or times out, stop and report it. Never work around it, and never set up passwordless sudo.
+
+Never run `nix flake update` or `nix-collect-garbage` unless asked.
+
+## Commits
+
+Commit finished, verified work without asking. Never push, amend or rewrite existing commits unless asked.
+
+- **Atomic:** one logical change per commit, and every commit evaluates. Split unrelated changes. Keep an input, its `flake.lock` entry and the code using it together.
+- **[Conventional Commits](https://www.conventionalcommits.org):** `type(scope): description`, imperative, lowercase, in English. Types: `feat`, `fix`, `refactor`, `docs`, `build` (inputs, dev tooling), `chore`. The scope is the aspect, host or user: `feat(git): sign commits`.
+- Add a body only when the reason is not obvious from the diff.
+- Stage files by name, not with `git add -A`.
+
+Hooks run treefmt on `pre-commit` and convco on `commit-msg`. When treefmt rewrites a file, stage it again and retry. Never use `--no-verify`. A commit that prints no hook output means the hooks are missing: delete `.pre-commit-config.yaml` and run `nix develop -c true`.
 
 ## Den rules
 
