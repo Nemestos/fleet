@@ -7,8 +7,13 @@
     email = "perso@leoturpin.fr";
   };
 
-  den.aspects.nemestos.includes = [
-    den.batteries.primary-user
-    den.aspects.git
-  ];
+  den.aspects.nemestos = {
+    includes = [
+      den.batteries.primary-user
+      den.aspects.fish
+      den.aspects.git
+    ];
+
+    homeManager.home.sessionPath = [ "$HOME/.local/bin" ];
+  };
 }
