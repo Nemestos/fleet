@@ -1,5 +1,3 @@
-# Core inputs. An input used by a single module is declared in that module.
-# After any change: `nix run .#write-flake`.
 { inputs, ... }:
 {
   imports = [
@@ -14,7 +12,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Den looks for nix-darwin under the exact name `darwin`.
+    # Den requires this exact name.
     darwin = {
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";

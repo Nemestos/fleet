@@ -1,4 +1,3 @@
-# One runnable package per host: `nix run .#macbook -- <build|switch>`.
 { den, ... }:
 {
   perSystem =

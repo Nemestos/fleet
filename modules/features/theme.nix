@@ -1,5 +1,3 @@
-# One palette and one font for every application. Stylix themes each program that
-# Home Manager enables, so application aspects set no colour or font.
 { inputs, ... }:
 {
   flake-file.inputs.stylix = {
@@ -19,12 +17,11 @@
         enable = true;
         base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-medium.yaml";
         polarity = "dark";
-        # Home Manager shares the host's nixpkgs, which it cannot overlay.
+        # Incompatible with `home-manager.useGlobalPkgs`.
         overlays.enable = false;
-        # Both inputs follow their development branch, whose version numbers
-        # drift apart for a while around each release.
+        # Stylix lags behind Home Manager's version bump after each release.
         enableReleaseChecks = false;
-        # Unused, and relies on an option that Home Manager renamed.
+        # Warns about an option that Home Manager renamed.
         targets.river.enable = false;
 
         fonts = {

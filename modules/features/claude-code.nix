@@ -8,9 +8,9 @@
     {
       programs.claude-code = {
         enable = true;
-        # Claude Code comes from its native installer, which updates itself.
+        # Installed by its native installer, which updates itself.
         package = null;
-        # Claude Code writes to settings.json (`/config`, `/model`, plugins).
+        # Claude Code writes to settings.json.
         mutableSettings = true;
 
         settings.statusLine = {
@@ -20,7 +20,7 @@
       };
 
       xdg.configFile."claude-powerline/config.json".text = builtins.toJSON {
-        # Stylix does not cover it: keep in sync with the theme aspect.
+        # Not covered by Stylix: keep in sync with the theme aspect.
         theme = "gruvbox";
         display = {
           style = "powerline";

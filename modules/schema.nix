@@ -1,5 +1,3 @@
-# Typed data carried by every user. Values live in `den.users.<name>`,
-# aspects read them through their `user` argument.
 { lib, ... }:
 let
   inherit (lib) mkOption types;

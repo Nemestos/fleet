@@ -1,8 +1,6 @@
-# Applied to the whole fleet.
 { den, lib, ... }:
 {
-  # A user aspect only changes its host through an explicit `provides`.
-  # This becomes Den's only behaviour on 2027-01-01.
+  # Den's only behaviour from 2027-01-01: remove this line then.
   den.migrations.user-host-content.acknowledged = true;
 
   den.schema.user.classes = lib.mkDefault [ "homeManager" ];

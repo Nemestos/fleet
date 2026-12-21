@@ -13,7 +13,6 @@
     {
       programs.zed-editor = {
         enable = true;
-        # Zed downloads extensions itself, so their versions are not pinned.
         extensions = [ "nix" ];
         extraPackages = [
           pkgs.nixd
@@ -26,9 +25,8 @@
             diagnostics = false;
             metrics = false;
           };
-          # Nix updates it: the app cannot replace itself in the store.
           auto_update = false;
-          # Zed's own interface font, instead of the generic one from the theme.
+          # Stylix would use its generic sans-serif font.
           ui_font_family = lib.mkForce ".ZedSans";
 
           languages.Nix = {
@@ -40,7 +38,6 @@
             formatter.external.command = "nixfmt";
           };
 
-          # Completion for the options of this host.
           lsp.nixd.settings.options = {
             ${host.class}.expr = hostOptions;
             home-manager.expr = "${hostOptions}.home-manager.users.type.getSubOptions []";
