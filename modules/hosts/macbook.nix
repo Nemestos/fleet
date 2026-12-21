@@ -3,6 +3,7 @@
   den.aspects.macbook = {
     includes = [
       den.aspects.determinate-nix
+      den.aspects.macos._
       den.aspects.touch-id
     ];
 
