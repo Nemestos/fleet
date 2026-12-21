@@ -84,18 +84,40 @@ Declare an input with `flake-file.inputs.<name>` in the module that uses it, wit
 2. Run `nix run .#write-flake`, then `nix flake lock`.
 3. Add the code that uses the input.
 
-## Nix style
+## Code style
+
+Apply these rules to every change, and fix violations in the code you touch.
+
+### Comments
+
+The default is no comment. Rename or restructure until the code explains itself.
+
+- Write one only for what the code cannot show: an external constraint, a workaround and when to remove it, a manual step, or a surprising value.
+- Never describe what the code does, restate an option name, introduce a file or section, or tell the story of a change. That belongs in the commit message.
+- Keep it to one or two lines, next to the line it explains.
+- Delete a comment as soon as it stops being true, and never leave commented-out code.
+
+### Design
+
+- **Single responsibility:** one feature per aspect, one aspect per file, named after what it provides.
+- **Open/closed:** add a feature with a new aspect and an `includes` entry, not with host conditions in existing aspects.
+- **Dependency inversion:** aspects read `host` and `user` data. They never name a machine, a person or an absolute home path.
+- **DRY:** each fact has one source: identity in `den.users`, colours and fonts in the `theme` aspect. An application aspect sets neither.
+- **KISS and YAGNI:** no option, abstraction or setting without a current use. Do not restate default values.
+- Use full, explicit names. Extract a `let` binding when it names a concept or removes a repetition.
+
+### Nix
 
 - No `with`: use `inherit (x) a b;` or full paths.
 - No `rec`: use `let`. No `<nixpkgs>` lookup paths.
 - `lib.mkIf`, `lib.optional`, `lib.optionals` and `lib.optionalAttrs` for conditions; `lib.mkDefault` for values a host may override; `lib.mkForce` only with a comment saying why.
 - Prefer a module option (`programs.git.enable`) to adding the package and writing its config file.
-- Comments explain why, not what.
 - Fix lint findings instead of silencing them.
 
 ## Pitfalls
 
 - Never change an existing `stateVersion`: it records the version at install time, not the current one. Set it per host.
 - Never put a secret in a `.nix` file or read one with `builtins.readFile`: it ends up world-readable in `/nix/store`. No secret manager is set up yet, so ask first.
-- On `macbook`, Determinate manages Nix and `nix.enable = false`: `nix.*` options in nix-darwin do nothing useful there.
+- On `macbook`, Determinate manages Nix and `nix.enable = false`: `nix.*` options in nix-darwin do nothing useful there. Custom settings go in `/etc/nix/nix.custom.conf`.
+- Zed downloads its extensions itself, so Nix does not pin their versions.
 - `x86_64-linux` hosts can be evaluated on the MacBook, but not built without a Linux builder.
