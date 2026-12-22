@@ -10,6 +10,7 @@
     includes = [
       den.batteries.primary-user
       den.aspects.claude-code
+      den.aspects.firefox
       den.aspects.fish
       den.aspects.ghostty
       den.aspects.git

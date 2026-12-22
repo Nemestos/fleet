@@ -1,0 +1,83 @@
+{ den, ... }:
+{
+  den.aspects.firefox = {
+    includes = [ (den.batteries.unfree [ "firefox-bin-unwrapped" ]) ];
+
+    # 1Password only trusts browsers signed by their vendor in /Applications,
+    # where Home Manager does not install.
+    provides.to-hosts.darwin =
+      { pkgs, ... }:
+      {
+        environment.systemPackages = [ pkgs.firefox-bin-unwrapped ];
+      };
+
+    homeManager =
+      { lib, pkgs, ... }:
+      let
+        profileName = "default";
+        addon = slug: {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+        };
+      in
+      {
+        programs.firefox = {
+          enable = true;
+          package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
+
+          policies = {
+            AIControls.Default = {
+              Value = "blocked";
+              Locked = true;
+            };
+
+            DisableAppUpdate = true;
+            DisableFirefoxStudies = true;
+            DisableTelemetry = true;
+            DontCheckDefaultBrowser = true;
+
+            # 1Password fills these in.
+            AutofillAddressEnabled = false;
+            AutofillCreditCardEnabled = false;
+            PasswordManagerEnabled = false;
+
+            EnableTrackingProtection.Category = "strict";
+            HttpsOnlyMode = "enabled";
+
+            FirefoxHome = {
+              SponsoredStories = false;
+              SponsoredTopSites = false;
+              Stories = false;
+            };
+            FirefoxSuggest = {
+              ImproveSuggest = false;
+              SponsoredSuggestions = false;
+            };
+            UserMessaging = {
+              ExtensionRecommendations = false;
+              FeatureRecommendations = false;
+              MoreFromMozilla = false;
+              SkipOnboarding = true;
+            };
+
+            ExtensionSettings = {
+              "{d634138d-c276-4fc8-924b-40a0ea21d284}" = addon "1password-x-password-manager";
+              "uBlock0@raymondhill.net" = addon "ublock-origin";
+            };
+          };
+
+          profiles.${profileName} = {
+            # Required to write the theme's extension settings.
+            extensions.force = true;
+            # Otherwise Firefox disables the theme extension until approved by hand.
+            settings."extensions.autoDisableScopes" = 0;
+          };
+        };
+
+        stylix.targets.firefox = {
+          profileNames = [ profileName ];
+          colorTheme.enable = true;
+        };
+      };
+  };
+}
