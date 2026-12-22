@@ -14,6 +14,10 @@ in
             description = "Public handle. The login name is `userName`.";
           };
           email = mkOption { type = types.str; };
+          locale = mkOption {
+            type = types.str;
+            example = "en_US";
+          };
           sshPublicKey = mkOption { type = types.str; };
           uid = mkOption {
             type = types.nullOr types.int;

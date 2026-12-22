@@ -3,6 +3,7 @@
   den.users.nemestos = {
     pseudo = "nemestos";
     email = "perso@leoturpin.fr";
+    locale = "fr_FR";
     sshPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMUAxFVDm2Hc6tIev/dcOZBgM0HwIvVNlP5SN+G9nFS nemestos";
   };
 
