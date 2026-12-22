@@ -6,7 +6,8 @@
     provides.to-hosts = {
       os.programs.fish.useBabelfish = true;
 
-      # In login shells, macOS puts /usr/bin back in front of the Nix profiles.
+      # In login shells, macOS puts /usr/bin back in front of the Nix profiles:
+      # https://github.com/nix-darwin/nix-darwin/issues/122
       darwin.programs.fish.loginShellInit = ''
         for profile in (string split " " $NIX_PROFILES)
           fish_add_path --move --prepend --path $profile/bin
