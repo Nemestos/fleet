@@ -6,9 +6,11 @@
     # 1Password only trusts browsers signed by their vendor in /Applications,
     # where Home Manager does not install.
     provides.to-hosts.darwin =
-      { pkgs, ... }:
+      { pkgs, user, ... }:
       {
-        environment.systemPackages = [ pkgs.firefox-bin-unwrapped ];
+        environment.systemPackages = [
+          (pkgs.firefox-bin-unwrapped.override { systemLocale = user.locale; })
+        ];
       };
 
     homeManager =
