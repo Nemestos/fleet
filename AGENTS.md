@@ -46,8 +46,11 @@ nix eval --json .#darwinConfigurations.macbook.config.<option>
 1. `git add <file>` every new file first: Nix cannot see untracked files, and the resulting error does not mention git.
 2. Make the change, then run `nix fmt` and `nix flake check`, which also builds the hosts of the current system.
 3. When it matters where a setting lands, confirm the final value with `nix eval`: Den drops misplaced config silently (see below).
-
 4. Commit (see below), then activate if the built system differs from `/run/current-system`.
+
+A refactor that should change nothing must build the same store path: compare `nix build --no-link --print-out-paths .#darwinConfigurations.macbook.system` before and after.
+
+If an activated system misbehaves, the user can return to the previous one with `sudo darwin-rebuild --rollback`.
 
 You may run `switch` for the `macbook` host yourself, once the checks and the build pass. Say what will change first: the user approves with Touch ID. If the prompt is refused or times out, stop and report it. Never work around it, and never set up passwordless sudo.
 
