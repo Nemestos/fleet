@@ -1,8 +1,6 @@
 { den, ... }:
 {
   den.users.nemestos = {
-    firstName = "Léo";
-    lastName = "Turpin";
     pseudo = "nemestos";
     email = "perso@leoturpin.fr";
   };

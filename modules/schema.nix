@@ -8,14 +8,6 @@ in
       { config, ... }:
       {
         options = {
-          firstName = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-          };
-          lastName = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-          };
           pseudo = mkOption {
             type = types.str;
             default = config.userName;
