@@ -26,6 +26,12 @@
               drive_id = user.kdriveId;
             };
             secrets.token = config.sops.templates.${oauthToken}.path;
+            mounts."" = {
+              enable = true;
+              mountPoint = "${config.home.homeDirectory}/kDrive";
+              # A FUSE mount would need the macFUSE kernel extension.
+              mountType = "nfsmount";
+            };
           };
         };
       };
