@@ -1,5 +1,5 @@
 {
-  den.aspects.claude-code.homeManager =
+  den.aspects.claude-code.status-line.homeManager =
     {
       config,
       lib,
@@ -10,20 +10,9 @@
       colors = config.lib.stylix.colors.withHashtag;
     in
     {
-      # Where the native installer puts the binary.
-      home.sessionPath = [ "$HOME/.local/bin" ];
-
-      programs.claude-code = {
-        enable = true;
-        # Installed by its native installer, which updates itself.
-        package = null;
-        # Claude Code writes to settings.json.
-        mutableSettings = true;
-
-        settings.statusLine = {
-          type = "command";
-          command = lib.getExe pkgs.claude-powerline;
-        };
+      programs.claude-code.settings.statusLine = {
+        type = "command";
+        command = lib.getExe pkgs.claude-powerline;
       };
 
       xdg.configFile."claude-powerline/config.json".text = builtins.toJSON {

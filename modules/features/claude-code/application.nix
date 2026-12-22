@@ -1,0 +1,14 @@
+{
+  den.aspects.claude-code.application.homeManager = {
+    # Where the native installer puts the binary.
+    home.sessionPath = [ "$HOME/.local/bin" ];
+
+    programs.claude-code = {
+      enable = true;
+      # Installed by its native installer, which updates itself.
+      package = null;
+      # Claude Code writes to settings.json.
+      mutableSettings = true;
+    };
+  };
+}

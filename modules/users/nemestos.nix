@@ -10,7 +10,7 @@
   den.aspects.nemestos = {
     includes = [
       den.batteries.primary-user
-      den.aspects.claude-code
+      den.aspects.claude-code._
       den.aspects.firefox._
       den.aspects.fish
       den.aspects.ghostty
