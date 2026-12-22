@@ -22,7 +22,10 @@
       }:
       let
         inherit (pkgs.stdenv.hostPlatform) isDarwin;
+        inherit (config.programs.firefox) configPath profiles;
         profileName = "default";
+        # Firefox's hash of "/Applications/Nix Apps/Firefox.app/Contents/MacOS".
+        installHash = "345C0F107E0AFBD6";
         addon = slug: {
           default_area = "navbar";
           installation_mode = "force_installed";
@@ -33,8 +36,8 @@
         programs.firefox = {
           enable = true;
           package = lib.mkIf isDarwin null;
-          # macOS 27 only lets Mozilla-signed programs write to Firefox's usual directory.
-          configPath = lib.mkIf isDarwin "Library/Application Support/org.nixos.firefox";
+          # Otherwise Firefox lets a leftover installs.ini override profiles.ini.
+          profileVersion = lib.mkIf isDarwin 2;
 
           policies = {
             AIControls.Default = {
@@ -92,20 +95,14 @@
           };
         };
 
-        # launchd forgets variables at logout, so set them again at each login.
-        launchd.agents.firefox-environment = lib.mkIf isDarwin {
-          enable = true;
-          config = {
-            ProgramArguments = [
-              "/bin/launchctl"
-              "setenv"
-              "MOZ_APP_DATA"
-              "${config.home.homeDirectory}/${config.programs.firefox.configPath}"
-              # Otherwise Firefox fails to start, unable to edit the read-only profiles.ini.
-              "MOZ_LEGACY_PROFILES"
-              "1"
-            ];
-            RunAtLoad = true;
+        # Without a default profile for this installation, Firefox tries to add
+        # one to this read-only file and fails to start.
+        home.file."${configPath}/profiles.ini" = lib.mkIf isDarwin {
+          text = lib.generators.toINI { } {
+            "Install${installHash}" = {
+              Default = "Profiles/${profiles.${profileName}.path}";
+              Locked = 1;
+            };
           };
         };
 
