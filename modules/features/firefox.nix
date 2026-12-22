@@ -22,7 +22,6 @@
       }:
       let
         inherit (pkgs.stdenv.hostPlatform) isDarwin;
-        dataDirectory = "Library/Application Support/org.nixos.firefox";
         profileName = "default";
         addon = slug: {
           default_area = "navbar";
@@ -35,7 +34,7 @@
           enable = true;
           package = lib.mkIf isDarwin null;
           # macOS 27 only lets Mozilla-signed programs write to Firefox's usual directory.
-          configPath = lib.mkIf isDarwin dataDirectory;
+          configPath = lib.mkIf isDarwin "Library/Application Support/org.nixos.firefox";
 
           policies = {
             AIControls.Default = {
@@ -92,7 +91,8 @@
               # Otherwise Firefox disables the theme extension until approved by hand.
               "extensions.autoDisableScopes" = 0;
 
-              # Otherwise the account's choices win, and changing them deletes data for every device.
+              # Default from Firefox 163: remove it then. Before that, the account's choices
+              # win, and changing them deletes data for every device.
               "services.sync.perDeviceEngineChoices" = true;
               "services.sync.engine.addons" = false;
               "services.sync.engine.addresses" = false;
@@ -111,7 +111,7 @@
               "/bin/launchctl"
               "setenv"
               "MOZ_APP_DATA"
-              "${config.home.homeDirectory}/${dataDirectory}"
+              "${config.home.homeDirectory}/${config.programs.firefox.configPath}"
               # Otherwise Firefox fails to start, unable to edit the read-only profiles.ini.
               "MOZ_LEGACY_PROFILES"
               "1"
