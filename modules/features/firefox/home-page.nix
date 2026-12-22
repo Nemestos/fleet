@@ -1,5 +1,5 @@
 {
-  den.aspects.firefox-home-page.homeManager =
+  den.aspects.firefox.home-page.homeManager =
     {
       config,
       lib,
@@ -9,7 +9,6 @@
     let
       inherit (config.lib.stylix.colors) withHashtag;
       inherit (config.programs.firefox) profiles profilesPath;
-      inherit (config.stylix.targets.firefox) profileNames;
 
       wallpapers = [
         "mix/future-town.jpg"
@@ -85,11 +84,9 @@
 
       # Firefox's sandbox lets pages read this directory but not the store, where
       # Home Manager's links lead.
-      home.activation.firefoxHomePage = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-        lib.concatMapStrings (name: ''
-          run ${lib.getExe pkgs.rsync} --recursive --copy-links --checksum --delete --chmod=D755,F644 \
-            ${chromeDirectory}/ ${lib.escapeShellArg "${config.home.homeDirectory}/${profilesPath}/${profiles.${name}.path}/chrome/"}
-        '') profileNames
-      );
+      home.activation.firefoxHomePage = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        run ${lib.getExe pkgs.rsync} --recursive --copy-links --checksum --delete --chmod=D755,F644 \
+          ${chromeDirectory}/ ${lib.escapeShellArg "${config.home.homeDirectory}/${profilesPath}/${profiles.default.path}/chrome/"}
+      '';
     };
 }
