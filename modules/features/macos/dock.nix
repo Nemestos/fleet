@@ -2,7 +2,10 @@
   den.aspects.macos.dock.darwin =
     { config, ... }:
     let
-      home = config.users.users.${config.system.primaryUser}.home;
+      inherit (config.system) primaryUser primaryUserHome;
+      homeManagerApps = "${primaryUserHome}/${
+        config.home-manager.users.${primaryUser}.targets.darwin.copyApps.directory
+      }";
     in
     {
       system.defaults.dock = {
@@ -15,10 +18,10 @@
         mru-spaces = false;
         persistent-apps = [
           "/Applications/Safari.app"
-          "${home}/Applications/Home Manager Apps/Ghostty.app"
-          "${home}/Applications/Home Manager Apps/Zed.app"
+          "${homeManagerApps}/Ghostty.app"
+          "${homeManagerApps}/Zed.app"
         ];
-        persistent-others = [ "${home}/Downloads" ];
+        persistent-others = [ "${primaryUserHome}/Downloads" ];
       };
     };
 }
