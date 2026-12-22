@@ -17,7 +17,7 @@
         minimize-to-application = true;
         mru-spaces = false;
         persistent-apps = [
-          "/Applications/Safari.app"
+          "/Applications/Nix Apps/Firefox.app"
           "${homeManagerApps}/Ghostty.app"
           "${homeManagerApps}/Zed.app"
         ];
