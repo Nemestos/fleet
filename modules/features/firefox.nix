@@ -83,8 +83,8 @@
           };
         };
 
-        # launchd forgets variables at logout, so set this one again at each login.
-        launchd.agents.firefox-data-directory = lib.mkIf isDarwin {
+        # launchd forgets variables at logout, so set them again at each login.
+        launchd.agents.firefox-environment = lib.mkIf isDarwin {
           enable = true;
           config = {
             ProgramArguments = [
@@ -92,6 +92,9 @@
               "setenv"
               "MOZ_APP_DATA"
               "${config.home.homeDirectory}/${dataDirectory}"
+              # Otherwise Firefox fails to start, unable to edit the read-only profiles.ini.
+              "MOZ_LEGACY_PROFILES"
+              "1"
             ];
             RunAtLoad = true;
           };
