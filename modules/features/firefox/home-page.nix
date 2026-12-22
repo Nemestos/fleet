@@ -61,6 +61,16 @@
               --wallpaper: random(0, ${toString (lib.length wallpapers - 1)}, 1);
             }
 
+            .top-site-outer .title .title-label {
+              background: var(--background-color-box);
+              border-radius: 6px;
+              margin-inline: auto;
+              max-width: 100%;
+              min-height: 0 !important;
+              padding: 2px 6px !important;
+              width: fit-content !important;
+            }
+
             ${lib.concatStrings (lib.imap0 wallpaperRule wallpapers)}
           }
         '';
