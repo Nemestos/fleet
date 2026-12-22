@@ -3,7 +3,6 @@
     {
       config,
       host,
-      lib,
       pkgs,
       ...
     }:
@@ -26,8 +25,6 @@
             metrics = false;
           };
           auto_update = false;
-          # Stylix would use its generic sans-serif font.
-          ui_font_family = lib.mkForce ".ZedSans";
 
           languages.Nix = {
             language_servers = [

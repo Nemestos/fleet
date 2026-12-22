@@ -29,6 +29,10 @@
             package = pkgs.nerd-fonts.hack;
             name = "Hack Nerd Font";
           };
+          sansSerif = {
+            package = pkgs.ibm-plex.override { families = [ "sans" ]; };
+            name = "IBM Plex Sans";
+          };
           # A multiple of 3: Stylix scales it by 4/3 on Darwin, and Ghostty's
           # text config warns on fractional values (stylix#1965).
           sizes.terminal = 12;
