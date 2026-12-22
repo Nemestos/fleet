@@ -1,0 +1,16 @@
+{
+  "lsp": {
+    "nixd": {
+      "settings": {
+        "options": {
+          "darwin": {
+            "expr": "(builtins.getFlake (toString ./.)).darwinConfigurations.macbook.options"
+          },
+          "home-manager": {
+            "expr": "(builtins.getFlake (toString ./.)).darwinConfigurations.macbook.options.home-manager.users.type.getSubOptions []"
+          }
+        }
+      }
+    }
+  }
+}

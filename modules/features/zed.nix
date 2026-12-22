@@ -1,14 +1,6 @@
 {
   den.aspects.zed.homeManager =
-    {
-      config,
-      host,
-      pkgs,
-      ...
-    }:
-    let
-      hostOptions = ''(builtins.getFlake "${config.home.homeDirectory}/fleet").${host.class}Configurations.${host.name}.options'';
-    in
+    { pkgs, ... }:
     {
       programs.zed-editor = {
         enable = true;
@@ -33,11 +25,6 @@
             ];
             format_on_save = "on";
             formatter.external.command = "nixfmt";
-          };
-
-          lsp.nixd.settings.options = {
-            ${host.class}.expr = hostOptions;
-            home-manager.expr = "${hostOptions}.home-manager.users.type.getSubOptions []";
           };
         };
       };
