@@ -23,6 +23,7 @@
         dataDirectory = "Library/Application Support/org.nixos.firefox";
         profileName = "default";
         addon = slug: {
+          default_area = "navbar";
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
         };
@@ -71,6 +72,7 @@
 
             ExtensionSettings = {
               "{d634138d-c276-4fc8-924b-40a0ea21d284}" = addon "1password-x-password-manager";
+              "FirefoxColor@mozilla.com".default_area = "navbar";
               "uBlock0@raymondhill.net" = addon "ublock-origin";
             };
           };
