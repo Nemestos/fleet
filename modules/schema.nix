@@ -14,6 +14,7 @@ in
             description = "Public handle. The login name is `userName`.";
           };
           email = mkOption { type = types.str; };
+          sshPublicKey = mkOption { type = types.str; };
           uid = mkOption {
             type = types.nullOr types.int;
             default = null;
