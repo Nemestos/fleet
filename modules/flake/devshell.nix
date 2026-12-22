@@ -8,8 +8,6 @@
           config.treefmt.build.wrapper
           pkgs.convco
           pkgs.deadnix
-          # Apple's git shim breaks inside Nix shells.
-          pkgs.git
           pkgs.nh
           pkgs.nixd
           pkgs.nixfmt
