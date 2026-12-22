@@ -12,8 +12,15 @@
       };
 
     homeManager =
-      { lib, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
+        inherit (pkgs.stdenv.hostPlatform) isDarwin;
+        dataDirectory = "Library/Application Support/org.nixos.firefox";
         profileName = "default";
         addon = slug: {
           installation_mode = "force_installed";
@@ -23,7 +30,9 @@
       {
         programs.firefox = {
           enable = true;
-          package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
+          package = lib.mkIf isDarwin null;
+          # macOS 27 only lets Mozilla-signed programs write to Firefox's usual directory.
+          configPath = lib.mkIf isDarwin dataDirectory;
 
           policies = {
             AIControls.Default = {
@@ -71,6 +80,20 @@
             extensions.force = true;
             # Otherwise Firefox disables the theme extension until approved by hand.
             settings."extensions.autoDisableScopes" = 0;
+          };
+        };
+
+        # launchd forgets variables at logout, so set this one again at each login.
+        launchd.agents.firefox-data-directory = lib.mkIf isDarwin {
+          enable = true;
+          config = {
+            ProgramArguments = [
+              "/bin/launchctl"
+              "setenv"
+              "MOZ_APP_DATA"
+              "${config.home.homeDirectory}/${dataDirectory}"
+            ];
+            RunAtLoad = true;
           };
         };
 
