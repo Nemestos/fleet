@@ -5,6 +5,7 @@
     email = "perso@leoturpin.fr";
     locale = "fr_FR";
     sshPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMUAxFVDm2Hc6tIev/dcOZBgM0HwIvVNlP5SN+G9nFS nemestos";
+    kdriveId = "2355046";
   };
 
   den.aspects.nemestos = {
@@ -16,6 +17,7 @@
       den.aspects.fish
       den.aspects.ghostty
       den.aspects.git
+      den.aspects.kdrive
       den.aspects.ssh
       den.aspects.theme
       den.aspects.zed

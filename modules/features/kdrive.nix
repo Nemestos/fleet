@@ -1,0 +1,33 @@
+{ den, ... }:
+{
+  den.aspects.kdrive = {
+    includes = [ den.aspects.secrets ];
+
+    homeManager =
+      { config, user, ... }:
+      let
+        oauthToken = "kdrive-oauth-token.json";
+      in
+      {
+        sops = {
+          secrets.kdrive-api-token = { };
+          # rclone only takes an OAuth token. An API token has no expiry, so rclone
+          # never has to write a refreshed one to the generated rclone.conf.
+          templates.${oauthToken}.content = builtins.toJSON {
+            access_token = config.sops.placeholder.kdrive-api-token;
+          };
+        };
+
+        programs.rclone = {
+          enable = true;
+          remotes.kdrive = {
+            config = {
+              type = "kdrive";
+              drive_id = user.kdriveId;
+            };
+            secrets.token = config.sops.templates.${oauthToken}.path;
+          };
+        };
+      };
+  };
+}
