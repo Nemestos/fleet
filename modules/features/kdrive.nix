@@ -31,6 +31,8 @@
               mountPoint = "${config.home.homeDirectory}/kDrive";
               # A FUSE mount would need the macFUSE kernel extension.
               mountType = "nfsmount";
+              # Otherwise Finder files the folder under a "localhost" server.
+              options.option = "nobrowse";
             };
           };
         };
