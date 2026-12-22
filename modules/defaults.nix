@@ -10,20 +10,7 @@
   den.schema.host.includes = [
     den.batteries.hostname
     den.batteries.mutual-provider
-    (
-      { host, ... }:
-      let
-        managedUsers = lib.filter (user: user.uid != null) (lib.attrValues host.users);
-      in
-      {
-        darwin.users = {
-          knownUsers = map (user: user.userName) managedUsers;
-          users = lib.listToAttrs (
-            map (user: lib.nameValuePair user.userName { inherit (user) uid; }) managedUsers
-          );
-        };
-      }
-    )
+    den.aspects.darwin-accounts
     {
       os.home-manager = {
         useGlobalPkgs = true;
