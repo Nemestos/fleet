@@ -1,32 +1,42 @@
+{ den, ... }:
 {
-  den.aspects.zed.homeManager =
-    { pkgs, ... }:
-    {
-      programs.zed-editor = {
-        enable = true;
-        extensions = [ "nix" ];
-        extraPackages = [
-          pkgs.nixd
-          pkgs.nixfmt
-        ];
+  den.aspects.zed = {
+    includes = [
+      (den.aspects.dock-app {
+        name = "Zed";
+        position = 3;
+      })
+    ];
 
-        userSettings = {
-          disable_ai = true;
-          telemetry = {
-            diagnostics = false;
-            metrics = false;
-          };
-          auto_update = false;
+    homeManager =
+      { pkgs, ... }:
+      {
+        programs.zed-editor = {
+          enable = true;
+          extensions = [ "nix" ];
+          extraPackages = [
+            pkgs.nixd
+            pkgs.nixfmt
+          ];
 
-          languages.Nix = {
-            language_servers = [
-              "nixd"
-              "!nil"
-            ];
-            format_on_save = "on";
-            formatter.external.command = "nixfmt";
+          userSettings = {
+            disable_ai = true;
+            telemetry = {
+              diagnostics = false;
+              metrics = false;
+            };
+            auto_update = false;
+
+            languages.Nix = {
+              language_servers = [
+                "nixd"
+                "!nil"
+              ];
+              format_on_save = "on";
+              formatter.external.command = "nixfmt";
+            };
           };
         };
       };
-    };
+  };
 }

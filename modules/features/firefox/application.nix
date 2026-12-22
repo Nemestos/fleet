@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, lib, ... }:
 {
   den.aspects.firefox.application = {
     includes = [ (den.batteries.unfree [ "firefox-bin-unwrapped" ]) ];
@@ -11,12 +11,12 @@
         environment.systemPackages = [
           (pkgs.firefox-bin-unwrapped.override { systemLocale = user.locale; })
         ];
+        system.defaults.dock.persistent-apps = lib.mkOrder 1 [ "/Applications/Nix Apps/Firefox.app" ];
       };
 
     homeManager =
       {
         config,
-        lib,
         pkgs,
         ...
       }:
