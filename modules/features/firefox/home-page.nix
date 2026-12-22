@@ -11,26 +11,33 @@
       inherit (config.programs.firefox) profiles profilesPath;
 
       wallpapers = [
-        "mix/future-town.jpg"
-        "mix/wolf.jpg"
-        "painting/View_from_Kersal_Moor.jpg"
-        "photography/White-Mountain.jpg"
-        "photography/daniel-leone-v7daTKlZzaw.jpg"
-        "photography/ferns-green.jpg"
-        "photography/forest-6.jpg"
-        "photography/lantern.jpg"
-        "photography/waterfall-3.jpg"
-        "pixelart/dock.png"
-        "pixelart/leaves-hard-pixelated.png"
+        "A_Herefordshire_Lane.png"
+        "bachlanschaft_hormann_1840.jpg"
+        "Cat_at_Play.png"
+        "Cavalli_al_guado_.jpg"
+        "derniers_rayon_martin.jpg"
+        "Driving_Home_The_Flock.png"
+        "flower-basket.jpg"
+        "idyllic-procession.jpg"
+        "kirkham_abbey_prout.jpg"
+        "Manchester_from_Kersal_Moor.jpg"
+        "paysage_troyon.jpg"
+        "pilot_mountains_sonntag.jpg"
+        "The_Artists_Garden_at_Eragny.png"
+        "The_Backwater.png"
+        "View_from_Kersal_Moor.jpg"
+        "View_of_Vent_in_the_Ventertal.jpg"
+        "village-square.jpg"
+        "washerwoman_on_the_danube_schindler.jpg"
       ];
       wallpaperCollection = pkgs.fetchFromGitHub {
         owner = "AngelJumbo";
         repo = "gruvbox-wallpapers";
         rev = "4975e050e2d1ef21a999a77e2416879b7b3b4cf5";
         # The whole repository weighs 1.5 GB.
-        sparseCheckout = map (wallpaper: "/wallpapers/${wallpaper}") wallpapers;
+        sparseCheckout = map (wallpaper: "/wallpapers/painting/${wallpaper}") wallpapers;
         nonConeMode = true;
-        hash = "sha256-IcHeU0SjxD+0biLgSkBKgnre8iixXDdVrbU0DpcGNdA=";
+        hash = "sha256-4h6EqLtqKrQLHVFt8zOtK0/KZQoKc4QzuCDveUKU6Zk=";
       };
       wallpaperRule = index: wallpaper: ''
         @container style(--wallpaper: ${toString index}) {
@@ -39,7 +46,7 @@
       '';
 
       chromeDirectory = pkgs.linkFarm "firefox-chrome" {
-        wallpapers = "${wallpaperCollection}/wallpapers";
+        wallpapers = "${wallpaperCollection}/wallpapers/painting";
         "userContent.css" = pkgs.writeText "userContent.css" ''
           @property --wallpaper {
             syntax: "<integer>";
