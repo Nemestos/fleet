@@ -57,9 +57,15 @@
             HttpsOnlyMode = "enabled";
 
             FirefoxHome = {
+              # Otherwise Firefox Sync brings back the choices of other devices.
+              Locked = true;
               SponsoredStories = false;
               SponsoredTopSites = false;
               Stories = false;
+            };
+            Preferences."browser.newtabpage.activity-stream.default.sites" = {
+              Value = "";
+              Status = "locked";
             };
             FirefoxSuggest = {
               ImproveSuggest = false;
