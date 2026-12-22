@@ -17,7 +17,5 @@
       den.aspects.theme
       den.aspects.zed
     ];
-
-    homeManager.home.sessionPath = [ "$HOME/.local/bin" ];
   };
 }
