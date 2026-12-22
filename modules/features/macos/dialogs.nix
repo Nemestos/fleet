@@ -1,5 +1,5 @@
 {
-  den.aspects.macos.system.darwin.system.defaults = {
+  den.aspects.macos.dialogs.darwin.system.defaults = {
     NSGlobalDomain = {
       NSDocumentSaveNewDocumentsToCloud = false;
       NSNavPanelExpandedStateForSaveMode = true;
@@ -7,6 +7,5 @@
       PMPrintingExpandedStateForPrint = true;
       PMPrintingExpandedStateForPrint2 = true;
     };
-    loginwindow.GuestEnabled = false;
   };
 }
