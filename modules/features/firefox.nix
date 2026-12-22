@@ -88,8 +88,18 @@
           profiles.${profileName} = {
             # Required to write the theme's extension settings.
             extensions.force = true;
-            # Otherwise Firefox disables the theme extension until approved by hand.
-            settings."extensions.autoDisableScopes" = 0;
+            settings = {
+              # Otherwise Firefox disables the theme extension until approved by hand.
+              "extensions.autoDisableScopes" = 0;
+
+              # Otherwise the account's choices win, and changing them deletes data for every device.
+              "services.sync.perDeviceEngineChoices" = true;
+              "services.sync.engine.addons" = false;
+              "services.sync.engine.addresses" = false;
+              "services.sync.engine.creditcards" = false;
+              "services.sync.engine.passwords" = false;
+              "services.sync.engine.prefs" = false;
+            };
           };
         };
 
