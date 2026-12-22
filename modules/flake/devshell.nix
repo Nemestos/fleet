@@ -11,6 +11,7 @@
           pkgs.nh
           pkgs.nixd
           pkgs.nixfmt
+          pkgs.sops
           pkgs.statix
         ];
       };
