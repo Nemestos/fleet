@@ -124,6 +124,6 @@ The default is no comment. Rename or restructure until the code explains itself.
 - Never change an existing `stateVersion`: it records the version at install time, not the current one. Set it per host.
 - Never put a secret in a `.nix` file or read one with `builtins.readFile`: it ends up world-readable in `/nix/store`. Add it with `sops secrets/<user>.yaml`, declare `sops.secrets.<name>` and read `config.sops.secrets.<name>.path` at run time. Never print a decrypted value.
 - On `macbook`, Determinate manages Nix and `nix.enable = false`: `nix.*` options in nix-darwin do nothing useful there. Custom settings go in `/etc/nix/nix.custom.conf`.
-- On `macbook`, the terminal that runs `switch` needs Full Disk Access: macOS protects Firefox's data directory, where Home Manager writes the profile.
+- On `macbook`, the terminal that runs `switch` needs Full Disk Access, because macOS protects Firefox's data directory, where Home Manager writes the profile, and App Management, because each `switch` reinstalls 1Password.
 - Zed downloads its extensions itself, so Nix does not pin their versions.
 - `x86_64-linux` hosts can be evaluated on the MacBook, but not built without a Linux builder.
