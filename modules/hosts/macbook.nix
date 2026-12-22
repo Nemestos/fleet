@@ -4,6 +4,7 @@
     includes = [
       den.aspects.determinate-nix
       den.aspects.macos._
+      den.aspects.one-password
       den.aspects.touch-id
     ];
 
