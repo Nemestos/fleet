@@ -23,7 +23,7 @@ modules/             every .nix file is auto-imported, except paths containing `
   users/<user>.nix   den.users.<user>: identity; den.aspects.<user>: the user's own environment
   features/<x>.nix   den.aspects.<x>: one feature per file, all platforms together
   features/<x>/<y>.nix  den.aspects.<x>.<y>: part of a group; include all of them with den.aspects.<x>._
-  flake/             inputs and dev tooling (treefmt, git hooks, devshell, nh)
+  flake/             inputs and dev tooling (treefmt, git hooks, devshell, nh, host checks)
 ```
 
 Files under `modules/` are flake-parts modules, not NixOS or nix-darwin modules. Put a plain NixOS module, such as `hardware-configuration.nix`, under a `_`-prefixed directory and import it from the host aspect's `nixos` key.
@@ -32,7 +32,7 @@ Files under `modules/` are flake-parts modules, not NixOS or nix-darwin modules.
 
 ```bash
 nix fmt                              # format (nixfmt) and lint (deadnix, statix), fixes in place
-nix flake check                      # formatting, lint, flake.nix in sync
+nix flake check                      # formatting, lint, flake.nix in sync, builds the hosts of this system
 nix run .#macbook                    # build the host, changes nothing on the machine
 nix run .#macbook -- switch          # activate; sudo asks the user for Touch ID
 nix run .#write-flake                # regenerate flake.nix from flake-file.inputs
@@ -44,7 +44,7 @@ nix eval --json .#darwinConfigurations.macbook.config.<option>
 ## Workflow
 
 1. `git add <file>` every new file first: Nix cannot see untracked files, and the resulting error does not mention git.
-2. Make the change, then run `nix fmt`, `nix flake check` and a build of each affected host. `nix flake check` does not build the hosts.
+2. Make the change, then run `nix fmt` and `nix flake check`, which also builds the hosts of the current system.
 3. When it matters where a setting lands, confirm the final value with `nix eval`: Den drops misplaced config silently (see below).
 
 4. Commit (see below), then activate if the built system differs from `/run/current-system`.
