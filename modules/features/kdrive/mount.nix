@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.kdrive = {
+  den.aspects.kdrive.mount = {
     includes = [ den.aspects.secrets ];
 
     homeManager =

@@ -17,7 +17,7 @@
       den.aspects.fish
       den.aspects.ghostty
       den.aspects.git
-      den.aspects.kdrive
+      den.aspects.kdrive._
       den.aspects.ssh
       den.aspects.theme
       den.aspects.zed
