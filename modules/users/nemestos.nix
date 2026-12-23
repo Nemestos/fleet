@@ -18,6 +18,7 @@
       den.aspects.ghostty
       den.aspects.git
       den.aspects.kdrive._
+      den.aspects.opencode
       den.aspects.ssh
       den.aspects.theme
       den.aspects.vesktop

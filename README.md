@@ -34,5 +34,6 @@ Before wiping the Mac, check that this repository is pushed and that `~/.config/
 7. Give Ghostty the same two permissions, since later `switch` commands run from it.
 8. Finish by hand:
    - Install Claude Code with its [native installer](https://code.claude.com/docs/en/setup).
+   - Connect OpenCode to the ChatGPT plan with `opencode auth login openai`.
    - Sign in to 1Password and turn off its automatic updates: each `switch` reinstalls the pinned version.
    - Sign in to Firefox Sync.
