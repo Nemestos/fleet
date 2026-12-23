@@ -13,6 +13,7 @@
       den.batteries.primary-user
       den.aspects.claude-code._
       den.aspects.direnv
+      den.aspects.discord
       den.aspects.firefox._
       den.aspects.fish
       den.aspects.ghostty
