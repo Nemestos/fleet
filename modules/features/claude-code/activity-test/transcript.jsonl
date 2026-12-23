@@ -1,0 +1,22 @@
+{"type": "user", "message": {"content": "old"}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "z", "name": "Bash", "input": {"description": "old turn"}}]}}
+{"type": "user", "toolUseResult": "err", "message": {"content": [{"type": "tool_result", "tool_use_id": "z", "content": "x"}]}}
+{"type": "user", "message": {"content": "go"}}
+{"type": "assistant", "timestamp": "@fiveMinutesAgo@", "message": {"content": [{"type": "tool_use", "id": "a1", "name": "Agent", "input": {"description": "Finished agent"}}]}}
+{"type": "user", "timestamp": "@fiveMinutesAgo@", "toolUseResult": {"isAsync": true, "agentId": "A1"}, "message": {"content": [{"type": "tool_result", "tool_use_id": "a1", "content": "x"}]}}
+{"type": "assistant", "timestamp": "@fiveMinutesAgo@", "message": {"content": [{"type": "tool_use", "id": "a2", "name": "Agent", "input": {"description": "Review the module"}}]}}
+{"type": "user", "timestamp": "@fiveMinutesAgo@", "toolUseResult": {"isAsync": true, "agentId": "A2"}, "message": {"content": [{"type": "tool_result", "tool_use_id": "a2", "content": "x"}]}}
+{"type": "assistant", "timestamp": "@fiveMinutesAgo@", "message": {"content": [{"type": "tool_use", "id": "a3", "name": "Agent", "input": {"description": "Sync finished"}}]}}
+{"type": "user", "timestamp": "@fiveMinutesAgo@", "toolUseResult": {"agentId": "A3"}, "message": {"content": [{"type": "tool_result", "tool_use_id": "a3", "content": "x"}]}}
+{"type": "queue-operation", "operation": "enqueue", "content": "<task-notification>\n<task-id>A1</task-id>"}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "c0", "name": "TaskCreate", "input": {"subject": "One"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "c1", "name": "TaskCreate", "input": {"subject": "Two"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "c2", "name": "TaskCreate", "input": {"subject": "Three"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "u1", "name": "TaskUpdate", "input": {"taskId": "1", "status": "completed"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "u2", "name": "TaskUpdate", "input": {"taskId": "2", "status": "in_progress"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "b", "name": "Bash", "input": {"description": "x"}}]}}
+{"type": "user", "toolUseResult": {}, "message": {"content": [{"type": "tool_result", "tool_use_id": "b", "content": "x"}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "m", "name": "mcp__docs__search", "input": {"query": "\u001b[31mq"}}]}}
+{"type": "user", "toolUseResult": {}, "message": {"content": [{"type": "tool_result", "tool_use_id": "m", "content": "x"}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "r", "name": "Read", "input": {"file_path": "/a/b/flake.nix"}}]}}
+{"type":"assis

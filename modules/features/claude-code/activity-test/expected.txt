@@ -1,0 +1,4 @@
+Read: flake.nix
+Bash ×1, search ×1
+Review the module (5m)
+1/3 Two
