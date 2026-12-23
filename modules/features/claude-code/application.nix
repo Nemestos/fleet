@@ -9,6 +9,8 @@
       package = null;
       # Claude Code writes to settings.json.
       mutableSettings = true;
+      # Skills from claude.ai would otherwise load in every session.
+      settings.syncClaudeAiSkills = false;
     };
   };
 }
