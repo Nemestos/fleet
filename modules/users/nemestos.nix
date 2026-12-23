@@ -13,7 +13,6 @@
       den.batteries.primary-user
       den.aspects.claude-code._
       den.aspects.direnv
-      den.aspects.discord
       den.aspects.firefox._
       den.aspects.fish
       den.aspects.ghostty
@@ -21,6 +20,7 @@
       den.aspects.kdrive._
       den.aspects.ssh
       den.aspects.theme
+      den.aspects.vesktop
       den.aspects.zed
     ];
   };
