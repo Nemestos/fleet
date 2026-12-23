@@ -1,5 +1,14 @@
-{ den, ... }:
+{ den, lib, ... }:
 {
+  den.schema.user.imports = [
+    {
+      options.kdriveId = lib.mkOption {
+        type = lib.types.str;
+        description = "Number after `/drive/` in the address of the kDrive web app.";
+      };
+    }
+  ];
+
   den.aspects.kdrive.mount = {
     includes = [ den.aspects.secrets ];
 

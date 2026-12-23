@@ -19,10 +19,6 @@ in
             example = "en_US";
           };
           sshPublicKey = mkOption { type = types.str; };
-          kdriveId = mkOption {
-            type = types.str;
-            description = "Number after `/drive/` in the address of the kDrive web app.";
-          };
           uid = mkOption {
             type = types.nullOr types.int;
             default = null;
