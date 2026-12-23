@@ -107,7 +107,7 @@ The default is no comment. Rename or restructure until the code explains itself.
 - **Single responsibility:** one feature per aspect, one aspect per file, named after what it provides.
 - **Open/closed:** add a feature with a new aspect and an `includes` entry, not with host conditions in existing aspects.
 - **Dependency inversion:** aspects read `host` and `user` data. They never name a machine, a person or an absolute home path.
-- **DRY:** each fact has one source: identity in `den.users`, colours and fonts in the `theme` aspect. An application aspect sets neither.
+- **DRY:** each fact has one source: identity in `den.users`, colours and fonts in the `theme` aspect. An application aspect sets neither: it enables its own `stylix.targets.<app>`, because `autoEnable` is off.
 - **KISS and YAGNI:** no option, abstraction or setting without a current use. Do not restate default values.
 - Use full, explicit names. Extract a `let` binding when it names a concept or removes a repetition.
 

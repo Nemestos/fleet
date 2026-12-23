@@ -11,6 +11,8 @@
     homeManager =
       { pkgs, ... }:
       {
+        stylix.targets.zed.enable = true;
+
         programs.zed-editor = {
           enable = true;
           extensions = [ "nix" ];

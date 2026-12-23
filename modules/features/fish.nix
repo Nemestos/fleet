@@ -18,6 +18,8 @@
     homeManager =
       { host, ... }:
       {
+        stylix.targets.fish.enable = true;
+
         programs.fish = {
           interactiveShellInit = "set -g fish_greeting";
 

@@ -21,8 +21,8 @@
         overlays.enable = false;
         # Stylix lags behind Home Manager's version bump after each release.
         enableReleaseChecks = false;
-        # Warns about an option that Home Manager renamed.
-        targets.river.enable = false;
+        autoEnable = false;
+        targets.font-packages.enable = true;
 
         fonts = {
           monospace = {

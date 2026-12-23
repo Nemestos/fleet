@@ -11,6 +11,8 @@
     homeManager =
       { pkgs, ... }:
       {
+        stylix.targets.ghostty.enable = true;
+
         programs.ghostty = {
           enable = true;
           # `pkgs.ghostty` does not support Darwin.

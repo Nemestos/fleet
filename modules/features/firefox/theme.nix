@@ -1,6 +1,7 @@
 {
   den.aspects.firefox.theme.homeManager = {
     stylix.targets.firefox = {
+      enable = true;
       profileNames = [ "default" ];
       colorTheme.enable = true;
     };
