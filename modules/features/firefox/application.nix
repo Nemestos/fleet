@@ -1,7 +1,14 @@
 { den, lib, ... }:
 {
   den.aspects.firefox.application = {
-    includes = [ (den.batteries.unfree [ "firefox-bin-unwrapped" ]) ];
+    includes = [
+      (den.batteries.unfree [ "firefox-bin-unwrapped" ])
+      (den.aspects.dock-app {
+        name = "Firefox";
+        position = 1;
+        systemWide = true;
+      })
+    ];
 
     # 1Password only trusts browsers signed by their vendor in /Applications,
     # where Home Manager does not install.
@@ -11,7 +18,6 @@
         environment.systemPackages = [
           (pkgs.firefox-bin-unwrapped.override { systemLocale = user.locale; })
         ];
-        system.defaults.dock.persistent-apps = lib.mkOrder 1 [ "/Applications/Nix Apps/Firefox.app" ];
       };
 
     homeManager =
