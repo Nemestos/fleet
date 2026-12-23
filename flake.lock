@@ -68,22 +68,6 @@
         "type": "github"
       }
     },
-    "claude-hud": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797517417,
-        "narHash": "sha256-Pi0P8z/N6+u9MttVW1ZE+2tmfrS6/VMto2AupDiQVr4=",
-        "owner": "jarrodwatts",
-        "repo": "claude-hud",
-        "rev": "34bd955b6d42937ab6f34e3bee7c6b3deeade1a7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "jarrodwatts",
-        "repo": "claude-hud",
-        "type": "github"
-      }
-    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -317,7 +301,6 @@
     },
     "root": {
       "inputs": {
-        "claude-hud": "claude-hud",
         "darwin": "darwin",
         "den": "den",
         "flake-file": "flake-file",
