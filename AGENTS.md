@@ -58,7 +58,7 @@ Never run `nix flake update` or `nix-collect-garbage` unless asked.
 
 ## Commits
 
-Commit finished, verified work without asking. Never push, amend or rewrite existing commits unless asked.
+Commit finished, verified work and push it without asking. Never force-push, amend or rewrite existing commits unless asked.
 
 - **Atomic:** one logical change per commit, and every commit evaluates. Split unrelated changes. Keep an input, its `flake.lock` entry and the code using it together.
 - **[Conventional Commits](https://www.conventionalcommits.org):** `type(scope): description`, imperative, lowercase, in English. Types: `feat`, `fix`, `refactor`, `docs`, `build` (inputs, dev tooling), `chore`. The scope is the aspect, host or user: `feat(git): sign commits`.
