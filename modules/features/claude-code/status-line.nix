@@ -69,7 +69,8 @@
               (.rate_limits.five_hour.used_percentage | if . == null then "" else floor end),
               (.rate_limits.five_hour.resets_at | if . == null then "" else floor end),
               (.rate_limits.seven_day.used_percentage | if . == null then "" else floor end),
-              (.rate_limits.seven_day.resets_at | if . == null then "" else floor end)
+              (.rate_limits.seven_day.resets_at | if . == null then "" else floor end),
+              .transcript_path // ""
             ] | .[] | tostring | gsub("[[:cntrl:]]"; "")
           ')
           directory=''${fields[0]}
@@ -103,6 +104,24 @@
           quota ⏳ "''${fields[4]}" "''${fields[5]}"
           quota 📅 "''${fields[6]}" "''${fields[7]}"
           echo "$line"
+
+          transcript=''${fields[8]}
+          if [[ ! -r $transcript ]]; then exit; fi
+          mapfile -t activity < <(jq --null-input --raw-input --raw-output --from-file ${./activity.jq} "$transcript")
+          running_tool=''${activity[0]:-}
+          finished_tools=''${activity[1]:-}
+          agents=''${activity[2]:-}
+          todos=''${activity[3]:-}
+
+          line=""
+          if [[ -n $running_tool ]]; then line+="🔧 $(paint '${foreground "base0A"}' "$running_tool")  "; fi
+          if [[ -n $finished_tools ]]; then line+="✅ $(paint '${foreground "base04"}' "$finished_tools")"; fi
+          if [[ -n $line ]]; then echo "$line"; fi
+
+          line=""
+          if [[ -n $agents ]]; then line+="🐝 $(paint '${foreground "base0E"}' "$agents")  "; fi
+          if [[ -n $todos ]]; then line+="📌 $(paint '${foreground "base0C"}' "$todos")"; fi
+          if [[ -n $line ]]; then echo "$line"; fi
         '';
       };
     in
