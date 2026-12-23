@@ -12,6 +12,8 @@
       # Skills and plugins from claude.ai would otherwise load in every session.
       settings.syncClaudeAiSkills = false;
       settings.syncClaudeAiPlugins = false;
+      # Gmail, Calendar, Drive and Claude Docs.
+      settings.disableClaudeAiConnectors = true;
     };
   };
 }
