@@ -21,5 +21,6 @@
     ] (name: "${inputs.anthropic-skills}/skills/${name}")
     // {
       humanizer = "${inputs.humanizer}/SKILL.md";
+      socratic-tutor = ./socratic-tutor.md;
     };
 }
