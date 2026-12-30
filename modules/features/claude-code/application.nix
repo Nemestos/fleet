@@ -1,25 +1,34 @@
+{ den, lib, ... }:
 {
-  # NixOS cannot run the natively installed binary without it.
-  den.aspects.claude-code.application.provides.to-hosts.nixos.programs.nix-ld.enable = true;
+  den.aspects.claude-code.application = {
+    includes = [ (den.batteries.unfree [ "claude-code" ]) ];
 
-  den.aspects.claude-code.application.homeManager = {
-    # Where the native installer puts the binary.
-    home.sessionPath = [ "$HOME/.local/bin" ];
+    homeManager =
+      { pkgs, ... }:
+      let
+        inherit (pkgs.stdenv.hostPlatform) isDarwin;
+      in
+      {
+        # Where the native installer puts the binary.
+        home.sessionPath = lib.mkIf isDarwin [ "$HOME/.local/bin" ];
 
-    programs.claude-code = {
-      enable = true;
-      # Installed by its native installer, which updates itself.
-      package = null;
-      # Claude Code writes to settings.json.
-      mutableSettings = true;
-      # Skills and plugins from claude.ai would otherwise load in every session.
-      settings.syncClaudeAiSkills = false;
-      settings.syncClaudeAiPlugins = false;
-      # Gmail, Calendar, Drive and Claude Docs.
-      settings.disableClaudeAiConnectors = true;
-      settings.theme = "auto";
-      settings.model = "opus";
-      settings.modelSettings.claude-opus-5-6.effortLevel = "high";
-    };
+        programs.claude-code = {
+          enable = true;
+          # Installed on macOS by its native installer, which updates itself.
+          package = lib.mkIf isDarwin null;
+          # Claude Code writes to settings.json.
+          mutableSettings = true;
+          settings = {
+            # Skills and plugins from claude.ai would otherwise load in every session.
+            syncClaudeAiSkills = false;
+            syncClaudeAiPlugins = false;
+            # Gmail, Calendar, Drive and Claude Docs.
+            disableClaudeAiConnectors = true;
+            theme = "auto";
+            model = "opus";
+            modelSettings.claude-opus-5-6.effortLevel = "high";
+          };
+        };
+      };
   };
 }
