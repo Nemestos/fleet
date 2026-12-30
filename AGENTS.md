@@ -6,7 +6,7 @@ Personal Nix fleet built with [Den](https://den.denful.dev) on flake-parts: conf
 | --- | --- | --- |
 | `macbook` | MacBook, `aarch64-darwin`, nix-darwin + Home Manager, Determinate Nix | declared |
 | homelab | Linux server, NixOS | planned |
-| tower | desktop PC, NixOS | planned |
+| `tower` | desktop PC, `x86_64-linux`, NixOS, KDE Plasma, CachyOS kernel, NVIDIA | declared, not installed |
 
 Declare a planned host only when asked to.
 
