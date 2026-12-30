@@ -37,3 +37,10 @@ Before wiping the Mac, check that this repository is pushed and that `~/.config/
    - Connect OpenCode to the ChatGPT plan with `opencode auth login openai`.
    - Sign in to 1Password and turn off its automatic updates: each `switch` reinstalls the pinned version.
    - Sign in to Firefox Sync.
+
+## Adding a NixOS host
+
+1. Declare the host in `modules/hosts.nix` and create `modules/hosts/<host>.nix` with its state versions and hardware configuration. Include `workstation` for a desktop, or `ssh-server` for a server.
+2. On the new machine, create an age key with `age-keygen -o ~/.config/sops/age/keys.txt`.
+3. On the Mac, add the new public key to `.sops.yaml`, run `sops updatekeys secrets/nemestos.yaml`, then commit and push.
+4. Activate the configuration on the new machine, then set the password for `sudo` with `passwd nemestos` as root. SSH only accepts the key.
