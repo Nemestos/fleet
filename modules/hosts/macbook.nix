@@ -6,6 +6,7 @@
       den.aspects.macos._
       den.aspects.one-password
       den.aspects.touch-id
+      den.aspects.workstation
     ];
 
     darwin.system.stateVersion = 6;
