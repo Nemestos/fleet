@@ -31,6 +31,7 @@
       flake = false;
     };
     import-tree.url = "github:denful/import-tree";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     sops-nix = {
       url = "github:Mic92/sops-nix";
