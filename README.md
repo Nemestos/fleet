@@ -86,6 +86,21 @@ Then, on the USB stick:
 
 The tower starts NixOS by default. To start Windows, use the boot menu of the firmware.
 
+### Information still to collect
+
+From the USB stick, before the installation:
+
+- [ ] The permanent name of the NixOS SSD, to replace the placeholder in `modules/hosts/tower.nix`: `lsblk -o NAME,SIZE,MODEL,SERIAL` and `ls -l /dev/disk/by-id`.
+- [ ] The Wi-Fi chip: `lspci -nnk -d 14c3:`. The configuration expects a MediaTek MT7925 (`14c3:7925`, driver `mt7925e`).
+- [ ] The kernel modules the hardware needs: `nixos-generate-config --no-filesystems --show-hardware-config`. Add to `modules/hosts/tower.nix` any that the configuration lacks.
+
+After the first boot:
+
+- [ ] The tower's public age key, for `.sops.yaml`.
+- [ ] Whether the screen comes back after suspend. Black screens are reported with this kernel and NVIDIA driver.
+
+Delete this list once everything is ticked.
+
 ## Giving a new machine access to the secrets
 
 Until this is done, the SSH key, the kDrive mount and the OpenCode key are missing.
