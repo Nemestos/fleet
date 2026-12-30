@@ -24,6 +24,8 @@
         enableRedistributableFirmware = true;
       };
       system.stateVersion = "27.05";
+      # Windows, on another disk, keeps the hardware clock in local time.
+      time.hardwareClockInLocalTime = true;
     };
     provides.to-users.homeManager.home.stateVersion = "27.05";
   };

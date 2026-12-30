@@ -51,7 +51,6 @@ NixOS takes a whole SSD. Windows stays on its own disk, which this repository do
 Before you start, in Windows:
 
 - Save the BitLocker recovery key if the disk is encrypted: changing Secure Boot can make Windows ask for it.
-- Make Windows read the hardware clock as UTC, as NixOS does. In a terminal opened as administrator: `reg add HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation /v RealTimeIsUniversal /t REG_DWORD /d 1 /f`.
 - Write the [NixOS ISO](https://nixos.org/download/) to a USB stick, then turn off Secure Boot in the firmware settings. NixOS does not boot with it here, and some Windows games refuse to start without it.
 
 Then, on the USB stick:
