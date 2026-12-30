@@ -17,8 +17,7 @@
     ];
 
     nixos = {
-      # Placeholder until the installation: `ls -l /dev/disk/by-id` gives the real name.
-      disko.devices.disk.main.device = "/dev/disk/by-id/REPLACE-WITH-THE-NIXOS-SSD";
+      disko.devices.disk.main.device = "/dev/disk/by-id/ata-Samsung_SSD_860_EVO_500GB_S4XBNF1N104058E";
       hardware = {
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
