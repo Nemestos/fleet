@@ -8,6 +8,9 @@
     };
   };
 
+  den.aspects.theme.provides.to-hosts.darwin.system.defaults.NSGlobalDomain.AppleInterfaceStyle =
+    "Dark";
+
   den.aspects.theme.homeManager =
     { pkgs, ... }:
     {
