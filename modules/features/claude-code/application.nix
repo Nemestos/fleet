@@ -1,4 +1,7 @@
 {
+  # NixOS cannot run the natively installed binary without it.
+  den.aspects.claude-code.application.provides.to-hosts.nixos.programs.nix-ld.enable = true;
+
   den.aspects.claude-code.application.homeManager = {
     # Where the native installer puts the binary.
     home.sessionPath = [ "$HOME/.local/bin" ];
