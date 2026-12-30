@@ -24,6 +24,7 @@
       {
         config,
         pkgs,
+        user,
         ...
       }:
       let
@@ -36,6 +37,7 @@
         programs.firefox = {
           enable = true;
           package = lib.mkIf isDarwin null;
+          languagePacks = lib.mkIf (!isDarwin) [ (lib.head (lib.splitString "_" user.locale)) ];
           # Otherwise Firefox lets a leftover installs.ini override profiles.ini.
           profileVersion = lib.mkIf isDarwin 2;
           profiles.default = { };
