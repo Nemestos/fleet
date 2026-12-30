@@ -18,6 +18,15 @@ in
             type = types.str;
             example = "en_US";
           };
+          timeZone = mkOption {
+            type = types.str;
+            example = "Europe/Paris";
+          };
+          keyboardLayout = mkOption {
+            type = types.str;
+            example = "fr";
+            description = "XKB layout name.";
+          };
           sshPublicKey = mkOption { type = types.str; };
           uid = mkOption {
             type = types.nullOr types.int;
