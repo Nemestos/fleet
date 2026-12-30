@@ -13,8 +13,14 @@
     includes = [ den.aspects.secrets ];
 
     homeManager =
-      { config, user, ... }:
+      {
+        config,
+        pkgs,
+        user,
+        ...
+      }:
       let
+        inherit (pkgs.stdenv.hostPlatform) isDarwin;
         oauthToken = "kdrive-oauth-token.json";
       in
       {
@@ -39,9 +45,9 @@
               enable = true;
               mountPoint = "${config.home.homeDirectory}/kDrive";
               # A FUSE mount would need the macFUSE kernel extension.
-              mountType = "nfsmount";
+              mountType = lib.mkIf isDarwin "nfsmount";
               # Otherwise Finder files the folder under a "localhost" server.
-              options.option = "nobrowse";
+              options = lib.mkIf isDarwin { option = "nobrowse"; };
             };
           };
         };
