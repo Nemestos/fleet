@@ -18,6 +18,7 @@
       den.aspects.fish
       den.aspects.git
       den.aspects.locale
+      den.aspects.nix-shortcuts
       den.aspects.opencode
       den.aspects.ssh
       den.aspects.theme
