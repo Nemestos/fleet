@@ -7,7 +7,7 @@
         runtimeInputs = [
           pkgs.jq
           pkgs.kdePackages.libkscreen
-          pkgs.systemd
+          pkgs.libnotify
         ];
         text = ''
           outputs=$(kscreen-doctor --json | jq '[.outputs[] | select(.enabled and has("hdr"))]')
@@ -25,8 +25,8 @@
           )
           kscreen-doctor "''${settings[@]}"
 
-          busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService \
-            showText ss video-display "$message"
+          # The monitor goes black for a few seconds, longer than KDE's on-screen display lasts.
+          notify-send --app-name=HDR --icon=video-display --transient --expire-time=8000 "$message"
         '';
       };
     in
