@@ -15,6 +15,7 @@
       den.aspects.systemd-boot
       den.aspects.wifi
       den.aspects.workstation
+      den.aspects.zram
     ];
 
     nixos = {
