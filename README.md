@@ -23,7 +23,17 @@ sudo darwin-rebuild --rollback           # macbook
 sudo nixos-rebuild switch --rollback     # tower
 ```
 
-If the tower no longer boots, pick an older generation in the boot menu.
+The tower's boot menu only lists the latest generation. If it no longer boots:
+
+1. In the firmware settings, turn off Secure Boot, then boot the [NixOS ISO](https://nixos.org/download/).
+2. Mount the Linux partition of the disk named in `modules/hosts/tower.nix` on `/mnt`, and its EFI partition on `/mnt/boot`.
+3. Go back to the previous generation:
+
+   ```bash
+   sudo nixos-enter --root /mnt -c 'nix-env -p /nix/var/nix/profiles/system --rollback && /nix/var/nix/profiles/system/bin/switch-to-configuration boot'
+   ```
+
+4. Reboot and turn Secure Boot back on.
 
 This does not restore application data, such as the Firefox profile.
 
@@ -51,7 +61,7 @@ NixOS takes a whole SSD. Windows stays on its own disk, which this repository do
 Before you start:
 
 - In Windows, save the BitLocker recovery key if the disk is encrypted: changing Secure Boot can make Windows ask for it.
-- Turn off Secure Boot in the firmware settings. NixOS does not boot with it here, and some Windows games refuse to start without it.
+- Clear the Secure Boot keys in the firmware settings. The ISO can then boot, and the installation creates and enrolls new keys next to Microsoft's.
 - Boot the tower from a USB stick with the [NixOS ISO](https://nixos.org/download/) and connect it to the network.
 
 1. On the tower, set a temporary password with `passwd` and find the address with `ip -br a`. On the Mac, run `ssh-copy-id nixos@<address>`.
@@ -78,7 +88,7 @@ Before you start:
      --phases kexec,disko,install --target-host nixos@<address>
    ```
 
-6. On the tower, check that `sudo ls /mnt/boot` shows only `EFI` and `loader`, then copy the age key and set the password of the account:
+6. On the tower, check that `sudo ls /mnt/boot` shows only `EFI` and `limine`, then copy the age key and set the password of the account:
 
    ```bash
    sudo install -d -m 700 -o 1000 -g 100 /mnt/home/nemestos/.config{,/sops,/sops/age}
@@ -88,7 +98,9 @@ Before you start:
 
 7. Reboot without the USB stick, then run `git clone git@github.com:Nemestos/fleet.git ~/fleet`.
 
-The tower starts NixOS by default. To start Windows, use the boot menu of the firmware.
+8. Turn on Secure Boot in the firmware settings (on this Asus board, **OS Type** set to **Windows UEFI mode**) and check it with `bootctl status`.
+
+The tower starts NixOS by default, and Windows is in the same menu. If Windows was reinstalled, update the identifier of its EFI partition in `modules/hosts/tower.nix`: `lsblk -o NAME,PARTTYPENAME,PARTUUID` shows it.
 
 ## Giving a new machine access to the secrets
 

@@ -7,6 +7,7 @@
       den.aspects.cachyos-kernel
       den.aspects.flakes
       den.aspects.gamemode
+      den.aspects.limine
       den.aspects.ntsync
       den.aspects.nvidia
       den.aspects.one-password
@@ -14,13 +15,18 @@
       den.aspects.single-disk
       den.aspects.ssh-server
       den.aspects.steam
-      den.aspects.systemd-boot
       den.aspects.wifi
       den.aspects.workstation
       den.aspects.zram
     ];
 
     nixos = {
+      # Limine compares the case of the path. The identifier is the PARTUUID of Windows' EFI partition.
+      boot.loader.limine.extraEntries = ''
+        /Windows
+          protocol: efi
+          path: guid(28c2b27d-e4fe-4b54-ade6-26b83675cd1c):/EFI/Microsoft/Boot/bootmgfw.efi
+      '';
       disko.devices.disk.main.device = "/dev/disk/by-id/ata-Samsung_SSD_860_EVO_500GB_S4XBNF1N104058E";
       hardware = {
         cpu.amd.updateMicrocode = true;
