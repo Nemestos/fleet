@@ -35,6 +35,7 @@ in
       den.aspects.single-disk
       den.aspects.ssh-server
       den.aspects.steam
+      den.aspects.transparent-hugepages
       den.aspects.wifi
       den.aspects.workstation
       den.aspects.zram
