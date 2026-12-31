@@ -8,6 +8,13 @@
       ])
     ];
 
-    nixos.programs.steam.enable = true;
+    nixos =
+      { pkgs, ... }:
+      {
+        programs.steam = {
+          enable = true;
+          extraCompatPackages = [ pkgs.proton-cachyos-bin ];
+        };
+      };
   };
 }
