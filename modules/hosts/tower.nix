@@ -8,6 +8,7 @@
       den.aspects.flakes
       den.aspects.gamemode
       den.aspects.limine
+      den.aspects.mt7925-sleep
       den.aspects.ntsync
       den.aspects.nvidia
       den.aspects.one-password
