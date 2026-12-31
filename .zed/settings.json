@@ -3,6 +3,9 @@
     "nixd": {
       "settings": {
         "options": {
+          "nixos": {
+            "expr": "(builtins.getFlake (toString ./.)).nixosConfigurations.tower.options"
+          },
           "darwin": {
             "expr": "(builtins.getFlake (toString ./.)).darwinConfigurations.macbook.options"
           },
