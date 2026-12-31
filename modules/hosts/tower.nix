@@ -10,6 +10,7 @@
       den.aspects.one-password
       den.aspects.plasma
       den.aspects.single-disk
+      den.aspects.ssh-server
       den.aspects.steam
       den.aspects.systemd-boot
       den.aspects.wifi
