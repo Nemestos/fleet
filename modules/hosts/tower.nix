@@ -9,6 +9,7 @@
       den.aspects.gamemode
       den.aspects.intel-wifi
       den.aspects.limine
+      den.aspects.motherboard-sensors
       den.aspects.ntsync
       den.aspects.nvidia
       den.aspects.one-password
