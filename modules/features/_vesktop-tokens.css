@@ -1,0 +1,113 @@
+/* Discord renamed its colour tokens. Drop each one that Stylix's theme sets again. */
+:is(.theme-dark, .theme-darker, .theme-midnight):not(.custom-user-profile-theme) {
+    --text-default: var(--base05) !important;
+    --text-strong: var(--base06) !important;
+    --text-subtle: var(--base04) !important;
+    --text-muted: var(--base04) !important;
+    --chat-text-muted: var(--base04) !important;
+    --text-link: var(--base0D) !important;
+    --text-feedback-critical: var(--base08) !important;
+
+    --icon-default: var(--base05) !important;
+    --icon-strong: var(--base06) !important;
+    --icon-subtle: var(--base04) !important;
+    --icon-muted: var(--base03) !important;
+    --icon-link: var(--base0D) !important;
+    --icon-feedback-critical: var(--base08) !important;
+    --icon-feedback-notification: var(--base08) !important;
+    --icon-feedback-positive: var(--base0B) !important;
+    --icon-feedback-warning: var(--base0A) !important;
+    --icon-status-dnd: var(--base08) !important;
+    --icon-status-idle: var(--base0A) !important;
+    --icon-status-offline: var(--base03) !important;
+    --icon-status-online: var(--base0B) !important;
+    --icon-voice-connected: var(--base0B) !important;
+    --icon-voice-disconnected: var(--base08) !important;
+    --icon-voice-muted: var(--base08) !important;
+    --icon-voice-speaking: var(--base0B) !important;
+    --status-online: var(--base0B) !important;
+    --status-speaking: var(--base0B) !important;
+
+    --interactive-text-default: var(--base04) !important;
+    --interactive-text-hover: var(--base05) !important;
+    --interactive-text-active: var(--base06) !important;
+    --interactive-icon-default: var(--base04) !important;
+    --interactive-icon-hover: var(--base05) !important;
+    --interactive-icon-active: var(--base06) !important;
+    --interactive-background-hover: var(--base01) !important;
+    --interactive-background-active: var(--base02) !important;
+    --interactive-background-selected: var(--base02) !important;
+
+    --background-mod-muted: color-mix(in srgb, var(--base04) 8%, transparent) !important;
+    --background-mod-subtle: color-mix(in srgb, var(--base04) 12%, transparent) !important;
+    --background-mod-normal: color-mix(in srgb, var(--base04) 18%, transparent) !important;
+    --background-mod-strong: color-mix(in srgb, var(--base04) 24%, transparent) !important;
+    --message-background-hover: color-mix(in srgb, var(--base04) 8%, transparent) !important;
+    --card-background-default: var(--base01) !important;
+    --embed-background: var(--base01) !important;
+    --embed-background-alternate: var(--base01) !important;
+
+    --border-muted: color-mix(in srgb, var(--base04) 8%, transparent) !important;
+    --border-subtle: var(--base01) !important;
+    --border-normal: var(--base02) !important;
+    --border-strong: var(--base03) !important;
+    --border-focus: var(--base0D) !important;
+    --app-frame-border: var(--base01) !important;
+    --chat-border: var(--base01) !important;
+    --card-border-default: var(--base02) !important;
+    --spine-default: var(--base03) !important;
+
+    --input-background-default: var(--base01) !important;
+    --input-border-default: var(--base02) !important;
+    --input-border-hover: var(--base03) !important;
+    --input-border-active: var(--base0D) !important;
+    --input-icon-default: var(--base04) !important;
+    --input-text-default: var(--base05) !important;
+    --input-placeholder-text-default: var(--base04) !important;
+    --channel-text-area-placeholder: var(--base04) !important;
+
+    --background-brand: var(--base0D) !important;
+    --control-primary-background-default: var(--base0D) !important;
+    --control-primary-background-hover: var(--base0C) !important;
+    --control-primary-background-active: var(--base0C) !important;
+    --control-primary-text-default: var(--base00) !important;
+    --control-primary-text-hover: var(--base00) !important;
+    --control-primary-text-active: var(--base00) !important;
+    --control-secondary-background-default: var(--base01) !important;
+    --control-secondary-background-hover: var(--base02) !important;
+    --control-secondary-background-active: var(--base03) !important;
+    --control-secondary-text-default: var(--base05) !important;
+    --control-secondary-text-hover: var(--base06) !important;
+    --control-secondary-text-active: var(--base06) !important;
+    --control-critical-primary-background-default: var(--base08) !important;
+    --control-critical-primary-text-default: var(--base00) !important;
+    --switch-background-selected-default: var(--base0B) !important;
+    --switch-background-selected-hover: var(--base0B) !important;
+    --checkbox-background-selected-default: var(--base0D) !important;
+    --checkbox-background-selected-hover: var(--base0D) !important;
+    --radio-background-selected-default: var(--base0D) !important;
+    --radio-background-selected-hover: var(--base0D) !important;
+
+    --badge-notification-background: var(--base08) !important;
+    --badge-notification-text: var(--base00) !important;
+    --badge-primary-background: var(--base0D) !important;
+    --badge-primary-text: var(--base00) !important;
+    --background-feedback-notification: var(--base08) !important;
+    --background-feedback-mod-critical: color-mix(in srgb, var(--base08) 15%, transparent) !important;
+    --background-feedback-mod-positive: color-mix(in srgb, var(--base0B) 15%, transparent) !important;
+    --background-feedback-mod-warning: color-mix(in srgb, var(--base0A) 15%, transparent) !important;
+    --background-feedback-mod-info: color-mix(in srgb, var(--base0D) 15%, transparent) !important;
+
+    --mention-foreground: var(--base0D) !important;
+    --mention-background: color-mix(in srgb, var(--base0D) 20%, transparent) !important;
+    --message-mentioned-background-default: color-mix(in srgb, var(--base0A) 10%, transparent) !important;
+    --message-mentioned-background-hover: color-mix(in srgb, var(--base0A) 15%, transparent) !important;
+    --message-highlight-background-default: color-mix(in srgb, var(--base0D) 15%, transparent) !important;
+    --message-highlight-background-hover: color-mix(in srgb, var(--base0D) 20%, transparent) !important;
+    --background-code: var(--base01) !important;
+
+    --scrollbar-auto-thumb: var(--base03) !important;
+    --scrollbar-auto-scrollbar-color-thumb: var(--base03) !important;
+    --scrollbar-auto-scrollbar-color-track: transparent !important;
+    --scrollbar-thin-thumb: var(--base03) !important;
+}

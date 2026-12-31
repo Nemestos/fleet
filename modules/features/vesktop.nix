@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, lib, ... }:
 {
   den.aspects.vesktop = {
     includes = [
@@ -13,7 +13,10 @@
 
       programs.vesktop = {
         enable = true;
-        vencord.mutableSettings = true;
+        vencord = {
+          mutableSettings = true;
+          themes.stylix = lib.mkAfter (builtins.readFile ./_vesktop-tokens.css);
+        };
       };
     };
   };
