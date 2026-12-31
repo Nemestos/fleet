@@ -1,3 +1,4 @@
+{ lib, ... }:
 {
   den.aspects.firefox.theme.homeManager = {
     stylix.targets.firefox = {
@@ -12,8 +13,12 @@
       profiles.default = {
         # Required to write the theme's extension settings.
         extensions.force = true;
-        # Otherwise Firefox disables the theme extension until approved by hand.
-        settings."extensions.autoDisableScopes" = 0;
+        settings = {
+          # Otherwise Firefox disables the theme extension until approved by hand.
+          "extensions.autoDisableScopes" = 0;
+          # Stylix uses the size of the desktop's menus, but websites are designed for 16.
+          "font.size.variable.x-western" = lib.mkForce 16;
+        };
       };
     };
   };
