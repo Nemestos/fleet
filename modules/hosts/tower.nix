@@ -39,9 +39,15 @@
       # With every band, the card sometimes joins 6 GHz, slower than 5 GHz where the machine stands, and
       # changes band during downloads, which stalls the connection.
       networking.networkmanager.ensureProfiles.profiles.home.wifi.band = "a";
-      programs.steam.gameDisks = {
-        "/mnt/jeux-1" = "C8F4E7E5F4E7D42A";
-        "/mnt/jeux-2" = "784CEDD44CED8D66";
+      programs.steam = {
+        config.apps."2357570" = {
+          name = "Overwatch";
+          wrappers = [ "gamemoderun" ];
+        };
+        gameDisks = {
+          "/mnt/jeux-1" = "C8F4E7E5F4E7D42A";
+          "/mnt/jeux-2" = "784CEDD44CED8D66";
+        };
       };
       system.stateVersion = "27.05";
       # Windows, on another disk, keeps the hardware clock in local time.
