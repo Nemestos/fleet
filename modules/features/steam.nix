@@ -43,6 +43,8 @@ in
         # Steam ignores the system's locale.
         programs.steam.package = pkgs.steam.override {
           extraArgs = "-language ${steamLanguages.${user.language}}";
+          # CachyOS advises against pre-caching with its Proton: https://wiki.cachyos.org/configuration/gaming/
+          extraEnv.STEAM_ENABLE_SHADER_CACHE_MANAGEMENT = "0";
         };
       };
   };
