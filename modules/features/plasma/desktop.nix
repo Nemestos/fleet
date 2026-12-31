@@ -1,5 +1,5 @@
 {
-  den.aspects.plasma.nixos.services = {
+  den.aspects.plasma.desktop.nixos.services = {
     desktopManager.plasma6.enable = true;
     displayManager.plasma-login-manager.enable = true;
   };

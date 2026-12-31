@@ -8,7 +8,7 @@
       den.aspects.flakes
       den.aspects.nvidia
       den.aspects.one-password
-      den.aspects.plasma
+      den.aspects.plasma._
       den.aspects.single-disk
       den.aspects.ssh-server
       den.aspects.steam
