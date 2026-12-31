@@ -26,6 +26,22 @@
           functions = {
             multicd = "echo cd (string repeat -n (math (string length -- $argv[1]) - 1) ../)";
             last_history_item = "echo $history[1]";
+            nup = {
+              description = "Update the inputs, switch, then commit and push flake.lock";
+              body = ''
+                cd ~/fleet
+                and git pull --ff-only
+                and nix flake update
+                and nix run .#${host.name} -- switch
+                or return
+
+                if not git diff --quiet HEAD -- flake.lock
+                  git commit --message "build: update flake inputs" -- flake.lock
+                  or return
+                end
+                git push
+              '';
+            };
           };
 
           shellAbbrs = {
@@ -63,7 +79,6 @@
             };
             nrb = "nix run .#${host.name}";
             nrs = "nix run .#${host.name} -- switch";
-            nup = "cd ~/fleet && nix flake update && nix run .#${host.name} -- switch";
           };
         };
       };

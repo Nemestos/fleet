@@ -12,6 +12,7 @@ My machines, configured with Nix, [Den](https://den.denful.dev) and flake-parts.
 ```bash
 nix flake check              # check the code and build the hosts of this system
 nix run .#<host> -- switch   # activate the configuration
+nup                          # fish: update the inputs, activate, then commit and push flake.lock
 ```
 
 With direnv, the development tools and git hooks load when you enter the directory. Run `direnv allow` once first.
