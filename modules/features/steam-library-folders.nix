@@ -5,7 +5,7 @@
     let
       addLibraryFolders = pkgs.writers.writePython3Bin "add-steam-library-folders" {
         libraries = [ pkgs.python3Packages.vdf ];
-        doCheck = false;
+        flakeIgnore = [ "E501" ]; # line length
       } (builtins.readFile ./steam-library-folders.py);
     in
     {
