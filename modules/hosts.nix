@@ -6,7 +6,6 @@
     };
     x86_64-linux.tower = {
       hostName = "nemestos-tower";
-      country = "FR";
       users.nemestos = { };
     };
   };
