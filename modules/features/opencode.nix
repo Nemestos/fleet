@@ -10,11 +10,17 @@
       in
       {
         sops.secrets.opencode-api-key = { };
+        stylix.targets.opencode.enable = true;
 
         # OpenCode also reads the skills and CLAUDE.md that the claude-code aspect
         # puts in ~/.claude: declaring them here would duplicate them.
         programs.opencode = {
           enable = true;
+          # Stylix selects its theme in tui.json, which OpenCode 2 no longer reads.
+          cli.theme = {
+            name = "stylix";
+            mode = "dark";
+          };
           settings = {
             # Billed to the ChatGPT plan, once signed in: `opencode auth login openai`.
             model = mainModel;
