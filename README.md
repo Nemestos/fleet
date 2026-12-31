@@ -3,7 +3,7 @@
 My machines, configured with Nix, [Den](https://den.denful.dev) and flake-parts. There are two:
 
 - `macbook`: an Apple Silicon Mac with nix-darwin and Home Manager.
-- `tower`: a desktop PC (Ryzen 7 5700X3D, RTX 5080) with NixOS, KDE Plasma and the CachyOS kernel. Not installed yet.
+- `tower`: a desktop PC (Ryzen 7 5700X3D, RTX 5080) with NixOS, KDE Plasma and the CachyOS kernel.
 
 [AGENTS.md](AGENTS.md) covers the layout, the commands and the conventions.
 
@@ -44,61 +44,51 @@ Before wiping the Mac, check that this repository is pushed and that `~/.config/
    - Sign in to 1Password and turn off its automatic updates: each `switch` reinstalls the pinned version.
    - Sign in to Firefox Sync.
 
-## Installing the tower
+## Reinstalling the tower
 
-NixOS takes a whole SSD. Windows stays on its own disk, which this repository does not declare.
+NixOS takes a whole SSD. Windows stays on its own disk, which this repository does not declare. The installation runs from the Mac with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
 
-Before you start, in Windows:
+Before you start:
 
-- Save the BitLocker recovery key if the disk is encrypted: changing Secure Boot can make Windows ask for it.
-- Write the [NixOS ISO](https://nixos.org/download/) to a USB stick, then turn off Secure Boot in the firmware settings. NixOS does not boot with it here, and some Windows games refuse to start without it.
+- In Windows, save the BitLocker recovery key if the disk is encrypted: changing Secure Boot can make Windows ask for it.
+- Turn off Secure Boot in the firmware settings. NixOS does not boot with it here, and some Windows games refuse to start without it.
+- Boot the tower from a USB stick with the [NixOS ISO](https://nixos.org/download/) and connect it to the network.
 
-Then, on the USB stick:
-
-1. Connect with `nmtui`. Use a 2.4 or 5 GHz network, because 6 GHz may not work before the installation.
-2. Find the SSD with `lsblk -o NAME,SIZE,MODEL,SERIAL`, then its permanent name with `ls -l /dev/disk/by-id`. Take the name that contains the model and serial number, without `-part`.
-3. On the Mac, put that name in `modules/hosts/tower.nix`, then commit and push.
-4. Become root with `sudo -i` and clone the repository, which is private:
+1. On the tower, set a temporary password with `passwd` and find the address with `ip -br a`. On the Mac, run `ssh-copy-id nixos@<address>`.
+2. Over SSH, check the disks with `lsblk -o NAME,SIZE,MODEL,SERIAL,MOUNTPOINTS`. **The next steps erase the disk named in `modules/hosts/tower.nix`.** Another disk in the tower is the same model, so compare the serial number.
+3. Still over SSH, create the age key that decrypts the secrets. It only exists in memory until step 6, so do not reboot before then.
 
    ```bash
-   nix-shell -p git gh
-   gh auth login
-   gh repo clone Nemestos/fleet && cd fleet
+   sudo mkdir -m 700 /root/tower-age
+   sudo nix --extra-experimental-features "nix-command flakes" shell nixpkgs#age -c age-keygen -o /root/tower-age/keys.txt
    ```
 
-5. Partition the SSD. **This erases the disk named in step 3.** Check the name that disko shows before you confirm.
+   On the Mac, replace the `tower` key in `.sops.yaml` with the public key it prints, run `sops updatekeys secrets/nemestos.yaml`, then commit and push.
+
+4. Clear the start of the disk. Otherwise disko can find an old file system there and leave `/boot` unformatted.
 
    ```bash
-   nix --extra-experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount --flake .#tower
+   sudo dd if=/dev/zero of=/dev/disk/by-id/<name in tower.nix> bs=1M count=1100 conv=fsync
    ```
 
-6. Install. The two options avoid compiling the kernel, because the USB stick does not know its binary cache yet.
+5. On the Mac, install from `~/fleet`. Leaving out the `reboot` phase gives you time for step 6.
 
    ```bash
-   nixos-install --flake .#tower \
-     --option extra-substituters https://cache.lantian.pub/lantian \
-     --option extra-trusted-public-keys lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
+   nix run nixpkgs#nixos-anywhere -- --flake .#tower --build-on remote \
+     --phases kexec,disko,install --target-host nixos@<address>
    ```
 
-7. Set the password of the account, then reboot: `nixos-enter --root /mnt -c 'passwd nemestos'`.
-8. Give the tower access to the secrets, as described below.
+6. On the tower, check that `sudo ls /mnt/boot` shows only `EFI` and `loader`, then copy the age key and set the password of the account:
+
+   ```bash
+   sudo install -d -m 700 -o 1000 -g 100 /mnt/home/nemestos/.config{,/sops,/sops/age}
+   sudo install -m 600 -o 1000 -g 100 /root/tower-age/keys.txt /mnt/home/nemestos/.config/sops/age/
+   sudo nixos-enter --root /mnt -c 'passwd nemestos'
+   ```
+
+7. Reboot without the USB stick, connect to the Wi-Fi, then run `git clone git@github.com:Nemestos/fleet.git ~/fleet`.
 
 The tower starts NixOS by default. To start Windows, use the boot menu of the firmware.
-
-### Information still to collect
-
-From the USB stick, before the installation:
-
-- [ ] The permanent name of the NixOS SSD, to replace the placeholder in `modules/hosts/tower.nix`: `lsblk -o NAME,SIZE,MODEL,SERIAL` and `ls -l /dev/disk/by-id`.
-- [ ] The Wi-Fi chip: `lspci -nnk -d 14c3:`. The configuration expects a MediaTek MT7925 (`14c3:7925`, driver `mt7925e`).
-- [ ] The kernel modules the hardware needs: `nixos-generate-config --no-filesystems --show-hardware-config`. Add to `modules/hosts/tower.nix` any that the configuration lacks.
-
-After the first boot:
-
-- [ ] The tower's public age key, for `.sops.yaml`.
-- [ ] Whether the screen comes back after suspend. Black screens are reported with this kernel and NVIDIA driver.
-
-Delete this list once everything is ticked.
 
 ## Giving a new machine access to the secrets
 
