@@ -37,7 +37,7 @@
             name = "IBM Plex Sans";
           };
           sizes = {
-            # Plasma's default, which its menus and title bars also use.
+            # Stylix's default of 12 would exceed the 10 of Plasma's menus and title bars.
             applications = lib.mkIf pkgs.stdenv.hostPlatform.isLinux 10;
             # A multiple of 3: Stylix scales it by 4/3 on Darwin, and Ghostty's
             # text config warns on fractional values (stylix#1965).

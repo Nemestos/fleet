@@ -33,7 +33,7 @@
 
       programs.plasma.startup.startupScript.display = {
         runAlways = true;
-        # 203 nits is the white level HDR content is mastered for.
+        # The reference white of HDR content; KWin would pick the monitor's 265 nits.
         text = ''
           kscreen-doctor \
             output.DP-3.mode.3840x2160@240 \
