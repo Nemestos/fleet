@@ -19,6 +19,12 @@
       stylix = {
         enable = true;
         base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-medium.yaml";
+        # The base16 port uses a duller shade for text than the original Gruvbox.
+        override = {
+          base05 = "ebdbb2";
+          base06 = "fbf1c7";
+          base07 = "f9f5d7";
+        };
         polarity = "dark";
         # Incompatible with `home-manager.useGlobalPkgs`.
         overlays.enable = false;
