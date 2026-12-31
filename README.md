@@ -23,7 +23,9 @@ sudo darwin-rebuild --rollback           # macbook
 sudo nixos-rebuild switch --rollback     # tower
 ```
 
-The tower's boot menu only lists the latest generation. If it no longer boots:
+The tower's boot menu lists the last three generations. If the latest one no longer boots, choose the one before it in the menu, then run the rollback command above.
+
+If none of them boots:
 
 1. In the firmware settings, turn off Secure Boot, then boot the [NixOS ISO](https://nixos.org/download/).
 2. Mount the Linux partition of the disk named in `modules/hosts/tower.nix` on `/mnt`, and its EFI partition on `/mnt/boot`.
