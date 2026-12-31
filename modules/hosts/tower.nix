@@ -7,6 +7,7 @@
       den.aspects.cachyos-kernel
       den.aspects.flakes
       den.aspects.gamemode
+      den.aspects.headphone-equalizer
       den.aspects.intel-wifi
       den.aspects.limine
       den.aspects.motherboard-sensors
