@@ -75,7 +75,7 @@
     --control-primary-text-active: var(--base00) !important;
     --control-secondary-background-default: var(--base01) !important;
     --control-secondary-background-hover: var(--base02) !important;
-    --control-secondary-background-active: var(--base03) !important;
+    --control-secondary-background-active: var(--base02) !important;
     --control-secondary-text-default: var(--base05) !important;
     --control-secondary-text-hover: var(--base06) !important;
     --control-secondary-text-active: var(--base06) !important;
@@ -105,6 +105,7 @@
     --message-highlight-background-default: color-mix(in srgb, var(--base0D) 15%, transparent) !important;
     --message-highlight-background-hover: color-mix(in srgb, var(--base0D) 20%, transparent) !important;
     --background-code: var(--base01) !important;
+    --status-warning-background: var(--base0A) !important;
 
     --scrollbar-auto-thumb: var(--base03) !important;
     --scrollbar-auto-scrollbar-color-thumb: var(--base03) !important;
