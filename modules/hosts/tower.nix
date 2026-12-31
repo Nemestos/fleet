@@ -43,6 +43,7 @@
     };
     provides.to-users.includes = [
       den.aspects.firefox-hdr
+      den.aspects.hdr-toggle
       den.aspects.mpv
     ];
     provides.to-users.homeManager = {
@@ -55,8 +56,8 @@
           kscreen-doctor \
             output.DP-3.mode.3840x2160@240 \
             output.DP-3.scale.1.5 \
-            output.DP-3.hdr.enable \
-            output.DP-3.wcg.enable \
+            output.DP-3.hdr.disable \
+            output.DP-3.wcg.disable \
             output.DP-3.sdr-brightness.203 \
             output.DP-3.vrrpolicy.never
         '';
