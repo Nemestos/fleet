@@ -112,3 +112,17 @@
     --scrollbar-auto-scrollbar-color-track: transparent !important;
     --scrollbar-thin-thumb: var(--base03) !important;
 }
+
+/* Discord writes the colours of the status badges directly on the shapes. */
+:is(path, svg, rect)[fill="#45a366" i] {
+    fill: var(--base0B) !important;
+}
+:is(path, svg, rect)[fill="#ffc04e" i] {
+    fill: var(--base0A) !important;
+}
+:is(path, svg, rect)[fill="#da3e44" i] {
+    fill: var(--base08) !important;
+}
+:is(path, svg, rect)[fill="#84858d" i] {
+    fill: var(--base03) !important;
+}
