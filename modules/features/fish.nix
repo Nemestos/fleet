@@ -63,6 +63,7 @@
             };
             nrb = "nix run .#${host.name}";
             nrs = "nix run .#${host.name} -- switch";
+            nup = "cd ~/fleet && nix flake update && nix run .#${host.name} -- switch";
           };
         };
       };
