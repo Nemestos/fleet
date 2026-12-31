@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, lib, ... }:
 {
   den.aspects.opencode = {
     includes = [ den.aspects.secrets ];
@@ -17,6 +17,7 @@
         programs.opencode = {
           enable = true;
           # Stylix selects its theme in tui.json, which OpenCode 2 no longer reads.
+          tui = lib.mkForce { };
           cli.theme = {
             name = "stylix";
             mode = "dark";
