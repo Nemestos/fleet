@@ -34,6 +34,9 @@
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
       };
+      # With every band, the card sometimes joins 6 GHz, slower than 5 GHz where the machine stands, and
+      # changes band during downloads, which stalls the connection.
+      networking.networkmanager.ensureProfiles.profiles.home.wifi.band = "a";
       system.stateVersion = "27.05";
       # Windows, on another disk, keeps the hardware clock in local time.
       time.hardwareClockInLocalTime = true;
