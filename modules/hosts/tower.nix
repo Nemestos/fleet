@@ -4,18 +4,35 @@ let
   ownerUid = "1000";
   ownerGid = "100";
 
-  ntfsOptions = [
-    "uid=${ownerUid}"
-    "gid=${ownerGid}"
-    "umask=022"
-    "noatime"
-    "windows_names"
-    "errors=remount-ro"
-    "nofail"
-    "x-systemd.device-timeout=10s"
-  ];
-
   steamPrefixes = "/var/lib/steam-compatdata";
+
+  gameDisk = mountPoint: uuid: {
+    ${mountPoint} = {
+      device = "/dev/disk/by-uuid/${uuid}";
+      fsType = "ntfs";
+      # Repairs are left to Windows: `fsck.ntfs` would run them on its own at boot.
+      noCheck = true;
+      options = [
+        "uid=${ownerUid}"
+        "gid=${ownerGid}"
+        "umask=022"
+        "noatime"
+        "windows_names"
+        "errors=remount-ro"
+        "nofail"
+        "x-systemd.device-timeout=10s"
+      ];
+    };
+    # Proton prefixes contain names that Windows forbids, such as `c:`, so they stay on ext4.
+    "${mountPoint}/SteamLibrary/steamapps/compatdata" = {
+      device = steamPrefixes;
+      fsType = "none";
+      options = [
+        "bind"
+        "nofail"
+      ];
+    };
+  };
 in
 {
   den.aspects.tower = {
@@ -49,31 +66,8 @@ in
           path: guid(28c2b27d-e4fe-4b54-ade6-26b83675cd1c):/EFI/Microsoft/Boot/bootmgfw.efi
       '';
       disko.devices.disk.main.device = "/dev/disk/by-id/ata-Samsung_SSD_860_EVO_500GB_S4XBNF1N104058E";
-      fileSystems = {
-        "/mnt/jeux-1" = {
-          device = "/dev/disk/by-uuid/C8F4E7E5F4E7D42A";
-          fsType = "ntfs";
-          # Repairs are left to Windows: `fsck.ntfs` would run them on its own at boot.
-          noCheck = true;
-          options = ntfsOptions;
-        };
-        # Proton prefixes contain names that Windows forbids, such as `c:`, so they stay on ext4.
-        "/mnt/jeux-1/SteamLibrary/steamapps/compatdata" = {
-          device = steamPrefixes;
-          fsType = "none";
-          options = [
-            "bind"
-            "nofail"
-          ];
-        };
-        # Read-only until `chkdsk /f` in Windows repairs the index of SteamLibrary/steamapps/depotcache.
-        "/mnt/jeux-2" = {
-          device = "/dev/disk/by-uuid/784CEDD44CED8D66";
-          fsType = "ntfs";
-          noCheck = true;
-          options = ntfsOptions ++ [ "ro" ];
-        };
-      };
+      fileSystems =
+        gameDisk "/mnt/jeux-1" "C8F4E7E5F4E7D42A" // gameDisk "/mnt/jeux-2" "784CEDD44CED8D66";
       hardware = {
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
