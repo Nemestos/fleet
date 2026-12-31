@@ -32,20 +32,19 @@
         inherit (config.programs.firefox) configPath profiles;
         # Firefox's hash of "/Applications/Nix Apps/Firefox.app/Contents/MacOS".
         installHash = "345C0F107E0AFBD6";
-        language = lib.head (lib.splitString "_" user.locale);
       in
       {
         programs.firefox = {
           enable = true;
           package = lib.mkIf isDarwin null;
-          languagePacks = lib.mkIf (!isDarwin) [ language ];
+          languagePacks = lib.mkIf (!isDarwin) [ user.language ];
           # Otherwise Firefox lets a leftover installs.ini override profiles.ini.
           profileVersion = lib.mkIf isDarwin 2;
           profiles.default = { };
           policies = {
             DisableAppUpdate = true;
             DontCheckDefaultBrowser = true;
-            RequestedLocales = lib.mkIf (!isDarwin) [ language ];
+            RequestedLocales = lib.mkIf (!isDarwin) [ user.language ];
           };
         };
 

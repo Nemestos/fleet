@@ -18,6 +18,11 @@ in
             type = types.str;
             example = "en_US";
           };
+          language = mkOption {
+            type = types.str;
+            default = lib.head (lib.splitString "_" config.locale);
+            defaultText = lib.literalMD "the language part of `locale`";
+          };
           timeZone = mkOption {
             type = types.str;
             example = "Europe/Paris";

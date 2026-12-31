@@ -1,7 +1,6 @@
 {
   den,
   inputs,
-  lib,
   ...
 }:
 let
@@ -25,21 +24,25 @@ in
     ];
 
     nixos =
-      { config, pkgs, ... }:
-      let
-        language = lib.head (lib.splitString "_" config.i18n.defaultLocale);
-      in
+      { pkgs, ... }:
       {
         imports = [ inputs.steam-config-nix.nixosModules.default ];
 
         programs.steam = {
           enable = true;
-          # Steam ignores the system's locale.
-          package = pkgs.steam.override { extraArgs = "-language ${steamLanguages.${language}}"; };
           config = {
             enable = true;
             defaultCompatTool = pkgs.proton-cachyos-bin;
           };
+        };
+      };
+
+    provides.to-users.provides.to-hosts.nixos =
+      { pkgs, user, ... }:
+      {
+        # Steam ignores the system's locale.
+        programs.steam.package = pkgs.steam.override {
+          extraArgs = "-language ${steamLanguages.${user.language}}";
         };
       };
   };
