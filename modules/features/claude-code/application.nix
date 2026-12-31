@@ -12,6 +12,9 @@
         # Where the native installer puts the binary.
         home.sessionPath = lib.mkIf isDarwin [ "$HOME/.local/bin" ];
 
+        # Claude Code pastes images through wl-paste on Wayland.
+        home.packages = lib.mkIf (!isDarwin) [ pkgs.wl-clipboard ];
+
         programs.claude-code = {
           enable = true;
           # Installed on macOS by its native installer, which updates itself.
