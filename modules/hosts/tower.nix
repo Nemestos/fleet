@@ -1,4 +1,22 @@
 { den, ... }:
+let
+  # NTFS does not record Unix owners: these are the first normal user and the `users` group.
+  ownerUid = "1000";
+  ownerGid = "100";
+
+  ntfsOptions = [
+    "uid=${ownerUid}"
+    "gid=${ownerGid}"
+    "umask=022"
+    "noatime"
+    "windows_names"
+    "errors=remount-ro"
+    "nofail"
+    "x-systemd.device-timeout=10s"
+  ];
+
+  steamPrefixes = "/var/lib/steam-compatdata";
+in
 {
   den.aspects.tower = {
     includes = [
@@ -30,6 +48,31 @@
           path: guid(28c2b27d-e4fe-4b54-ade6-26b83675cd1c):/EFI/Microsoft/Boot/bootmgfw.efi
       '';
       disko.devices.disk.main.device = "/dev/disk/by-id/ata-Samsung_SSD_860_EVO_500GB_S4XBNF1N104058E";
+      fileSystems = {
+        "/mnt/jeux-1" = {
+          device = "/dev/disk/by-uuid/C8F4E7E5F4E7D42A";
+          fsType = "ntfs";
+          # Repairs are left to Windows: `fsck.ntfs` would run them on its own at boot.
+          noCheck = true;
+          options = ntfsOptions;
+        };
+        # Proton prefixes contain names that Windows forbids, such as `c:`, so they stay on ext4.
+        "/mnt/jeux-1/SteamLibrary/steamapps/compatdata" = {
+          device = steamPrefixes;
+          fsType = "none";
+          options = [
+            "bind"
+            "nofail"
+          ];
+        };
+        # Read-only until `chkdsk /f` in Windows repairs the index of SteamLibrary/steamapps/depotcache.
+        "/mnt/jeux-2" = {
+          device = "/dev/disk/by-uuid/784CEDD44CED8D66";
+          fsType = "ntfs";
+          noCheck = true;
+          options = ntfsOptions ++ [ "ro" ];
+        };
+      };
       hardware = {
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
@@ -38,6 +81,11 @@
       # changes band during downloads, which stalls the connection.
       networking.networkmanager.ensureProfiles.profiles.home.wifi.band = "a";
       system.stateVersion = "27.05";
+      systemd.tmpfiles.settings.steam-compatdata.${steamPrefixes}.d = {
+        user = ownerUid;
+        group = ownerGid;
+        mode = "0755";
+      };
       # Windows, on another disk, keeps the hardware clock in local time.
       time.hardwareClockInLocalTime = true;
     };
