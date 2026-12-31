@@ -44,7 +44,7 @@
             output.DP-3.hdr.enable \
             output.DP-3.wcg.enable \
             output.DP-3.sdr-brightness.203 \
-            output.DP-3.vrrpolicy.automatic
+            output.DP-3.vrrpolicy.never
         '';
       };
     };
