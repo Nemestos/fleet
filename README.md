@@ -86,13 +86,13 @@ Before you start:
    sudo nixos-enter --root /mnt -c 'passwd nemestos'
    ```
 
-7. Reboot without the USB stick, connect to the Wi-Fi, then run `git clone git@github.com:Nemestos/fleet.git ~/fleet`.
+7. Reboot without the USB stick, then run `git clone git@github.com:Nemestos/fleet.git ~/fleet`.
 
 The tower starts NixOS by default. To start Windows, use the boot menu of the firmware.
 
 ## Giving a new machine access to the secrets
 
-Until this is done, the SSH key, the kDrive mount and the OpenCode key are missing.
+Until this is done, the SSH key, the kDrive mount, the OpenCode key and, on NixOS, the Wi-Fi password are missing.
 
 1. On the new machine, create an age key and copy the public key it prints:
 
