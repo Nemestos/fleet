@@ -3,7 +3,7 @@
     efi.canTouchEfiVariables = true;
     limine = {
       enable = true;
-      maxGenerations = 1;
+      maxGenerations = 3;
       # The keys are only enrolled when they are created, with the firmware in Setup Mode.
       secureBoot = {
         enable = true;
