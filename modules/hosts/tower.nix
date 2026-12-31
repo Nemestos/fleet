@@ -32,6 +32,9 @@
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
       };
+      # With every band, wpa_supplicant keeps trying to move to the router's 2.4 GHz radio, which cuts
+      # the connection for a few seconds, and the MT7925 card downloads more slowly.
+      networking.networkmanager.ensureProfiles.profiles.home.wifi.band = "a";
       system.stateVersion = "27.05";
       # Windows, on another disk, keeps the hardware clock in local time.
       time.hardwareClockInLocalTime = true;
