@@ -1,4 +1,7 @@
+{ den, ... }:
 {
+  den.aspects.wifi.provides.to-users.includes = [ den.aspects.secrets ];
+
   den.aspects.wifi.nixos =
     { config, ... }:
     let
