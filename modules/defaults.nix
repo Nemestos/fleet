@@ -1,6 +1,7 @@
 { den, lib, ... }:
 {
-  # Den's only behaviour from 2027-01-01: remove this line then.
+  # Remove this line in the same change as the Den update that drops the migration, planned for
+  # 2027-01-01. Without it, the current Den goes back to the old behaviour.
   den.migrations.user-host-content.acknowledged = true;
 
   den.schema.user.classes = lib.mkDefault [ "homeManager" ];
