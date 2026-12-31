@@ -30,13 +30,9 @@
         "village-square.jpg"
         "washerwoman_on_the_danube_schindler.jpg"
       ];
-      wallpaperCollection = pkgs.fetchFromGitHub {
-        owner = "AngelJumbo";
-        repo = "gruvbox-wallpapers";
-        rev = "4975e050e2d1ef21a999a77e2416879b7b3b4cf5";
-        # The whole repository weighs 1.5 GB.
-        sparseCheckout = map (wallpaper: "/wallpapers/painting/${wallpaper}") wallpapers;
-        nonConeMode = true;
+      wallpaperDirectory = pkgs.callPackage ../_gruvbox-wallpapers.nix { } {
+        category = "painting";
+        inherit wallpapers;
         hash = "sha256-4h6EqLtqKrQLHVFt8zOtK0/KZQoKc4QzuCDveUKU6Zk=";
       };
       wallpaperRule = index: wallpaper: ''
@@ -46,7 +42,7 @@
       '';
 
       chromeDirectory = pkgs.linkFarm "firefox-chrome" {
-        wallpapers = "${wallpaperCollection}/wallpapers/painting";
+        wallpapers = wallpaperDirectory;
         "userContent.css" = pkgs.writeText "userContent.css" ''
           @property --wallpaper {
             syntax: "<integer>";
