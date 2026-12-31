@@ -28,6 +28,22 @@
       # Windows, on another disk, keeps the hardware clock in local time.
       time.hardwareClockInLocalTime = true;
     };
-    provides.to-users.homeManager.home.stateVersion = "27.05";
+    provides.to-users.homeManager = {
+      home.stateVersion = "27.05";
+
+      programs.plasma.startup.startupScript.display = {
+        runAlways = true;
+        # 203 nits is the white level HDR content is mastered for.
+        text = ''
+          kscreen-doctor \
+            output.DP-3.mode.3840x2160@240 \
+            output.DP-3.scale.1.5 \
+            output.DP-3.hdr.enable \
+            output.DP-3.wcg.enable \
+            output.DP-3.sdr-brightness.203 \
+            output.DP-3.vrrpolicy.automatic
+        '';
+      };
+    };
   };
 }
