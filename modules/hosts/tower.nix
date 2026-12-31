@@ -5,6 +5,7 @@
       den.aspects.audio
       den.aspects.bluetooth
       den.aspects.cachyos-kernel
+      den.aspects.fiio-k7
       den.aspects.flakes
       den.aspects.gamemode
       den.aspects.intel-wifi
