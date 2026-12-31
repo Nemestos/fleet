@@ -6,6 +6,7 @@
       den.aspects.bluetooth
       den.aspects.cachyos-kernel
       den.aspects.flakes
+      den.aspects.ntsync
       den.aspects.nvidia
       den.aspects.one-password
       den.aspects.plasma._
