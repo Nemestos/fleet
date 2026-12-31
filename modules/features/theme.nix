@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   flake-file.inputs.stylix = {
     url = "github:nix-community/stylix";
@@ -36,9 +36,13 @@
             package = pkgs.ibm-plex.override { families = [ "sans" ]; };
             name = "IBM Plex Sans";
           };
-          # A multiple of 3: Stylix scales it by 4/3 on Darwin, and Ghostty's
-          # text config warns on fractional values (stylix#1965).
-          sizes.terminal = 12;
+          sizes = {
+            # Plasma's default, which its menus and title bars also use.
+            applications = lib.mkIf pkgs.stdenv.hostPlatform.isLinux 10;
+            # A multiple of 3: Stylix scales it by 4/3 on Darwin, and Ghostty's
+            # text config warns on fractional values (stylix#1965).
+            terminal = 12;
+          };
         };
       };
     };
