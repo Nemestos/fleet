@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, lib, ... }:
 let
   # NTFS does not record Unix owners: these are the first normal user and the `users` group.
   ownerUid = "1000";
@@ -6,7 +6,14 @@ let
 
   steamPrefixes = "/var/lib/steam-compatdata";
 
-  gameDisk = mountPoint: uuid: {
+  gameDisks = {
+    "/mnt/jeux-1" = "C8F4E7E5F4E7D42A";
+    "/mnt/jeux-2" = "784CEDD44CED8D66";
+  };
+
+  steamLibrary = mountPoint: "${mountPoint}/SteamLibrary";
+
+  mountGameDisk = mountPoint: uuid: {
     ${mountPoint} = {
       device = "/dev/disk/by-uuid/${uuid}";
       fsType = "ntfs";
@@ -24,7 +31,7 @@ let
       ];
     };
     # Proton prefixes contain names that Windows forbids, such as `c:`, so they stay on ext4.
-    "${mountPoint}/SteamLibrary/steamapps/compatdata" = {
+    "${steamLibrary mountPoint}/steamapps/compatdata" = {
       device = steamPrefixes;
       fsType = "none";
       options = [
@@ -66,8 +73,7 @@ in
           path: guid(28c2b27d-e4fe-4b54-ade6-26b83675cd1c):/EFI/Microsoft/Boot/bootmgfw.efi
       '';
       disko.devices.disk.main.device = "/dev/disk/by-id/ata-Samsung_SSD_860_EVO_500GB_S4XBNF1N104058E";
-      fileSystems =
-        gameDisk "/mnt/jeux-1" "C8F4E7E5F4E7D42A" // gameDisk "/mnt/jeux-2" "784CEDD44CED8D66";
+      fileSystems = lib.concatMapAttrs mountGameDisk gameDisks;
       hardware = {
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
@@ -88,9 +94,12 @@ in
       den.aspects.firefox-hdr
       den.aspects.hdr-toggle
       den.aspects.mpv
+      den.aspects.steam-library-folders
     ];
     provides.to-users.homeManager = {
       home.stateVersion = "27.05";
+
+      programs.steam.libraryFolders = map steamLibrary (lib.attrNames gameDisks);
 
       programs.plasma.startup.startupScript.display = {
         runAlways = true;
