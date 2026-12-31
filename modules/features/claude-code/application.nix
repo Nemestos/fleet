@@ -27,7 +27,6 @@
             syncClaudeAiPlugins = false;
             # Gmail, Calendar, Drive and Claude Docs.
             disableClaudeAiConnectors = true;
-            theme = "auto";
             model = "opus";
             modelSettings.claude-opus-5-6.effortLevel = "high";
           };
