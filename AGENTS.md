@@ -33,12 +33,13 @@ Files under `modules/` are flake-parts modules, not NixOS or nix-darwin modules.
 ```bash
 nix fmt                              # format (nixfmt) and lint (deadnix, statix), fixes in place
 nix flake check                      # formatting, lint, flake.nix in sync, builds the hosts of this system
-nix run .#macbook                    # build the host, changes nothing on the machine
-nix run .#macbook -- switch          # activate; sudo asks the user for Touch ID
+nix run .#<host>                     # build the host, changes nothing on the machine
+nix run .#<host> -- switch           # activate; see Workflow for how the user approves it
 nix run .#write-flake                # regenerate flake.nix from flake-file.inputs
 nix develop                          # dev tools; also installs the git hooks
 nix flake update <input>             # update one input
 nix eval --json .#darwinConfigurations.macbook.config.<option>
+nix eval --json .#nixosConfigurations.tower.config.<option>
 ```
 
 ## Workflow
@@ -48,11 +49,22 @@ nix eval --json .#darwinConfigurations.macbook.config.<option>
 3. When it matters where a setting lands, confirm the final value with `nix eval`: Den drops misplaced config silently (see below).
 4. Commit (see below), then activate if the built system differs from `/run/current-system`.
 
-A refactor that should change nothing must build the same store path: compare `nix build --no-link --print-out-paths .#darwinConfigurations.macbook.system` before and after.
+A refactor that should change nothing must build the same store path. Compare these before and after; evaluating them works from either machine:
 
-If an activated system misbehaves, the user can return to the previous one with `sudo darwin-rebuild --rollback`.
+```bash
+nix eval --raw .#darwinConfigurations.macbook.system.drvPath
+nix eval --raw .#nixosConfigurations.tower.config.system.build.toplevel.drvPath
+```
+
+If an activated system misbehaves, the user can return to the previous one with `sudo darwin-rebuild --rollback` on `macbook` or `sudo nixos-rebuild switch --rollback` on `tower`.
 
 You may run `switch` for the `macbook` host yourself, once the checks and the build pass. Say what will change first: the user approves with Touch ID. If the prompt is refused or times out, stop and report it. Never work around it, and never set up passwordless sudo.
+
+On `tower`, run `switch` only when the user asks for it. An agent's shell cannot type the `sudo` password, so go through `run0`, which opens a KDE window for it:
+
+```bash
+NH_ELEVATION_STRATEGY="$(command -v run0)" nix run .#tower -- switch
+```
 
 Never run `nix flake update` or `nix-collect-garbage` unless asked.
 
