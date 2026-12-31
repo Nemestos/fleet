@@ -12,6 +12,8 @@
         deband = true;
         video-sync = "display-resample";
       };
+      # Otherwise the menu is unreadable in a small window.
+      scriptOpts.context_menu.scale_with_window = false;
     };
   };
 }
